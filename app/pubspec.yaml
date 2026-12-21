@@ -1,0 +1,54 @@
+name: kamionka
+description: Kamionka, a farm-and-quarry game. Dig stone, build a village, help the neighbours.
+version: 0.1.0+1
+publish_to: none
+
+environment:
+  sdk: ^3.13.0
+  flutter: ">=3.50.0"
+
+resolution: workspace
+
+dependencies:
+  flame: ^1.38.2
+  flame_audio: ^2.12.2
+  flutter:
+    sdk: flutter
+  flutter_riverpod: ^3.5.0
+  kamionka_data:
+    path: ../data
+  kamionka_rules:
+    path: ../packages/kamionka_rules
+  material_ui: ^1.14.0
+  shared_preferences: ^2.5.6
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/art/
+    - assets/audio/
+    - assets/lang/
+  fonts:
+    - family: Podkova
+      fonts:
+        - asset: assets/fonts/Podkova-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Podkova-Bold.ttf
+          weight: 700
+    - family: Alegreya Sans
+      fonts:
+        - asset: assets/fonts/AlegreyaSans-Regular.ttf
+        - asset: assets/fonts/AlegreyaSans-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/AlegreyaSans-Bold.ttf
+          weight: 700
+    # Flutter asks a web server for Roboto when no font of that name exists.
+    # The game loads nothing from other servers, so its own font takes the name.
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/AlegreyaSans-Regular.ttf

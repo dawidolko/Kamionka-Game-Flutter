@@ -1,0 +1,19 @@
+{
+  "name": "Kamionka",
+  "short_name": "Kamionka",
+  "description": "A farm and quarry game: dig stone, build, help the neighbours.",
+  "id": "/Kamionka-Game-Flutter/",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#172a54",
+  "theme_color": "#172a54",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

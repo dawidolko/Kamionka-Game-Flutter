@@ -7,3 +7,4 @@ environment:
 workspace:
   - data
   - packages/kamionka_rules
+  - app

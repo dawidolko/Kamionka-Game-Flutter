@@ -1,7 +1,7 @@
 name: CI
 
-# Checks the rules package on every push. The web build and the Pages deploy
-# join this workflow together with the app.
+# Checks the rules and the app on every push, builds the web game, and puts it
+# on GitHub Pages when the push is to main.
 
 on:
   push:
@@ -20,8 +20,8 @@ env:
   FLUTTER_VERSION: '3.50.4'
 
 jobs:
-  rules:
-    name: Rules
+  checks:
+    name: Checks
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -34,8 +34,8 @@ jobs:
       - name: Get packages
         run: dart pub get
       - name: Analyse
-        run: dart analyze --fatal-infos data packages
-      - name: Test
+        run: flutter analyze --fatal-infos
+      - name: Test the rules
         working-directory: packages/kamionka_rules
         run: dart test
       # Two weeks of a simple player on the real rules; the table is in the
@@ -44,12 +44,16 @@ jobs:
         working-directory: packages/kamionka_rules
         shell: bash
         run: dart run tool/simulate.dart 14 1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Test the app
+        if: always()
+        working-directory: app
+        run: flutter test --reporter expanded
       # The formatted patch is an artefact, so it can be applied where no SDK is
       # installed. The last step makes unformatted code fail the run.
       - name: Formatting patch
         if: always()
         run: |
-          dart format data packages
+          dart format data packages app
           git diff > format.patch
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: always()
@@ -66,3 +70,39 @@ jobs:
             echo "::error::Files need dart format, apply the patch artefact"
             exit 1
           fi
+
+  web:
+    name: Web build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      # CanvasKit is served from the site itself: the game loads nothing from
+      # other servers.
+      - name: Build
+        working-directory: app
+        run: flutter build web --release --base-href /Kamionka-Game-Flutter/ --no-web-resources-cdn
+      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
+        with:
+          path: app/build/web
+
+  deploy:
+    name: Pages
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [checks, web]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4

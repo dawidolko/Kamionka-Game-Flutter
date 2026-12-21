@@ -201,7 +201,7 @@ export function sheet(body, [x, y, w, h], scale = 2, { wobble = 2.2, grain = 0.0
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${w * scale}" height="${h * scale}" viewBox="${x} ${y} ${w} ${h}">
 <defs>
 <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter>
-<filter id="paint" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+<filter id="paint" filterUnits="userSpaceOnUse" x="${x}" y="${y}" width="${w}" height="${h}" color-interpolation-filters="sRGB">
 <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="wave"/>
 <feDisplacementMap in="SourceGraphic" in2="wave" scale="${wobble}" xChannelSelector="R" yChannelSelector="G" result="drawn"/>
 <feTurbulence type="fractalNoise" baseFrequency="0.42 0.5" numOctaves="3" seed="3" result="noise"/>

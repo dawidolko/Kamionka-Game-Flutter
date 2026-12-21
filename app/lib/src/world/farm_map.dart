@@ -1,0 +1,733 @@
+/// Draws the farm: ground, buildings by depth, signs above them, weather and
+/// the light of the hour.
+library;
+
+import 'dart:math' as math;
+import 'dart:ui';
+
+import 'package:flame/components.dart';
+import 'package:flutter/painting.dart' show TextPainter, TextSpan, TextStyle;
+import 'package:kamionka_rules/kamionka_rules.dart';
+
+import '../art/atlas.dart';
+import 'farm_game.dart';
+import 'iso.dart';
+import 'landscape.dart';
+import 'scene.dart';
+
+const Color _ink = Color(0xFF3B2A2E);
+const Color _glaze = Color(0xFFF7F8F3);
+const Color _cobalt = Color(0xFF25407A);
+const Color _copper = Color(0xFFC1652F);
+
+/// Buildings with a fire, and where their smoke starts: tile and height.
+const Map<String, (double, double, double)> _chimneys = {
+  'b_house1': (0.6, 0.8, 92),
+  'b_house2': (0.52, 0.7, 120),
+  'b_house3': (0.46, 0.52, 136),
+  'b_bakery': (1.38, 0.58, 100),
+  'b_kiln': (0.85, 0.85, 98),
+  'b_smithy': (0.55, 0.65, 98),
+};
+
+/// Buildings that shine at night, and how far.
+const Map<String, double> _lights = {
+  'house': 120,
+  'lantern': 130,
+  'bakery': 90,
+  'smithy': 110,
+  'kiln': 100,
+  'dairy': 60,
+  'weaver': 60,
+  'mill': 60,
+};
+
+/// Something that stands on the map, ready to draw.
+class _Standing {
+  const _Standing(this.depth, this.entry, this.wild);
+
+  final double depth;
+  final Placed? entry;
+  final Wild? wild;
+}
+
+/// A sign that rises from a building, such as `+3` with an ear of wheat.
+class _Floater {
+  _Floater(this.at, this.text, this.icon);
+
+  final Offset at;
+  final String text;
+  final String? icon;
+  double age = 0;
+}
+
+class FarmMap extends Component with HasGameReference<FarmGame> {
+  FarmMap(this.data) : landscape = Landscape(data);
+
+  final GameData data;
+  final Landscape landscape;
+
+  final Paint _sprite = Paint()..filterQuality = FilterQuality.medium;
+  final Paint _wild = Paint()..filterQuality = FilterQuality.medium;
+  final Paint _faded = Paint()
+    ..filterQuality = FilterQuality.medium
+    ..color = const Color(0xCCFFFFFF);
+  final Map<String, TextPainter> _texts = {};
+  final List<_Floater> _floaters = [];
+
+  List<_Standing> _standing = [];
+  List<Placed> _flat = [];
+  List<Wild> _grass = [];
+  Picture? _ground;
+  String _groundKey = '';
+  double _time = 0;
+
+  /// The sprite of a building at its level.
+  static String spriteOf(Placed entry) {
+    if (entry.level == 0) {
+      return 'b_site';
+    }
+    return switch (entry.def) {
+      'house' =>
+        entry.level >= 7
+            ? 'b_house3'
+            : entry.level >= 3
+            ? 'b_house2'
+            : 'b_house1',
+      'barn' => entry.level >= 4 ? 'b_barn2' : 'b_barn1',
+      _ => 'b_${entry.def}',
+    };
+  }
+
+  int _sizeOf(Placed entry) => data.building(entry.def).size;
+
+  @override
+  void onLoad() => arrange();
+
+  /// Sorts everything again. Call when something was built, moved or bought.
+  void arrange() {
+    final scene = game.scene;
+    final owned = scene.plots.toSet();
+    final taken = <int>{};
+    final standing = <_Standing>[];
+    final flat = <Placed>[];
+    for (final entry in scene.placed) {
+      if (entry.def == 'quarry' || entry.id == game.ghost?.moving) {
+        continue;
+      }
+      final size = _sizeOf(entry);
+      for (var i = 0; i < size * size; i++) {
+        taken.add((entry.y + i ~/ size) * data.mapSize + entry.x + i % size);
+      }
+      if (entry.def == 'field' || entry.def == 'path') {
+        flat.add(entry);
+      }
+      if (entry.def != 'path') {
+        standing.add(
+          _Standing((entry.x + entry.y + size).toDouble(), entry, null),
+        );
+      }
+    }
+    final grass = <Wild>[];
+    for (final wild in landscape.wilds) {
+      final mine = owned.contains(wild.plot);
+      if (wild.isFlat) {
+        final tile =
+            (wild.y + 0.5).floor() * data.mapSize + (wild.x + 0.5).floor();
+        if (!mine || !taken.contains(tile)) {
+          grass.add(wild);
+        }
+      } else if (!mine) {
+        standing.add(_Standing(wild.depth, null, wild));
+      }
+    }
+    standing.sort((a, b) => a.depth.compareTo(b.depth));
+    _standing = standing;
+    _flat = flat..sort((a, b) => (a.x + a.y).compareTo(b.x + b.y));
+    _grass = grass;
+  }
+
+  void float(Offset at, String text, String? icon) {
+    final same = _floaters.where((f) => (f.at - at).distance < 60 && f.age < 1);
+    _floaters.add(_Floater(at - Offset(0, same.length * 26), text, icon));
+  }
+
+  @override
+  void update(double dt) {
+    if (!game.moment.calm) {
+      _time += dt;
+    }
+    for (final floater in _floaters) {
+      floater.age += dt;
+    }
+    _floaters.removeWhere((floater) => floater.age > 1.7);
+  }
+
+  @override
+  void render(Canvas canvas) {
+    final view = game.camera.visibleWorldRect.inflate(20);
+    final look = SeasonLook.all[game.moment.season]!;
+    _wild.colorFilter = look.leaves;
+
+    final key = '${game.moment.season}-${game.scene.plots.join(',')}';
+    if (key != _groundKey) {
+      _groundKey = key;
+      _ground?.dispose();
+      _ground = landscape.paintGround(look, game.scene.plots.toSet());
+    }
+    canvas.drawPicture(_ground!);
+
+    _paintQuarry(canvas);
+    for (final wild in _grass) {
+      _paintWild(canvas, wild, view);
+    }
+    for (final entry in _flat) {
+      _paintFlat(canvas, entry, view);
+    }
+    _paintCloudShadows(canvas);
+    final ghost = game.ghost;
+    if (ghost != null) {
+      _paintGrid(canvas, ghost);
+    }
+    _paintStanding(canvas, view, ghost);
+    _paintLight(canvas, view);
+    _paintPrices(canvas, view);
+    if (ghost == null) {
+      for (final entry in game.scene.placed) {
+        _paintSign(canvas, entry, view);
+      }
+    }
+    _paintWeather(canvas, view);
+    _paintFloaters(canvas);
+  }
+
+  void _paintQuarry(Canvas canvas) {
+    final level = game.scene.quarryLevel;
+    final stage = level >= 6
+        ? 2
+        : level >= 3
+        ? 1
+        : 0;
+    Art.shared.quarries[stage].draw(canvas, Offset.zero, _sprite);
+  }
+
+  void _paintWild(Canvas canvas, Wild wild, Rect view) {
+    final frame = Art.shared.world[wild.sprite]!;
+    final at = isoPoint(wild.x, wild.y);
+    if (view.overlaps((at + frame.offset) & frame.size)) {
+      frame.draw(canvas, at, _wild);
+    }
+  }
+
+  Offset _anchor(Placed entry) =>
+      isoPoint(entry.x.toDouble(), entry.y.toDouble());
+
+  void _paintFlat(Canvas canvas, Placed entry, Rect view) {
+    final name = entry.def == 'path'
+        ? 'b_path'
+        : entry.watered
+        ? 'f_soilWet'
+        : 'f_soil';
+    final frame = Art.shared.world[name]!;
+    final at = _anchor(entry);
+    if (view.overlaps((at + frame.offset) & frame.size)) {
+      frame.draw(canvas, at, _sprite);
+    }
+  }
+
+  void _paintStanding(Canvas canvas, Rect view, Ghost? ghost) {
+    var ghostDrawn = ghost == null;
+    final ghostDepth = ghost == null ? 0 : ghost.x + ghost.y + ghost.def.size;
+    for (final thing in _standing) {
+      if (!ghostDrawn && thing.depth > ghostDepth) {
+        _paintGhost(canvas, ghost!);
+        ghostDrawn = true;
+      }
+      final wild = thing.wild;
+      if (wild != null) {
+        _paintWild(canvas, wild, view);
+      } else {
+        _paintBuilding(canvas, thing.entry!, view);
+      }
+    }
+    if (!ghostDrawn) {
+      _paintGhost(canvas, ghost!);
+    }
+  }
+
+  void _paintBuilding(Canvas canvas, Placed entry, Rect view) {
+    final at = _anchor(entry);
+    if (entry.def == 'field') {
+      final crop = _cropSprite(entry);
+      if (crop != null) {
+        final frame = Art.shared.world[crop]!;
+        if (view.overlaps((at + frame.offset) & frame.size)) {
+          frame.draw(canvas, at, _sprite);
+        }
+      }
+      return;
+    }
+    final name = spriteOf(entry);
+    final frame = Art.shared.world[name]!;
+    if (!view.overlaps(((at + frame.offset) & frame.size).inflate(60))) {
+      return;
+    }
+    frame.draw(canvas, at, _sprite);
+    if (name == 'b_mill') {
+      _paintSails(canvas, at, entry);
+    }
+    final chimney = _chimneys[name];
+    if (chimney != null && (entry.def == 'house' || _isWorking(entry))) {
+      _paintSmoke(canvas, at + isoPoint(chimney.$1, chimney.$2, chimney.$3));
+    }
+  }
+
+  bool _isWorking(Placed entry) =>
+      !game.scene.isOwn || entry.jobs.any((job) => job.end > game.moment.now);
+
+  String? _cropSprite(Placed entry) {
+    final crop = entry.crop;
+    if (crop == null) {
+      return null;
+    }
+    if (!game.scene.isOwn) {
+      return entry.id.isEven ? 'c_${crop}_ripe' : 'c_${crop}_mid';
+    }
+    final whole = entry.readyAt - entry.plantedAt;
+    final passed = game.moment.now - entry.plantedAt;
+    if (passed >= whole) {
+      return 'c_${crop}_ripe';
+    }
+    return passed * 2 < whole ? 'f_sprout' : 'c_${crop}_mid';
+  }
+
+  void _paintSails(Canvas canvas, Offset at, Placed entry) {
+    final speed = _isWorking(entry) ? 0.9 : 0.12;
+    final hub = at + isoPoint(1, 1, 0) + const Offset(14, -100);
+    canvas
+      ..save()
+      ..translate(hub.dx, hub.dy)
+      ..scale(0.94, 1)
+      ..rotate(_time * speed);
+    Art.shared.world['a_sails']!.draw(canvas, Offset.zero, _sprite);
+    canvas.restore();
+  }
+
+  void _paintSmoke(Canvas canvas, Offset at) {
+    if (game.moment.calm) {
+      return;
+    }
+    final paint = Paint();
+    for (var i = 0; i < 5; i++) {
+      final phase = (_time * 0.16 + i / 5) % 1;
+      paint.color = const Color(0xFFF3F1EC)
+          .withValues(alpha: 0.42 * (1 - phase) * math.min(1.0, phase * 6));
+      canvas.drawCircle(
+        at + Offset(math.sin(phase * 5 + i) * 5 + phase * 16, -phase * 58),
+        4 + phase * 11,
+        paint,
+      );
+    }
+  }
+
+  void _paintCloudShadows(Canvas canvas) {
+    final paint = Paint()
+      ..color = const Color(0x14202A4A)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 40);
+    for (var i = 0; i < 3; i++) {
+      final x = ((_time * 14 + i * 1500) % 4400) - 2200;
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: Offset(x, i * 420.0 + 100),
+          width: 620,
+          height: 230,
+        ),
+        paint,
+      );
+    }
+  }
+
+  // Building mode.
+
+  void _paintGrid(Canvas canvas, Ghost ghost) {
+    final line = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
+      ..color = const Color(0x55FFFFFF);
+    final side = data.plotSize;
+    for (final plot in game.scene.plots) {
+      final x = (plot % data.plotsPerSide) * side.toDouble();
+      final y = (plot ~/ data.plotsPerSide) * side.toDouble();
+      for (var i = 0; i <= side; i++) {
+        canvas
+          ..drawLine(isoPoint(x + i, y), isoPoint(x + i, y + side), line)
+          ..drawLine(isoPoint(x, y + i), isoPoint(x + side, y + i), line);
+      }
+    }
+  }
+
+  void _paintGhost(Canvas canvas, Ghost ghost) {
+    final fits = game.ghostFits;
+    final color = fits ? const Color(0xFF4F7F2A) : const Color(0xFFB23A2A);
+    final size = ghost.def.size.toDouble();
+    final area = tileRect(ghost.x.toDouble(), ghost.y.toDouble(), size, size);
+    canvas
+      ..drawPath(area, Paint()..color = color.withValues(alpha: 0.42))
+      ..drawPath(
+        area,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 4
+          ..color = _glaze,
+      )
+      ..drawPath(
+        area,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2
+          ..color = color,
+      );
+    if (!fits) {
+      final a = isoPoint(ghost.x + size, ghost.y.toDouble());
+      final b = isoPoint(ghost.x.toDouble(), ghost.y + size);
+      final cross = Paint()
+        ..strokeWidth = 4
+        ..color = color;
+      canvas
+        ..drawLine(a, b, cross)
+        ..drawLine(
+          isoPoint(ghost.x.toDouble(), ghost.y.toDouble()),
+          isoPoint(ghost.x + size, ghost.y + size),
+          cross,
+        );
+    }
+    final at = isoPoint(ghost.x.toDouble(), ghost.y.toDouble());
+    final moving = ghost.moving == null
+        ? null
+        : game.scene.placed.where((e) => e.id == ghost.moving).firstOrNull;
+    final name = ghost.def.isField
+        ? 'f_soil'
+        : moving != null
+        ? spriteOf(moving)
+        : 'b_${ghost.def.id}';
+    Art.shared.world[name]?.draw(canvas, at, _faded);
+  }
+
+  // Signs.
+
+  TextPainter _text(String text, double size, Color color) =>
+      _texts.putIfAbsent('$text|$size|${color.toARGB32()}', () {
+        if (_texts.length > 300) {
+          _texts.clear();
+        }
+        return TextPainter(
+          text: TextSpan(
+            text: text,
+            style: TextStyle(
+              fontFamily: 'Podkova',
+              fontSize: size,
+              fontWeight: FontWeight.w700,
+              color: color,
+            ),
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout();
+      });
+
+  /// Signs keep their size on the screen when the map is far away.
+  double get _signScale => (1 / game.zoom).clamp(0.8, 1.9);
+
+  void _paintBubble(Canvas canvas, Offset at, String icon, int seed) {
+    final bob = game.moment.calm ? 0.0 : math.sin(_time * 2.6 + seed) * 3;
+    canvas
+      ..save()
+      ..translate(at.dx, at.dy + bob)
+      ..scale(_signScale);
+    const radius = 19.0;
+    final drop = Path()
+      ..moveTo(-7, -radius - 4)
+      ..lineTo(0, 0)
+      ..lineTo(7, -radius - 4)
+      ..close();
+    const center = Offset(0, -radius - 12);
+    canvas
+      ..drawPath(drop, Paint()..color = _cobalt)
+      ..drawCircle(center, radius + 2.5, Paint()..color = _cobalt)
+      ..drawCircle(center, radius, Paint()..color = _glaze);
+    Art.shared.ui[icon]?.drawIn(
+      canvas,
+      Rect.fromCenter(center: center, width: 28, height: 28),
+      _sprite,
+    );
+    canvas.restore();
+  }
+
+  void _paintBar(Canvas canvas, Offset at, double share, Color color) {
+    canvas
+      ..save()
+      ..translate(at.dx, at.dy)
+      ..scale(_signScale);
+    final shell = RRect.fromLTRBR(-25, -5, 25, 5, const Radius.circular(5));
+    canvas
+      ..drawRRect(shell, Paint()..color = _ink)
+      ..drawRRect(
+        RRect.fromLTRBR(
+          -23,
+          -3,
+          -23 + 46 * share.clamp(0.06, 1),
+          3,
+          const Radius.circular(3),
+        ),
+        Paint()..color = color,
+      )
+      ..restore();
+  }
+
+  void _paintSign(Canvas canvas, Placed entry, Rect view) {
+    final def = data.building(entry.def);
+    if (def.isDecor || entry.def == 'quarry') {
+      return;
+    }
+    final at = _anchor(entry) + Offset(0, def.size * tileHalfHeight);
+    if (!view.contains(at)) {
+      return;
+    }
+    if (!game.scene.isOwn) {
+      if (game.scene.openSpots.contains(entry.id)) {
+        final icon = def.isField ? 'ui_water' : 'ui_polish';
+        _paintBubble(canvas, at - Offset(0, def.isField ? 14 : 62), icon, 0);
+      }
+      return;
+    }
+    final now = game.moment.now;
+    if (entry.isBuilding) {
+      final whole = entry.buildEnd - entry.buildStart;
+      final share = whole <= 0 ? 1.0 : (now - entry.buildStart) / whole;
+      _paintBubble(canvas, at - const Offset(0, 72), 'ui_build', entry.id);
+      _paintBar(canvas, at - const Offset(0, 62), share, _copper);
+    } else if (def.isField && entry.crop != null) {
+      if (entry.readyAt <= now) {
+        _paintBubble(
+          canvas,
+          at - const Offset(0, 24),
+          'item_${entry.crop}',
+          entry.id,
+        );
+      } else {
+        final whole = entry.readyAt - entry.plantedAt;
+        _paintBar(
+          canvas,
+          at + const Offset(0, 30),
+          (now - entry.plantedAt) / whole,
+          const Color(0xFF9CCB4F),
+        );
+      }
+    } else if (def.isWorkshop && entry.jobs.isNotEmpty) {
+      final job = entry.jobs.first;
+      if (job.end <= now) {
+        final output = data.recipe(def.id, job.recipe).outputs.keys.first;
+        _paintBubble(
+          canvas,
+          at - const Offset(0, 72),
+          'item_$output',
+          entry.id,
+        );
+      } else {
+        _paintBar(
+          canvas,
+          at - const Offset(0, 78),
+          (now - job.start) / (job.end - job.start),
+          const Color(0xFFF0BE4B),
+        );
+      }
+    } else if (def.id == 'board' && game.orderReady) {
+      _paintBubble(canvas, at - const Offset(0, 66), 'ui_orders', entry.id);
+    }
+  }
+
+  void _paintPrices(Canvas canvas, Rect view) {
+    final price = game.scene.plotPrice;
+    if (price == null || game.ghost != null) {
+      return;
+    }
+    final side = data.plotSize;
+    for (var plot = 0; plot < data.plotsPerSide * data.plotsPerSide; plot++) {
+      if (plot == data.quarryPlot || game.scene.plots.contains(plot)) {
+        continue;
+      }
+      final at = isoPoint(
+        (plot % data.plotsPerSide + 0.5) * side,
+        (plot ~/ data.plotsPerSide + 0.5) * side,
+      );
+      if (!view.contains(at)) {
+        continue;
+      }
+      final label = _text('$price', 17, _cobalt);
+      final width = label.width + 46;
+      canvas
+        ..save()
+        ..translate(at.dx, at.dy)
+        ..scale(_signScale)
+        ..drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromCenter(center: Offset.zero, width: width, height: 34),
+            const Radius.circular(8),
+          ),
+          Paint()..color = _cobalt,
+        )
+        ..drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromCenter(center: Offset.zero, width: width - 5, height: 29),
+            const Radius.circular(6),
+          ),
+          Paint()..color = _glaze,
+        );
+      Art.shared.ui['ui_coin']!.drawIn(
+        canvas,
+        Rect.fromLTWH(-width / 2 + 7, -11, 22, 22),
+        _sprite,
+      );
+      label.paint(canvas, Offset(-width / 2 + 34, -label.height / 2));
+      canvas.restore();
+    }
+  }
+
+  void _paintFloaters(Canvas canvas) {
+    for (final floater in _floaters) {
+      final rise = game.moment.calm ? 20.0 : floater.age * 42;
+      final at = floater.at - Offset(0, 60 + rise);
+      final scale =
+          _signScale * (floater.age < 0.15 ? 0.6 + floater.age * 2.7 : 1);
+      final halo = _text(floater.text, 22, _glaze);
+      final label = _text(floater.text, 22, _cobalt);
+      canvas
+        ..save()
+        ..translate(at.dx, at.dy)
+        ..scale(scale);
+      final left = -(label.width + 26) / 2;
+      final icon = floater.icon;
+      if (icon != null) {
+        Art.shared.ui[icon]?.drawIn(
+          canvas,
+          Rect.fromLTWH(left - 4, -15, 30, 30),
+          _sprite,
+        );
+      }
+      for (final shift in const [
+        Offset(-1.5, 0),
+        Offset(1.5, 0),
+        Offset(0, -1.5),
+        Offset(0, 1.5),
+      ]) {
+        halo.paint(canvas, Offset(left + 29, -halo.height / 2) + shift);
+      }
+      label.paint(canvas, Offset(left + 29, -label.height / 2));
+      canvas.restore();
+    }
+  }
+
+  // Light and weather.
+
+  /// 0 by day, 1 at night, with an hour and a half of dusk and dawn.
+  double get _night {
+    final hour = game.moment.hour;
+    if (hour >= 21 || hour < 4.5) {
+      return 1;
+    }
+    if (hour >= 19.5) {
+      return (hour - 19.5) / 1.5;
+    }
+    if (hour < 6) {
+      return 1 - (hour - 4.5) / 1.5;
+    }
+    return 0;
+  }
+
+  void _paintLight(Canvas canvas, Rect view) {
+    final night = _night;
+    final dull = switch (game.moment.weather) {
+      'storm' => 0.24,
+      'rain' => 0.14,
+      'cloud' || 'fog' => 0.07,
+      _ => 0.0,
+    };
+    if (dull > 0) {
+      canvas.drawRect(
+        view,
+        Paint()..color = const Color(0xFF3A4766).withValues(alpha: dull),
+      );
+    }
+    if (night == 0) {
+      return;
+    }
+    canvas.drawRect(
+      view,
+      Paint()
+        ..blendMode = BlendMode.multiply
+        ..color = Color.lerp(
+          const Color(0xFFFFFFFF),
+          const Color(0xFF8796CC),
+          night,
+        )!,
+    );
+    for (final entry in game.scene.placed) {
+      final reach = _lights[entry.def];
+      if (reach == null || entry.level == 0) {
+        continue;
+      }
+      final size = _sizeOf(entry);
+      final at =
+          _anchor(entry) +
+          Offset(0, size * tileHalfHeight - (size == 1 ? 52 : 14));
+      if (!view.inflate(reach).contains(at)) {
+        continue;
+      }
+      canvas.drawCircle(
+        at,
+        reach,
+        Paint()
+          ..blendMode = BlendMode.plus
+          ..shader = Gradient.radial(
+            at,
+            reach,
+            [
+              const Color(0xFFFFB65C).withValues(alpha: 0.5 * night),
+              const Color(0xFFFFA23C).withValues(alpha: 0.16 * night),
+              const Color(0x00FFA23C),
+            ],
+            const [0, 0.45, 1],
+          ),
+      );
+    }
+  }
+
+  void _paintWeather(Canvas canvas, Rect view) {
+    final weather = game.moment.weather;
+    if (weather == 'fog') {
+      canvas.drawRect(view, Paint()..color = const Color(0x30F1F4F4));
+      return;
+    }
+    if (game.moment.calm || weather == 'sun' || weather == 'cloud') {
+      return;
+    }
+    final snow = weather == 'snow';
+    final paint = Paint()
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 1.5 / game.zoom
+      ..color = snow ? const Color(0xE6FFFFFF) : const Color(0x88DCE8F4);
+    final count = snow ? 110 : 150;
+    for (var i = 0; i < count; i++) {
+      final seed = i * 0.61803398875;
+      final fall = snow ? 0.07 + (i % 5) * 0.012 : 0.95 + (i % 7) * 0.06;
+      final y = (seed * 7.3 + _time * fall) % 1;
+      final x =
+          (seed + (snow ? math.sin(_time * 0.5 + i) * 0.015 : y * -0.07)) % 1;
+      final at = Offset(view.left + x * view.width, view.top + y * view.height);
+      if (snow) {
+        canvas.drawCircle(at, (1.4 + i % 3) / game.zoom, paint);
+      } else {
+        canvas.drawLine(at, at + Offset(-3, 15) / game.zoom, paint);
+      }
+    }
+  }
+}

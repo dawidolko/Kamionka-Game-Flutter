@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "art": "node art/build.mjs",
+    "icon": "node art/app-icon.mjs",
     "sound": "node sound/build.mjs"
   },
   "devDependencies": {
