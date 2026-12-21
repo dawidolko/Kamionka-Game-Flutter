@@ -185,7 +185,7 @@ class _Player {
   void _work(int now) {
     for (final entry in state.placed) {
       for (final recipe in data.building(entry.def).recipes.reversed) {
-        if (recipe.outputs.keys.every((id) => state.count(id) < 25)) {
+        if (recipe.outputs.keys.every((id) => state.count(id) < 60)) {
           engine.startJob(entry.id, recipe.id, now);
         }
       }
@@ -214,8 +214,8 @@ class _Player {
       return;
     }
     for (final entry in Map.of(state.items).entries) {
-      if (data.item(entry.key).takesRoom && entry.value > 30) {
-        engine.sell(entry.key, entry.value - 30);
+      if (data.item(entry.key).takesRoom && entry.value > 60) {
+        engine.sell(entry.key, entry.value - 60);
       }
     }
   }

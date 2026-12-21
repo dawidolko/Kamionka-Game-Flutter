@@ -37,6 +37,7 @@
   "fields": { "base": 3, "perLevel": 1, "max": 30, "waterPercent": 20, "waterEnergy": 1 },
   "construction": { "helpPercent": 10, "helpSecondsMin": 5, "helpEnergy": 1 },
   "upgrades": {
+    "itemGrowth": 1.45,
     "secondsGrowth": 2.1,
     "speedPercentPerLevel": 12,
     "queueMax": 6,

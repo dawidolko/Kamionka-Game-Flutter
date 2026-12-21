@@ -25,8 +25,14 @@ extension BuildingRules on GameEngine {
   Cost upgradeCost(Placed entry) {
     final def = data.building(entry.def);
     final steps = def.isGiven ? entry.level - 1 : entry.level;
-    final cost = def.cost.scaled(math.pow(def.growth, steps).toDouble());
-    final items = Map<String, int>.of(cost.items);
+    final coins = (def.cost.coins * math.pow(def.growth, steps)).round();
+    // Materials grow slower than the price, because they are carried and made
+    // piece by piece.
+    final more = math.pow(data.number('upgrades', 'itemGrowth'), steps);
+    final items = {
+      for (final item in def.cost.items.entries)
+        item.key: (item.value * more).round(),
+    };
     for (final row in (data.config['upgrades'] as Json)['extras'] as List) {
       final extra = row as Json;
       final from = extra['from'] as int;
@@ -37,7 +43,7 @@ extension BuildingRules on GameEngine {
         items[item] = math.max(items[item] ?? 0, count.round());
       }
     }
-    return Cost(cost.coins, items);
+    return Cost(coins, items);
   }
 
   int upgradeSeconds(Placed entry) {
