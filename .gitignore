@@ -1,0 +1,17 @@
+.dart_tool/
+.packages
+build/
+coverage/
+node_modules/
+.env
+.env.*
+.DS_Store
+.idea/
+.vscode/
+*.iml
+.flutter-plugins-dependencies
+app/android/
+app/ios/
+app/macos/
+app/linux/
+app/windows/
