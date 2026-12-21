@@ -12,7 +12,7 @@
      "rubble": 20
     }
    },
-   "growth": 1.7,
+   "growth": 1.9,
    "seconds": 20,
    "maxLevel": 10,
    "charm": 0
@@ -29,7 +29,7 @@
      "rubble": 16
     }
    },
-   "growth": 1.7,
+   "growth": 1.9,
    "seconds": 15,
    "maxLevel": 12,
    "charm": 0
@@ -47,7 +47,7 @@
      "gravel": 15
     }
    },
-   "growth": 1.7,
+   "growth": 1.9,
    "seconds": 30,
    "maxLevel": 10,
    "charm": 0
@@ -94,7 +94,7 @@
      "rubble": 20
     }
    },
-   "growth": 1.7,
+   "growth": 1.9,
    "seconds": 20,
    "maxLevel": 8,
    "charm": 0,
@@ -138,7 +138,7 @@
      "gravel": 10
     }
    },
-   "growth": 1.7,
+   "growth": 1.9,
    "seconds": 40,
    "maxLevel": 8,
    "charm": 0,
@@ -170,7 +170,7 @@
      "clay": 20
     }
    },
-   "growth": 1.7,
+   "growth": 1.9,
    "seconds": 60,
    "maxLevel": 8,
    "charm": 0,
@@ -227,7 +227,7 @@
      "flint": 12
     }
    },
-   "growth": 1.7,
+   "growth": 1.9,
    "seconds": 90,
    "maxLevel": 8,
    "charm": 0,
@@ -265,13 +265,13 @@
    "level": 5,
    "limit": 1,
    "cost": {
-    "coins": 420,
+    "coins": 840,
     "items": {
      "brick": 12,
      "block": 8
     }
    },
-   "growth": 1.7,
+   "growth": 1.9,
    "seconds": 150,
    "maxLevel": 8,
    "charm": 0,
@@ -312,13 +312,13 @@
    "level": 6,
    "limit": 1,
    "cost": {
-    "coins": 560,
+    "coins": 1120,
     "items": {
      "brick": 14,
      "block": 14
     }
    },
-   "growth": 1.7,
+   "growth": 1.9,
    "seconds": 240,
    "maxLevel": 8,
    "charm": 0,
@@ -344,13 +344,13 @@
    "level": 6,
    "limit": 1,
    "cost": {
-    "coins": 640,
+    "coins": 1280,
     "items": {
      "brick": 18,
      "lime": 6
     }
    },
-   "growth": 1.7,
+   "growth": 1.9,
    "seconds": 300,
    "maxLevel": 8,
    "charm": 0,
@@ -388,13 +388,13 @@
    "level": 7,
    "limit": 1,
    "cost": {
-    "coins": 850,
+    "coins": 1700,
     "items": {
      "brick": 24,
      "block": 20
     }
    },
-   "growth": 1.7,
+   "growth": 1.9,
    "seconds": 420,
    "maxLevel": 8,
    "charm": 0,
@@ -434,13 +434,13 @@
    "level": 7,
    "limit": 1,
    "cost": {
-    "coins": 900,
+    "coins": 1800,
     "items": {
      "brick": 26,
      "lime": 10
     }
    },
-   "growth": 1.7,
+   "growth": 1.9,
    "seconds": 480,
    "maxLevel": 8,
    "charm": 0,
@@ -466,13 +466,13 @@
    "level": 8,
    "limit": 1,
    "cost": {
-    "coins": 1100,
+    "coins": 2200,
     "items": {
      "brick": 24,
      "ironBar": 3
     }
    },
-   "growth": 1.7,
+   "growth": 1.9,
    "seconds": 600,
    "maxLevel": 8,
    "charm": 0,
@@ -499,13 +499,13 @@
    "level": 10,
    "limit": 1,
    "cost": {
-    "coins": 1700,
+    "coins": 3400,
     "items": {
      "linen": 3,
      "ironBar": 4
     }
    },
-   "growth": 1.7,
+   "growth": 1.9,
    "seconds": 900,
    "maxLevel": 8,
    "charm": 0,

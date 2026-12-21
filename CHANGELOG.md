@@ -7,5 +7,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - Balance tables as JSON: items, crops, buildings, rock beds, neighbours, tasks and the calendar.
-- First part of the rules package: seeded random numbers, seasons and weather, the save format and the rock face with slides and powder kegs.
+- Rules package: seeded random numbers, seasons and weather, the save format, the rock face with slides and powder kegs, fields, construction, workshops, orders, tasks, visits, bonuses, the weekly league, and postcards for real friends.
+- Simulator that plays two weeks on the real rules and prints the pace in every CI run.
 - CI that analyses and tests the rules.

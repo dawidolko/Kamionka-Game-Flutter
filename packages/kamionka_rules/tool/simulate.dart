@@ -132,8 +132,6 @@ class _Player {
     if (state.coins > 40 && engine.buildProblem(field) == null) {
       _place(field, now);
     }
-    final quarry = state.firstOf('quarry')!;
-    engine.upgrade(quarry.id, now);
     if (!saving) {
       for (final entry in List.of(state.placed)) {
         engine.upgrade(entry.id, now);

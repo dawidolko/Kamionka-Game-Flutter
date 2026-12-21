@@ -4,20 +4,20 @@ The road to a full game, in milestones. A box is ticked when the work is in `mai
 
 ## M0 Foundation
 
-- [ ] Balance tables, checked against each other by a test
-- [ ] Seeded random numbers that agree on the Dart VM and in JavaScript
-- [ ] Calendar: weekly seasons and weather shared by all farms
-- [ ] Rock face: groups, falls, slides, powder kegs
-- [ ] Save format with a version and migrations
-- [ ] Engine: energy, storage, coins, experience, levels
-- [ ] Engine: fields, watering, harvest
-- [ ] Engine: construction, upgrades, moving, land plots
-- [ ] Engine: workshops and animal houses with queues
-- [ ] Engine: orders and tasks
-- [ ] Engine: visits, bonuses, league, friends ranking
-- [ ] Postcards and bonus codes for real friends, without a server
-- [ ] Balance simulator that plays the first days
-- [ ] Strict formatting gate in CI
+- [x] Balance tables, checked against each other by a test
+- [x] Seeded random numbers that agree on the Dart VM and in JavaScript
+- [x] Calendar: weekly seasons and weather shared by all farms
+- [x] Rock face: groups, falls, slides, powder kegs
+- [x] Save format with a version and migrations
+- [x] Engine: energy, storage, coins, experience, levels
+- [x] Engine: fields, watering, harvest
+- [x] Engine: construction, upgrades, moving, land plots
+- [x] Engine: workshops and animal houses with queues
+- [x] Engine: orders and tasks
+- [x] Engine: visits, bonuses, league, friends ranking
+- [x] Postcards and bonus codes for real friends, without a server
+- [x] Balance simulator that plays the first days
+- [x] Strict formatting gate in CI
 - [ ] Game design, economy, art direction and architecture documents
 
 ## M1 First playable web build

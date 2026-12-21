@@ -2,7 +2,7 @@
 
 > A village by a quarry: dig stone, build a farm, help the neighbours
 
-**Early development.** There is nothing to play yet. The repository holds the balance tables and the first part of the game rules; the playable web build comes next. This page will get a link and screenshots when they exist.
+**Early development.** There is nothing to play yet. The repository holds the balance tables and the tested game rules; the playable web build comes next. This page will get a link and screenshots when they exist.
 
 [![CI](https://github.com/dawidolko/Kamionka-Game-Flutter/actions/workflows/ci.yml/badge.svg)](https://github.com/dawidolko/Kamionka-Game-Flutter/actions/workflows/ci.yml)
 ![Status](https://img.shields.io/badge/status-early%20development-orange)
@@ -26,9 +26,9 @@
 | Part | State |
 | --- | --- |
 | `data/balance/` | Items, crops, buildings, rock beds, neighbours, tasks, calendar as JSON |
-| `packages/kamionka_rules/` | Random numbers, calendar, save format, rock face, with tests |
-| Game engine (fields, building, orders, visits, league) | In progress |
-| Flutter app, art and sound | Not started |
+| `packages/kamionka_rules/` | All rules of the first version, with tests: quarry, fields, building, workshops, orders, tasks, visits, league |
+| Balance simulator | Plays two weeks in every CI run |
+| Flutter app, art and sound | In progress, nothing playable yet |
 
 ## Getting started
 
