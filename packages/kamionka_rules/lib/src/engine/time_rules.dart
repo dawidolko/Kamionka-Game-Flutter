@@ -7,9 +7,11 @@ extension TimeRules on GameEngine {
     if (now <= state.lastTick) {
       return _done();
     }
+    _returnVisits(now);
     _refillEnergy(now);
     _finishConstructions(now);
     _refillOrders(now);
+    _turnLeagueWeek(now);
     state.lastTick = now;
     return _done();
   }

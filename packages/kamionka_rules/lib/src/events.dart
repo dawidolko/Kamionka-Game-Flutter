@@ -30,6 +30,7 @@ class GameEvent {
     this.amount = 0,
     this.items = const {},
     this.target,
+    this.from = '',
   });
 
   final GameEventType type;
@@ -39,6 +40,9 @@ class GameEvent {
 
   /// The building the event belongs to.
   final int? target;
+
+  /// The visitor behind a bonus.
+  final String from;
 }
 
 /// Reasons why an action was refused. The interface has a text for each.

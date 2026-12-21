@@ -7,15 +7,19 @@ library;
 
 import 'dart:math' as math;
 
+import 'bot_farm.dart';
 import 'calendar.dart';
 import 'definitions.dart';
 import 'events.dart';
+import 'postcard.dart';
 import 'quarry_board.dart';
 import 'rng.dart';
 import 'state.dart';
 
 part 'engine/building_rules.dart';
 part 'engine/field_rules.dart';
+part 'engine/league_rules.dart';
+part 'engine/neighbour_rules.dart';
 part 'engine/order_rules.dart';
 part 'engine/quarry_rules.dart';
 part 'engine/quest_rules.dart';

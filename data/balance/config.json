@@ -66,6 +66,7 @@
     "xp": 3,
     "points": 4,
     "friendshipMax": 20,
+    "thanksChance": 0.4,
     "returnChanceBase": 0.012,
     "returnChancePerFriendship": 0.011,
     "returnChanceMax": 0.2,
