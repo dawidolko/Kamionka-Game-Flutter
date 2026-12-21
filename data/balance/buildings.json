@@ -111,6 +111,7 @@
      "xp": 2,
      "buildingLevel": 1
     },
+    { "id": "blockBatch", "inputs": { "rubble": 40 }, "outputs": { "block": 10 }, "seconds": 900, "xp": 18, "buildingLevel": 2 },
     {
      "id": "blockLime",
      "inputs": {
@@ -187,6 +188,7 @@
      "xp": 3,
      "buildingLevel": 1
     },
+    { "id": "brickBatch", "inputs": { "clay": 30 }, "outputs": { "brick": 10 }, "seconds": 1500, "xp": 26, "buildingLevel": 2 },
     {
      "id": "lime",
      "inputs": {
@@ -199,6 +201,7 @@
      "xp": 4,
      "buildingLevel": 1
     },
+    { "id": "limeBatch", "inputs": { "limestone": 24 }, "outputs": { "lime": 8 }, "seconds": 1800, "xp": 28, "buildingLevel": 2 },
     {
      "id": "stoneware",
      "inputs": {
@@ -244,6 +247,7 @@
      "xp": 3,
      "buildingLevel": 1
     },
+    { "id": "flourBatch", "inputs": { "wheat": 24 }, "outputs": { "flour": 8 }, "seconds": 1200, "xp": 20, "buildingLevel": 2 },
     {
      "id": "oil",
      "inputs": {
@@ -412,6 +416,7 @@
      "xp": 12,
      "buildingLevel": 1
     },
+    { "id": "ironBatch", "inputs": { "ironOre": 24, "flint": 6 }, "outputs": { "ironBar": 6 }, "seconds": 3600, "xp": 60, "buildingLevel": 3 },
     {
      "id": "copperBar",
      "inputs": {
