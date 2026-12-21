@@ -57,20 +57,23 @@ void main() {
     expect(() => GameState.fromJson(json), throwsFormatException);
   });
 
-  test('sowing costs seeds, watering shortens growth, harvest fills the barn', () {
-    final engine = farm();
-    final field = engine.state.firstOf('field')!;
-    expect(engine.plant(field.id, 'wheat', start).ok, isTrue);
-    expect(engine.state.coins, 57);
-    final before = field.readyAt;
-    expect(engine.water(field.id, start).ok, isTrue);
-    expect(field.readyAt, lessThan(before));
-    expect(engine.water(field.id, start).problem, Problem.alreadyDone);
-    expect(engine.harvest(field.id, start).problem, Problem.notReady);
-    expect(engine.harvest(field.id, field.readyAt).ok, isTrue);
-    expect(engine.state.count('wheat'), greaterThanOrEqualTo(3));
-    expect(field.crop, isNull);
-  });
+  test(
+    'sowing costs seeds, watering shortens growth, harvest fills the barn',
+    () {
+      final engine = farm();
+      final field = engine.state.firstOf('field')!;
+      expect(engine.plant(field.id, 'wheat', start).ok, isTrue);
+      expect(engine.state.coins, 57);
+      final before = field.readyAt;
+      expect(engine.water(field.id, start).ok, isTrue);
+      expect(field.readyAt, lessThan(before));
+      expect(engine.water(field.id, start).problem, Problem.alreadyDone);
+      expect(engine.harvest(field.id, start).problem, Problem.notReady);
+      expect(engine.harvest(field.id, field.readyAt).ok, isTrue);
+      expect(engine.state.count('wheat'), greaterThanOrEqualTo(3));
+      expect(field.crop, isNull);
+    },
+  );
 
   test('a strike costs energy and brings stone', () {
     final engine = farm();

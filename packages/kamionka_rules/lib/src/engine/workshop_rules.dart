@@ -37,9 +37,7 @@ extension WorkshopRules on GameEngine {
       return const Outcome.refused(Problem.noItems);
     }
     _take(recipe.inputs);
-    final start = entry.jobs.isEmpty
-        ? now
-        : math.max(now, entry.jobs.last.end);
+    final start = entry.jobs.isEmpty ? now : math.max(now, entry.jobs.last.end);
     entry.jobs.add(
       Job(recipe: recipeId, start: start, end: start + jobMs(entry, recipe)),
     );

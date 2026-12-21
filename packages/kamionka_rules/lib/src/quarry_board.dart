@@ -190,8 +190,7 @@ class QuarryBoard {
       final extra = entry.value ~/ _setting('bigGroupBonusEvery');
       final slideBonus =
           entry.value * slide * _setting('slideBonusPercent') ~/ 100;
-      won[entry.key] =
-          (won[entry.key] ?? 0) + entry.value + extra + slideBonus;
+      won[entry.key] = (won[entry.key] ?? 0) + entry.value + extra + slideBonus;
     }
 
     final grid = List<String?>.of(face.cells);

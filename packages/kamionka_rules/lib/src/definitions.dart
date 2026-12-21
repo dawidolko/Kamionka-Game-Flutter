@@ -75,13 +75,10 @@ class Cost {
   final Map<String, int> items;
 
   /// This cost grown by [factor], never below one of anything it asks for.
-  Cost scaled(double factor) => Cost(
-    (coins * factor).round(),
-    {
-      for (final entry in items.entries)
-        entry.key: (entry.value * factor).round().clamp(1, 1 << 30),
-    },
-  );
+  Cost scaled(double factor) => Cost((coins * factor).round(), {
+    for (final entry in items.entries)
+      entry.key: (entry.value * factor).round().clamp(1, 1 << 30),
+  });
 }
 
 /// Anything that stands on the map.
@@ -242,7 +239,9 @@ class GameData {
         for (final row in rows(table('neighbours'), 'neighbours'))
           row['id'] as String: NeighbourDef.fromJson(row),
       },
-      quests: [for (final row in rows(quests, 'quests')) QuestDef.fromJson(row)],
+      quests: [
+        for (final row in rows(quests, 'quests')) QuestDef.fromJson(row),
+      ],
       activeQuests: quests['active'] as int,
       seasons: [
         for (final row in rows(calendar, 'seasons')) SeasonDef.fromJson(row),

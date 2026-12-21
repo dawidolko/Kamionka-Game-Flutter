@@ -9,8 +9,10 @@ import 'helpers.dart';
 void main() {
   test('32-bit multiplication matches wide arithmetic', () {
     expect(multiply32(0xFFFFFFFF, 0xFFFFFFFF), 1);
-    expect(multiply32(0x12345678, 0x01000193), 
-        (0x12345678 * 0x01000193) & 0xFFFFFFFF);
+    expect(
+      multiply32(0x12345678, 0x01000193),
+      (0x12345678 * 0x01000193) & 0xFFFFFFFF,
+    );
   });
 
   test('the generator stays between 0 and 1 and can be resumed', () {
