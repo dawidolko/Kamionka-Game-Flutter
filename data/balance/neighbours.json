@@ -1,0 +1,148 @@
+{
+ "neighbours": [
+  {
+   "id": "hania",
+   "name": "Hania Wrzos",
+   "trait": "gardener",
+   "pace": 0.8
+  },
+  {
+   "id": "tymek",
+   "name": "Tymek Kłos",
+   "trait": "miller",
+   "pace": 0.7
+  },
+  {
+   "id": "jagna",
+   "name": "Jagna Potok",
+   "trait": "weaver",
+   "pace": 1.0
+  },
+  {
+   "id": "borys",
+   "name": "Borys Granit",
+   "trait": "quarrier",
+   "pace": 1.25
+  },
+  {
+   "id": "lena",
+   "name": "Lena Miodek",
+   "trait": "beekeeper",
+   "pace": 0.9
+  },
+  {
+   "id": "kacper",
+   "name": "Kacper Dąb",
+   "trait": "woodman",
+   "pace": 0.75
+  },
+  {
+   "id": "olga",
+   "name": "Olga Rosa",
+   "trait": "gardener",
+   "pace": 1.1
+  },
+  {
+   "id": "wit",
+   "name": "Wit Krzemień",
+   "trait": "quarrier",
+   "pace": 1.3
+  },
+  {
+   "id": "mira",
+   "name": "Mira Jabłonka",
+   "trait": "baker",
+   "pace": 0.95
+  },
+  {
+   "id": "stach",
+   "name": "Stach Gawron",
+   "trait": "shepherd",
+   "pace": 0.65
+  },
+  {
+   "id": "zuza",
+   "name": "Zuza Mak",
+   "trait": "baker",
+   "pace": 1.05
+  },
+  {
+   "id": "igor",
+   "name": "Igor Kowal",
+   "trait": "smith",
+   "pace": 1.2
+  },
+  {
+   "id": "nela",
+   "name": "Nela Sowa",
+   "trait": "shepherd",
+   "pace": 0.85
+  },
+  {
+   "id": "roch",
+   "name": "Roch Wapień",
+   "trait": "quarrier",
+   "pace": 1.15
+  },
+  {
+   "id": "ada",
+   "name": "Ada Lipka",
+   "trait": "beekeeper",
+   "pace": 0.7
+  },
+  {
+   "id": "filip",
+   "name": "Filip Grobla",
+   "trait": "miller",
+   "pace": 0.9
+  },
+  {
+   "id": "basia",
+   "name": "Basia Len",
+   "trait": "weaver",
+   "pace": 1.0
+  },
+  {
+   "id": "cezar",
+   "name": "Cezar Szyb",
+   "trait": "quarrier",
+   "pace": 1.4
+  },
+  {
+   "id": "daria",
+   "name": "Daria Rzepa",
+   "trait": "gardener",
+   "pace": 0.8
+  },
+  {
+   "id": "emil",
+   "name": "Emil Żuraw",
+   "trait": "smith",
+   "pace": 1.1
+  },
+  {
+   "id": "gaja",
+   "name": "Gaja Mech",
+   "trait": "woodman",
+   "pace": 0.6
+  },
+  {
+   "id": "hubert",
+   "name": "Hubert Cegła",
+   "trait": "smith",
+   "pace": 1.05
+  },
+  {
+   "id": "iga",
+   "name": "Iga Zdrój",
+   "trait": "baker",
+   "pace": 0.95
+  },
+  {
+   "id": "jacek",
+   "name": "Jacek Borówka",
+   "trait": "shepherd",
+   "pace": 0.75
+  }
+ ]
+}

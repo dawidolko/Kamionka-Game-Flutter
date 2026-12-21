@@ -1,0 +1,748 @@
+{
+ "buildings": [
+  {
+   "id": "house",
+   "kind": "home",
+   "size": 2,
+   "level": 1,
+   "limit": 1,
+   "cost": {
+    "coins": 90,
+    "items": {
+     "rubble": 20
+    }
+   },
+   "growth": 1.7,
+   "seconds": 20,
+   "maxLevel": 10,
+   "charm": 0
+  },
+  {
+   "id": "barn",
+   "kind": "store",
+   "size": 2,
+   "level": 1,
+   "limit": 1,
+   "cost": {
+    "coins": 70,
+    "items": {
+     "rubble": 16
+    }
+   },
+   "growth": 1.7,
+   "seconds": 15,
+   "maxLevel": 12,
+   "charm": 0
+  },
+  {
+   "id": "quarry",
+   "kind": "quarry",
+   "size": 8,
+   "level": 1,
+   "limit": 1,
+   "cost": {
+    "coins": 120,
+    "items": {
+     "rubble": 30,
+     "gravel": 15
+    }
+   },
+   "growth": 1.7,
+   "seconds": 30,
+   "maxLevel": 10,
+   "charm": 0
+  },
+  {
+   "id": "board",
+   "kind": "board",
+   "size": 2,
+   "level": 1,
+   "limit": 1,
+   "cost": {
+    "coins": 0,
+    "items": {}
+   },
+   "growth": 1.7,
+   "seconds": 0,
+   "maxLevel": 1,
+   "charm": 0
+  },
+  {
+   "id": "field",
+   "kind": "field",
+   "size": 2,
+   "level": 1,
+   "limit": 30,
+   "cost": {
+    "coins": 12,
+    "items": {}
+   },
+   "growth": 1.16,
+   "seconds": 0,
+   "maxLevel": 1,
+   "charm": 0
+  },
+  {
+   "id": "cutter",
+   "kind": "workshop",
+   "size": 2,
+   "level": 2,
+   "limit": 1,
+   "cost": {
+    "coins": 80,
+    "items": {
+     "rubble": 20
+    }
+   },
+   "growth": 1.7,
+   "seconds": 20,
+   "maxLevel": 8,
+   "charm": 0,
+   "recipes": [
+    {
+     "id": "block",
+     "inputs": {
+      "rubble": 4
+     },
+     "outputs": {
+      "block": 1
+     },
+     "seconds": 20,
+     "xp": 2,
+     "buildingLevel": 1
+    },
+    {
+     "id": "blockLime",
+     "inputs": {
+      "limestone": 5
+     },
+     "outputs": {
+      "block": 3
+     },
+     "seconds": 60,
+     "xp": 7,
+     "buildingLevel": 3
+    }
+   ]
+  },
+  {
+   "id": "coop",
+   "kind": "workshop",
+   "size": 2,
+   "level": 3,
+   "limit": 1,
+   "cost": {
+    "coins": 140,
+    "items": {
+     "block": 4,
+     "gravel": 10
+    }
+   },
+   "growth": 1.7,
+   "seconds": 40,
+   "maxLevel": 8,
+   "charm": 0,
+   "recipes": [
+    {
+     "id": "egg",
+     "inputs": {
+      "wheat": 2
+     },
+     "outputs": {
+      "egg": 3
+     },
+     "seconds": 240,
+     "xp": 5,
+     "buildingLevel": 1
+    }
+   ]
+  },
+  {
+   "id": "kiln",
+   "kind": "workshop",
+   "size": 2,
+   "level": 4,
+   "limit": 1,
+   "cost": {
+    "coins": 220,
+    "items": {
+     "block": 10,
+     "clay": 20
+    }
+   },
+   "growth": 1.7,
+   "seconds": 60,
+   "maxLevel": 8,
+   "charm": 0,
+   "recipes": [
+    {
+     "id": "brick",
+     "inputs": {
+      "clay": 3
+     },
+     "outputs": {
+      "brick": 1
+     },
+     "seconds": 45,
+     "xp": 3,
+     "buildingLevel": 1
+    },
+    {
+     "id": "lime",
+     "inputs": {
+      "limestone": 3
+     },
+     "outputs": {
+      "lime": 1
+     },
+     "seconds": 60,
+     "xp": 4,
+     "buildingLevel": 1
+    },
+    {
+     "id": "stoneware",
+     "inputs": {
+      "clay": 6,
+      "copperBar": 1
+     },
+     "outputs": {
+      "stoneware": 1
+     },
+     "seconds": 900,
+     "xp": 30,
+     "buildingLevel": 3
+    }
+   ]
+  },
+  {
+   "id": "mill",
+   "kind": "workshop",
+   "size": 2,
+   "level": 4,
+   "limit": 1,
+   "cost": {
+    "coins": 260,
+    "items": {
+     "block": 12,
+     "flint": 12
+    }
+   },
+   "growth": 1.7,
+   "seconds": 90,
+   "maxLevel": 8,
+   "charm": 0,
+   "recipes": [
+    {
+     "id": "flour",
+     "inputs": {
+      "wheat": 3
+     },
+     "outputs": {
+      "flour": 1
+     },
+     "seconds": 60,
+     "xp": 3,
+     "buildingLevel": 1
+    },
+    {
+     "id": "oil",
+     "inputs": {
+      "sunflower": 3
+     },
+     "outputs": {
+      "oil": 1
+     },
+     "seconds": 600,
+     "xp": 20,
+     "buildingLevel": 2
+    }
+   ]
+  },
+  {
+   "id": "bakery",
+   "kind": "workshop",
+   "size": 2,
+   "level": 5,
+   "limit": 1,
+   "cost": {
+    "coins": 420,
+    "items": {
+     "brick": 12,
+     "block": 8
+    }
+   },
+   "growth": 1.7,
+   "seconds": 150,
+   "maxLevel": 8,
+   "charm": 0,
+   "recipes": [
+    {
+     "id": "bread",
+     "inputs": {
+      "flour": 2,
+      "egg": 2
+     },
+     "outputs": {
+      "bread": 1
+     },
+     "seconds": 300,
+     "xp": 14,
+     "buildingLevel": 1
+    },
+    {
+     "id": "pie",
+     "inputs": {
+      "flour": 2,
+      "egg": 2,
+      "pumpkin": 1
+     },
+     "outputs": {
+      "pie": 1
+     },
+     "seconds": 1800,
+     "xp": 45,
+     "buildingLevel": 3
+    }
+   ]
+  },
+  {
+   "id": "goats",
+   "kind": "workshop",
+   "size": 2,
+   "level": 6,
+   "limit": 1,
+   "cost": {
+    "coins": 560,
+    "items": {
+     "brick": 14,
+     "block": 14
+    }
+   },
+   "growth": 1.7,
+   "seconds": 240,
+   "maxLevel": 8,
+   "charm": 0,
+   "recipes": [
+    {
+     "id": "milk",
+     "inputs": {
+      "cabbage": 2
+     },
+     "outputs": {
+      "milk": 1
+     },
+     "seconds": 900,
+     "xp": 12,
+     "buildingLevel": 1
+    }
+   ]
+  },
+  {
+   "id": "weaver",
+   "kind": "workshop",
+   "size": 2,
+   "level": 6,
+   "limit": 1,
+   "cost": {
+    "coins": 640,
+    "items": {
+     "brick": 18,
+     "lime": 6
+    }
+   },
+   "growth": 1.7,
+   "seconds": 300,
+   "maxLevel": 8,
+   "charm": 0,
+   "recipes": [
+    {
+     "id": "linen",
+     "inputs": {
+      "flax": 4
+     },
+     "outputs": {
+      "linen": 1
+     },
+     "seconds": 900,
+     "xp": 20,
+     "buildingLevel": 1
+    },
+    {
+     "id": "blanket",
+     "inputs": {
+      "wool": 3
+     },
+     "outputs": {
+      "blanket": 1
+     },
+     "seconds": 2400,
+     "xp": 45,
+     "buildingLevel": 2
+    }
+   ]
+  },
+  {
+   "id": "smithy",
+   "kind": "workshop",
+   "size": 2,
+   "level": 7,
+   "limit": 1,
+   "cost": {
+    "coins": 850,
+    "items": {
+     "brick": 24,
+     "block": 20
+    }
+   },
+   "growth": 1.7,
+   "seconds": 420,
+   "maxLevel": 8,
+   "charm": 0,
+   "recipes": [
+    {
+     "id": "ironBar",
+     "inputs": {
+      "ironOre": 4,
+      "flint": 1
+     },
+     "outputs": {
+      "ironBar": 1
+     },
+     "seconds": 300,
+     "xp": 12,
+     "buildingLevel": 1
+    },
+    {
+     "id": "copperBar",
+     "inputs": {
+      "copperOre": 4,
+      "flint": 1
+     },
+     "outputs": {
+      "copperBar": 1
+     },
+     "seconds": 600,
+     "xp": 18,
+     "buildingLevel": 2
+    }
+   ]
+  },
+  {
+   "id": "dairy",
+   "kind": "workshop",
+   "size": 2,
+   "level": 7,
+   "limit": 1,
+   "cost": {
+    "coins": 900,
+    "items": {
+     "brick": 26,
+     "lime": 10
+    }
+   },
+   "growth": 1.7,
+   "seconds": 480,
+   "maxLevel": 8,
+   "charm": 0,
+   "recipes": [
+    {
+     "id": "cheese",
+     "inputs": {
+      "milk": 3
+     },
+     "outputs": {
+      "cheese": 1
+     },
+     "seconds": 1500,
+     "xp": 26,
+     "buildingLevel": 1
+    }
+   ]
+  },
+  {
+   "id": "fold",
+   "kind": "workshop",
+   "size": 2,
+   "level": 8,
+   "limit": 1,
+   "cost": {
+    "coins": 1100,
+    "items": {
+     "brick": 24,
+     "ironBar": 3
+    }
+   },
+   "growth": 1.7,
+   "seconds": 600,
+   "maxLevel": 8,
+   "charm": 0,
+   "recipes": [
+    {
+     "id": "wool",
+     "inputs": {
+      "potato": 5,
+      "cabbage": 1
+     },
+     "outputs": {
+      "wool": 1
+     },
+     "seconds": 3600,
+     "xp": 22,
+     "buildingLevel": 1
+    }
+   ]
+  },
+  {
+   "id": "apiary",
+   "kind": "workshop",
+   "size": 2,
+   "level": 10,
+   "limit": 1,
+   "cost": {
+    "coins": 1700,
+    "items": {
+     "linen": 3,
+     "ironBar": 4
+    }
+   },
+   "growth": 1.7,
+   "seconds": 900,
+   "maxLevel": 8,
+   "charm": 0,
+   "recipes": [
+    {
+     "id": "honey",
+     "inputs": {
+      "flax": 1
+     },
+     "outputs": {
+      "honey": 1
+     },
+     "seconds": 5400,
+     "xp": 26,
+     "buildingLevel": 1
+    }
+   ]
+  },
+  {
+   "id": "flowers",
+   "kind": "decor",
+   "size": 1,
+   "level": 1,
+   "limit": 40,
+   "cost": {
+    "coins": 15,
+    "items": {}
+   },
+   "growth": 1.0,
+   "seconds": 0,
+   "maxLevel": 1,
+   "charm": 1
+  },
+  {
+   "id": "path",
+   "kind": "decor",
+   "size": 1,
+   "level": 1,
+   "limit": 120,
+   "cost": {
+    "coins": 2,
+    "items": {
+     "gravel": 1
+    }
+   },
+   "growth": 1.0,
+   "seconds": 0,
+   "maxLevel": 1,
+   "charm": 0
+  },
+  {
+   "id": "linden",
+   "kind": "decor",
+   "size": 1,
+   "level": 1,
+   "limit": 30,
+   "cost": {
+    "coins": 30,
+    "items": {}
+   },
+   "growth": 1.0,
+   "seconds": 0,
+   "maxLevel": 1,
+   "charm": 2
+  },
+  {
+   "id": "wall",
+   "kind": "decor",
+   "size": 1,
+   "level": 2,
+   "limit": 80,
+   "cost": {
+    "coins": 6,
+    "items": {
+     "rubble": 3
+    }
+   },
+   "growth": 1.0,
+   "seconds": 0,
+   "maxLevel": 1,
+   "charm": 1
+  },
+  {
+   "id": "bench",
+   "kind": "decor",
+   "size": 1,
+   "level": 2,
+   "limit": 12,
+   "cost": {
+    "coins": 40,
+    "items": {
+     "rubble": 4
+    }
+   },
+   "growth": 1.0,
+   "seconds": 0,
+   "maxLevel": 1,
+   "charm": 3
+  },
+  {
+   "id": "apple",
+   "kind": "decor",
+   "size": 1,
+   "level": 3,
+   "limit": 30,
+   "cost": {
+    "coins": 55,
+    "items": {}
+   },
+   "growth": 1.0,
+   "seconds": 0,
+   "maxLevel": 1,
+   "charm": 3
+  },
+  {
+   "id": "hay",
+   "kind": "decor",
+   "size": 1,
+   "level": 3,
+   "limit": 20,
+   "cost": {
+    "coins": 35,
+    "items": {
+     "wheat": 6
+    }
+   },
+   "growth": 1.0,
+   "seconds": 0,
+   "maxLevel": 1,
+   "charm": 2
+  },
+  {
+   "id": "scarecrow",
+   "kind": "decor",
+   "size": 1,
+   "level": 4,
+   "limit": 8,
+   "cost": {
+    "coins": 70,
+    "items": {
+     "wheat": 8
+    }
+   },
+   "growth": 1.0,
+   "seconds": 0,
+   "maxLevel": 1,
+   "charm": 4
+  },
+  {
+   "id": "lantern",
+   "kind": "decor",
+   "size": 1,
+   "level": 5,
+   "limit": 20,
+   "cost": {
+    "coins": 90,
+    "items": {
+     "flint": 6,
+     "block": 2
+    }
+   },
+   "growth": 1.0,
+   "seconds": 0,
+   "maxLevel": 1,
+   "charm": 5
+  },
+  {
+   "id": "well",
+   "kind": "decor",
+   "size": 1,
+   "level": 6,
+   "limit": 2,
+   "cost": {
+    "coins": 320,
+    "items": {
+     "block": 14,
+     "lime": 4
+    }
+   },
+   "growth": 1.0,
+   "seconds": 0,
+   "maxLevel": 1,
+   "charm": 12
+  },
+  {
+   "id": "dovecote",
+   "kind": "decor",
+   "size": 1,
+   "level": 8,
+   "limit": 3,
+   "cost": {
+    "coins": 520,
+    "items": {
+     "brick": 12,
+     "lime": 6
+    }
+   },
+   "growth": 1.0,
+   "seconds": 0,
+   "maxLevel": 1,
+   "charm": 16
+  },
+  {
+   "id": "fountain",
+   "kind": "decor",
+   "size": 2,
+   "level": 11,
+   "limit": 2,
+   "cost": {
+    "coins": 1400,
+    "items": {
+     "block": 30,
+     "copperBar": 3
+    }
+   },
+   "growth": 1.0,
+   "seconds": 0,
+   "maxLevel": 1,
+   "charm": 34
+  },
+  {
+   "id": "statue",
+   "kind": "decor",
+   "size": 1,
+   "level": 13,
+   "limit": 1,
+   "cost": {
+    "coins": 2200,
+    "items": {
+     "limestone": 80,
+     "agate": 3
+    }
+   },
+   "growth": 1.0,
+   "seconds": 0,
+   "maxLevel": 1,
+   "charm": 48
+  }
+ ]
+}

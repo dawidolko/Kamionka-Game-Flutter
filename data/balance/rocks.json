@@ -1,0 +1,25 @@
+{
+  "board": {
+    "width": 7,
+    "height": 8,
+    "kegFrom": 6,
+    "slideFrom": 6,
+    "slideLimit": 8,
+    "slideBonusPercent": 50,
+    "bigGroupBonusEvery": 4,
+    "yieldPercentPerQuarryLevel": 8
+  },
+  "rocks": ["rubble", "gravel", "clay", "flint", "limestone", "ironOre", "copperOre", "agate", "amethyst"],
+  "layers": [
+    { "id": "topsoil", "quarryLevel": 1, "dug": 0, "xpPerTen": 4,
+      "weights": { "rubble": 27, "gravel": 24, "clay": 24, "flint": 17, "limestone": 8 } },
+    { "id": "limestoneBed", "quarryLevel": 2, "dug": 250, "xpPerTen": 6,
+      "weights": { "limestone": 27, "rubble": 23, "clay": 18, "flint": 18, "ironOre": 12, "agate": 2 } },
+    { "id": "ironSeam", "quarryLevel": 4, "dug": 700, "xpPerTen": 8,
+      "weights": { "ironOre": 25, "limestone": 22, "rubble": 20, "clay": 17, "copperOre": 12, "agate": 4 } },
+    { "id": "copperVein", "quarryLevel": 6, "dug": 1600, "xpPerTen": 11,
+      "weights": { "copperOre": 24, "ironOre": 21, "limestone": 20, "rubble": 18, "agate": 12, "amethyst": 5 } },
+    { "id": "crystalHall", "quarryLevel": 8, "dug": 3200, "xpPerTen": 15,
+      "weights": { "agate": 20, "copperOre": 22, "ironOre": 20, "limestone": 22, "amethyst": 16 } }
+  ]
+}

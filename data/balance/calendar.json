@@ -1,0 +1,11 @@
+{
+  "seasonDays": 7,
+  "seasons": [
+    { "id": "spring", "growthPercent": 110, "yieldBonus": 0, "quarryBonusPercent": 0, "weather": ["sun", "rain", "sun", "cloud", "rain", "sun"] },
+    { "id": "summer", "growthPercent": 115, "yieldBonus": 0, "quarryBonusPercent": 0, "weather": ["sun", "sun", "sun", "cloud", "storm", "sun"] },
+    { "id": "autumn", "growthPercent": 100, "yieldBonus": 1, "quarryBonusPercent": 0, "weather": ["cloud", "fog", "sun", "rain", "sun", "cloud"] },
+    { "id": "winter", "growthPercent": 80, "yieldBonus": 0, "quarryBonusPercent": 25, "weather": ["snow", "cloud", "snow", "sun", "fog", "snow"] }
+  ],
+  "weatherHours": 4,
+  "weatherGrowthPercent": { "sun": 100, "cloud": 100, "rain": 125, "storm": 120, "fog": 95, "snow": 90 }
+}

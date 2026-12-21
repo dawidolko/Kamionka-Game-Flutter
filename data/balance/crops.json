@@ -1,0 +1,12 @@
+{
+  "crops": [
+    { "id": "wheat", "level": 1, "cost": 3, "yield": 3, "seconds": 60, "xp": 2 },
+    { "id": "potato", "level": 2, "cost": 8, "yield": 4, "seconds": 300, "xp": 4 },
+    { "id": "cabbage", "level": 3, "cost": 14, "yield": 4, "seconds": 900, "xp": 8 },
+    { "id": "flax", "level": 5, "cost": 24, "yield": 4, "seconds": 2700, "xp": 15 },
+    { "id": "sunflower", "level": 7, "cost": 40, "yield": 4, "seconds": 7200, "xp": 28 },
+    { "id": "beet", "level": 9, "cost": 60, "yield": 5, "seconds": 14400, "xp": 45 },
+    { "id": "pumpkin", "level": 11, "cost": 90, "yield": 4, "seconds": 28800, "xp": 70 },
+    { "id": "lavender", "level": 14, "cost": 130, "yield": 4, "seconds": 43200, "xp": 100 }
+  ]
+}

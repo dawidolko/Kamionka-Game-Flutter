@@ -1,0 +1,76 @@
+{
+  "start": {
+    "coins": 60,
+    "items": { "rubble": 6 },
+    "placed": [
+      { "def": "house", "x": 10, "y": 8 },
+      { "def": "barn", "x": 13, "y": 8 },
+      { "def": "board", "x": 8, "y": 11 },
+      { "def": "field", "x": 11, "y": 11 },
+      { "def": "field", "x": 13, "y": 11 },
+      { "def": "linden", "x": 8, "y": 8 },
+      { "def": "flowers", "x": 12, "y": 8 }
+    ],
+    "plots": [4]
+  },
+  "map": { "size": 24, "plotSize": 8, "quarryPlot": 0 },
+  "plots": [
+    { "coins": 160, "block": 4, "level": 2 },
+    { "coins": 420, "block": 10, "level": 4 },
+    { "coins": 950, "block": 22, "level": 6 },
+    { "coins": 1900, "block": 40, "level": 9 },
+    { "coins": 3600, "block": 65, "level": 12 },
+    { "coins": 6200, "block": 95, "level": 15 },
+    { "coins": 10500, "block": 140, "level": 19 }
+  ],
+  "level": { "max": 40, "xpBase": 28, "xpPower": 1.62, "coinsPerLevel": 20, "rubblePerLevel": 4 },
+  "energy": { "base": 40, "perHouseLevel": 5, "secondsPerPoint": 40, "levelUpRefill": 20 },
+  "cheer": {
+    "hours": 24,
+    "max": 20,
+    "capPerPoint": 3,
+    "regenPercentPerPoint": 4,
+    "growthPercentPerPoint": 1,
+    "energyOnArrival": 4
+  },
+  "storage": { "base": 90, "perBarnLevel": 60, "overflowPrice": 0.5 },
+  "fields": { "base": 3, "perLevel": 1, "max": 30, "waterPercent": 20, "waterEnergy": 1 },
+  "construction": { "helpPercent": 10, "helpSecondsMin": 5, "helpEnergy": 1 },
+  "orders": {
+    "slots": 3,
+    "slotEveryLevels": 5,
+    "slotsMax": 6,
+    "refillSeconds": 180,
+    "payBonus": 1.35,
+    "xpPerCoin": 0.16,
+    "charmPercent": 0.5,
+    "charmMaxPercent": 25
+  },
+  "visits": {
+    "helpsPerNeighbour": 3,
+    "coins": 5,
+    "xp": 3,
+    "points": 4,
+    "friendshipMax": 20,
+    "returnChanceBase": 0.012,
+    "returnChancePerFriendship": 0.011,
+    "returnChanceMax": 0.2,
+    "catchUpHours": 48,
+    "logSize": 40
+  },
+  "league": {
+    "size": 12,
+    "tiers": ["clay", "brick", "limestone", "copper", "agate"],
+    "promote": 3,
+    "demote": 3,
+    "tierPace": [260, 620, 1300, 2500, 4400],
+    "points": { "rockPerTen": 1, "harvest": 2, "order": 10, "job": 3, "help": 4, "slide": 3 },
+    "prizes": [
+      { "coins": 400, "agate": 3 },
+      { "coins": 250, "agate": 2 },
+      { "coins": 160, "agate": 1 }
+    ],
+    "prizeRest": 40,
+    "prizeTierPercent": 50
+  }
+}
