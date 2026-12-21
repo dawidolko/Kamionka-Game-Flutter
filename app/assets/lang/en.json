@@ -163,6 +163,7 @@
   "quarry.how": "Strike a rock: it breaks with its whole group. Five or more leave a powder keg, and falling rocks can start a slide.",
   "quarry.haul": "Haul of this trip",
   "quarry.tired": "You are out of energy. It comes back by itself, and faster when neighbours visit you.",
+  "quarry.full": "The barn is full. A merchant takes the rest at half price.",
   "quarry.cell": "{rock}, {n} will break, row {row}, column {column}",
   "quarry.keg": "Powder keg",
   "quarry.slide": "Slide ×{n}: {rocks} rocks",

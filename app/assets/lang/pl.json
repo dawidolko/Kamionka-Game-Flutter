@@ -163,6 +163,7 @@
   "quarry.how": "Uderz w skałę: pęknie z całą grupą takich samych. Pięć i więcej zostawia beczkę prochu, a spadające skały potrafią ruszyć lawinę.",
   "quarry.haul": "Urobek z tej wyprawy",
   "quarry.tired": "Energia się skończyła. Wraca sama, a szybciej, gdy zaglądają do ciebie sąsiedzi.",
+  "quarry.full": "Stodoła pełna. Kupiec bierze resztę za połowę ceny.",
   "quarry.cell": "{rock}, pęknie razem {n}, rząd {row}, kolumna {column}",
   "quarry.keg": "Beczka prochu",
   "quarry.slide": "Lawina ×{n}: {rocks} skał",

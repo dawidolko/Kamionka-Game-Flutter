@@ -314,6 +314,15 @@ class _QuarryScreenState extends ConsumerState<QuarryScreen> {
           }),
           style: Lettering.small,
         ),
+        if (view.engine.storageUsed >= view.engine.storageCap)
+          Text(
+            t('quarry.full'),
+            style: Lettering.text.copyWith(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              color: Tones.alarm,
+            ),
+          ),
         if (view.state.energy == 0) ...[
           const SizedBox(height: 8),
           Text(t('quarry.tired'), style: Lettering.text.copyWith(fontSize: 16)),

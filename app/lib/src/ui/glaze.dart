@@ -108,6 +108,7 @@ class _ClayButtonState extends State<ClayButton> {
     const radius = BorderRadius.all(Radius.circular(11));
     final sink = _held && !off ? 3.0 : 0.0;
     return Semantics(
+      container: true,
       label: widget.semanticLabel,
       excludeSemantics: widget.semanticLabel != null,
       button: true,
@@ -248,6 +249,7 @@ class Amount extends StatelessWidget {
     message: label,
     excludeFromSemantics: true,
     child: Semantics(
+      container: true,
       label: '$label: $text',
       excludeSemantics: true,
       child: Row(
@@ -324,6 +326,7 @@ class ProgressLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
+    container: true,
     label: label,
     value: '${(share.clamp(0, 1) * 100).round()}%',
     child: Container(
@@ -356,23 +359,27 @@ class Shelf extends StatelessWidget {
   final bool highlight;
 
   @override
-  Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.only(bottom: 10),
-    padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-    decoration: BoxDecoration(
-      color: highlight ? const Color(0xFFFFF6DC) : Colors.white,
-      borderRadius: const BorderRadius.only(
-        topLeft: Radius.circular(14),
-        topRight: Radius.circular(5),
-        bottomLeft: Radius.circular(5),
-        bottomRight: Radius.circular(14),
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    explicitChildNodes: true,
+    child: Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      decoration: BoxDecoration(
+        color: highlight ? const Color(0xFFFFF6DC) : Colors.white,
+        borderRadius: const BorderRadius.only(
+          topLeft: Radius.circular(14),
+          topRight: Radius.circular(5),
+          bottomLeft: Radius.circular(5),
+          bottomRight: Radius.circular(14),
+        ),
+        border: Border.all(
+          color: highlight ? Tones.copper : Tones.rim,
+          width: highlight ? 2 : 1.2,
+        ),
       ),
-      border: Border.all(
-        color: highlight ? Tones.copper : Tones.rim,
-        width: highlight ? 2 : 1.2,
-      ),
+      child: child,
     ),
-    child: child,
   );
 }
 

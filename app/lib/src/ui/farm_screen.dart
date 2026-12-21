@@ -226,7 +226,7 @@ class _FarmScreenState extends ConsumerState<FarmScreen> implements FarmHands {
             t('news.quest', {'name': t('quest.${event.id}')}),
             sprite: 'ui_gift',
           );
-        case GameEventType.overflowSold:
+        case GameEventType.overflowSold when !_inQuarry:
           say(
             t('news.overflow', {'n': event.id, 'coins': event.amount}),
             sprite: 'ui_store',
