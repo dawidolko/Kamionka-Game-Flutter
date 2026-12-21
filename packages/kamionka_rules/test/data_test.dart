@@ -1,7 +1,6 @@
 /// The balance tables must agree with each other.
 library;
 
-import 'package:kamionka_rules/kamionka_rules.dart';
 import 'package:test/test.dart';
 
 import 'helpers.dart';
