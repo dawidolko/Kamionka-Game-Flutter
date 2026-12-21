@@ -89,6 +89,9 @@ class _Player {
     for (final quest in engine.activeQuests) {
       engine.claimQuest(quest.id);
     }
+    for (final badge in data.badges) {
+      engine.claimBadge(badge.id);
+    }
     for (final entry in List.of(state.placed)) {
       if (entry.isBuilding) {
         engine.helpConstruction(entry.id, now);
@@ -105,7 +108,7 @@ class _Player {
     _sow(now);
     _work(now);
     _strike(now);
-    _sell();
+    _sell(now);
   }
 
   void _visit(int now) {
@@ -223,13 +226,13 @@ class _Player {
     engine.strike(best, now);
   }
 
-  void _sell() {
+  void _sell(int now) {
     if (engine.storageUsed < engine.storageCap * 0.85) {
       return;
     }
     for (final entry in Map.of(state.items).entries) {
       if (data.item(entry.key).takesRoom && entry.value > 60) {
-        engine.sell(entry.key, entry.value - 60);
+        engine.sell(entry.key, entry.value - 60, now);
       }
     }
   }

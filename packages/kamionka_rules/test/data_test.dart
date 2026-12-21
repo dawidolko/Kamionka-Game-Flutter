@@ -52,4 +52,14 @@ void main() {
     final ids = [for (final quest in data.quests) quest.id];
     expect(ids.toSet().length, ids.length);
   });
+
+  test('every badge has three rising steps and a reward for each', () {
+    expect(data.badgeCoins, hasLength(3));
+    expect(data.badgeAgates, hasLength(3));
+    for (final badge in data.badges) {
+      expect(badge.steps, hasLength(3), reason: badge.id);
+      expect(badge.steps[0], lessThan(badge.steps[1]), reason: badge.id);
+      expect(badge.steps[1], lessThan(badge.steps[2]), reason: badge.id);
+    }
+  });
 }

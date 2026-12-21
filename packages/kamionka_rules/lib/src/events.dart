@@ -16,6 +16,7 @@ enum GameEventType {
   jobStarted,
   orderDone,
   questDone,
+  badge,
   bonus,
   helped,
   leagueEnded,

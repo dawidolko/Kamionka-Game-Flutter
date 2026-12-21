@@ -1,10 +1,22 @@
 /**
  * What the game asks of the browser, see app/lib/src/web/browser_web.dart:
- * links, installing, saving a file. It also starts the service worker, asks the
+ * links, postcards in the address, installing, saving a file. It also starts the service worker, asks the
  * browser to keep the save, and takes the loading screen away.
  */
 (() => {
   let prompt = null;
+  let owner = true;
+  let code = location.hash.slice(1);
+  if (code) history.replaceState(null, '', location.pathname);
+
+  // The newest tab owns the save, so two tabs never overwrite each other.
+  if ('BroadcastChannel' in window) {
+    const tabs = new BroadcastChannel('kamionka');
+    tabs.onmessage = () => {
+      owner = false;
+    };
+    tabs.postMessage('opened');
+  }
 
   if (!navigator.language.startsWith('pl')) {
     document.documentElement.lang = 'en';
@@ -29,6 +41,14 @@
     openLink: (address) => {
       window.open(address, '_blank', 'noopener');
     },
+    linkFor: (text) => `${location.origin}${location.pathname}#${text}`,
+    takeCode: () => {
+      const text = code;
+      code = '';
+      return text;
+    },
+    ownsTheSave: () => owner,
+    reload: () => location.reload(),
     canInstall: () => prompt !== null,
     install: () => {
       prompt?.prompt();

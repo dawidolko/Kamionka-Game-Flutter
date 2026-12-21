@@ -168,6 +168,22 @@ class QuestDef {
   final Map<String, int> items;
 }
 
+/// A badge with three steps, each for a higher value of one counter.
+class BadgeDef {
+  BadgeDef.fromJson(Json json)
+    : id = json['id'] as String,
+      stat = json['stat'] as String,
+      sprite = json['sprite'] as String,
+      steps = [for (final step in json['steps'] as List) step as int];
+
+  final String id;
+  final String stat;
+
+  /// Name of the picture in the sheet of the interface.
+  final String sprite;
+  final List<int> steps;
+}
+
 /// A week of the year on the farm.
 class SeasonDef {
   SeasonDef.fromJson(Json json)
@@ -197,6 +213,9 @@ class GameData {
     required this.neighbours,
     required this.quests,
     required this.activeQuests,
+    required this.badges,
+    required this.badgeCoins,
+    required this.badgeAgates,
     required this.seasons,
     required this.calendar,
   });
@@ -218,6 +237,10 @@ class GameData {
     final rocks = table('rocks');
     final quests = table('quests');
     final calendar = table('calendar');
+    final badges = table('badges');
+    List<int> numbers(String key) => [
+      for (final value in badges[key] as List) value as int,
+    ];
     return GameData._(
       config: table('config'),
       items: {
@@ -243,6 +266,11 @@ class GameData {
         for (final row in rows(quests, 'quests')) QuestDef.fromJson(row),
       ],
       activeQuests: quests['active'] as int,
+      badges: [
+        for (final row in rows(badges, 'badges')) BadgeDef.fromJson(row),
+      ],
+      badgeCoins: numbers('coins'),
+      badgeAgates: numbers('agate'),
       seasons: [
         for (final row in rows(calendar, 'seasons')) SeasonDef.fromJson(row),
       ],
@@ -260,6 +288,11 @@ class GameData {
   final Map<String, NeighbourDef> neighbours;
   final List<QuestDef> quests;
   final int activeQuests;
+  final List<BadgeDef> badges;
+
+  /// Rewards for the first, second and third step of a badge.
+  final List<int> badgeCoins;
+  final List<int> badgeAgates;
   final List<SeasonDef> seasons;
   final Json calendar;
 

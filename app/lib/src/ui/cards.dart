@@ -9,6 +9,7 @@ import 'package:kamionka_rules/kamionka_rules.dart';
 import '../art/atlas.dart';
 import '../state/game.dart';
 import '../text/strings.dart';
+import '../web/browser.dart';
 import 'glaze.dart';
 import 'theme.dart';
 
@@ -209,6 +210,28 @@ class LeagueCard extends ConsumerWidget {
       children: [
         Text(
           t('league.endText', {'rank': rank, 'tier': t('league.$tier')}),
+          style: Lettering.text,
+          textAlign: TextAlign.center,
+        ),
+      ],
+    );
+  }
+}
+
+/// The game runs in another tab; this one has stopped.
+class ElsewhereCard extends ConsumerWidget {
+  const ElsewhereCard({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(stringsProvider);
+    return _Card(
+      title: t('elsewhere.title'),
+      action: t('elsewhere.here'),
+      onClose: reload,
+      children: [
+        Text(
+          t('elsewhere.text'),
           style: Lettering.text,
           textAlign: TextAlign.center,
         ),

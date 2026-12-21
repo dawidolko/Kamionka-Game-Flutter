@@ -7,13 +7,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kamionka_rules/kamionka_rules.dart';
 
+import '../../art/atlas.dart';
 import '../../state/game.dart';
 import '../../text/strings.dart';
 import '../glaze.dart';
 import '../hands.dart';
 import '../theme.dart';
 
-class TasksPanel extends ConsumerWidget {
+class TasksPanel extends ConsumerStatefulWidget {
   const TasksPanel({
     required this.view,
     required this.t,
@@ -26,27 +27,156 @@ class TasksPanel extends ConsumerWidget {
   final FarmHands hands;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TasksPanel> createState() => _TasksPanelState();
+}
+
+class _TasksPanelState extends ConsumerState<TasksPanel> {
+  int _tab = 0;
+
+  GameView get view => widget.view;
+  Strings get t => widget.t;
+  FarmHands get hands => widget.hands;
+
+  @override
+  Widget build(BuildContext context) => ListView(
+    shrinkWrap: true,
+    padding: const EdgeInsets.fromLTRB(14, 14, 14, 20),
+    children: [
+      RimTabs(
+        labels: [t('dock.tasks'), t('badges.title'), t('chronicle.title')],
+        selected: _tab,
+        onSelect: (tab) => setState(() => _tab = tab),
+      ),
+      ...switch (_tab) {
+        0 => _tasks(),
+        1 => [
+          Text(t('badges.text'), style: Lettering.text),
+          const SizedBox(height: 12),
+          for (final badge in view.data.badges) _badge(badge),
+        ],
+        _ => _chronicle(),
+      },
+    ],
+  );
+
+  List<Widget> _tasks() {
     final quests = view.engine.activeQuests;
-    return ListView(
-      shrinkWrap: true,
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 20),
-      children: [
-        Text(
-          t('quests.done', {
-            'n': view.state.questsDone.length,
-            'of': view.data.quests.length,
-          }),
-          style: Lettering.text,
-        ),
-        const SizedBox(height: 12),
-        if (quests.isEmpty) Text(t('quests.none'), style: Lettering.text),
-        for (final quest in quests) _task(quest, ref),
-      ],
+    return [
+      Text(
+        t('quests.done', {
+          'n': view.state.questsDone.length,
+          'of': view.data.quests.length,
+        }),
+        style: Lettering.text,
+      ),
+      const SizedBox(height: 12),
+      if (quests.isEmpty) Text(t('quests.none'), style: Lettering.text),
+      for (final quest in quests) _task(quest),
+    ];
+  }
+
+  Widget _badge(BadgeDef badge) {
+    final engine = view.engine;
+    final taken = engine.badgeStep(badge);
+    final ready = engine.badgeReady(badge);
+    final name = t('badge.${badge.id}');
+    final done = taken == badge.steps.length;
+    final next = badge.steps[done ? taken - 1 : taken];
+    final have = math.min(engine.statOf(badge.stat), next);
+    return Shelf(
+      highlight: ready,
+      child: Row(
+        children: [
+          SpriteView(badge.sprite, size: 50, dimmed: taken == 0 && !ready),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(name, style: Lettering.heading.copyWith(fontSize: 18)),
+                Text(t('badge.${badge.id}.text'), style: Lettering.small),
+                const SizedBox(height: 6),
+                ProgressLine(
+                  share: have / next,
+                  label: name,
+                  color: ready || done ? Tones.moss : Tones.copper,
+                ),
+                const SizedBox(height: 4),
+                Wrap(
+                  spacing: 12,
+                  children: [
+                    Text(
+                      '${t.number(have)} / ${t.number(next)}',
+                      style: Lettering.figure.copyWith(fontSize: 15),
+                    ),
+                    Text(
+                      t('badges.step', {'n': taken, 'of': badge.steps.length}),
+                      style: Lettering.small,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          if (ready) ...[
+            const SizedBox(width: 8),
+            ClayButton(
+              label: t('quests.take'),
+              semanticLabel: '${t('quests.take')}: $name',
+              tone: ButtonTone.moss,
+              onPressed: () => ref
+                  .read(gameProvider.notifier)
+                  .act((engine, now) => engine.claimBadge(badge.id)),
+            ),
+          ],
+        ],
+      ),
     );
   }
 
-  Widget _task(QuestDef quest, WidgetRef ref) {
+  /// Counters worth reading, with the text key of each.
+  static const List<(String, String)> _lines = [
+    ('ui_quarry', 'strikes'),
+    ('rock_rubble', 'rocks'),
+    ('rock_clay', 'slides'),
+    ('rock_keg', 'kegs'),
+    ('ui_harvest', 'harvest'),
+    ('ui_orders', 'order'),
+    ('ui_polish', 'help'),
+    ('ui_cheer', 'bonus'),
+    ('ui_renown', 'renown'),
+    ('ui_coin', 'earned'),
+  ];
+
+  List<Widget> _chronicle() {
+    final days = view.engine.calendar;
+    final age = days.dayOf(view.now) - days.dayOf(view.state.createdAt) + 1;
+    return [
+      Text(
+        t('chronicle.text', {'name': view.state.farmName, 'n': age}),
+        style: Lettering.text,
+      ),
+      const SizedBox(height: 10),
+      for (final (sprite, stat) in _lines)
+        MergeSemantics(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 5),
+            child: Row(
+              children: [
+                SpriteView(sprite, size: 34),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(t('chronicle.$stat'), style: Lettering.text),
+                ),
+                Text(t.number(view.state.stat(stat)), style: Lettering.figure),
+              ],
+            ),
+          ),
+        ),
+    ];
+  }
+
+  Widget _task(QuestDef quest) {
     final ready = view.engine.questReady(quest);
     final have = math.min(view.engine.statOf(quest.stat), quest.count);
     final title = t('quest.${quest.id}');

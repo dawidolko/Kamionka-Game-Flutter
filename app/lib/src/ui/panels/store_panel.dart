@@ -164,6 +164,7 @@ class _StorePanelState extends ConsumerState<StorePanel> {
     final have = view.state.count(id);
     final amount = math.min(_amount, have);
     final price = view.data.item(id).price;
+    final full = view.engine.fullPriceLeft(id, view.now);
     final wanted = [
       for (final order in view.state.orders)
         if (order.wants.containsKey(id)) order.wants[id]!,
@@ -191,6 +192,13 @@ class _StorePanelState extends ConsumerState<StorePanel> {
               ),
             ],
           ),
+          if (amount > full)
+            Text(
+              t('store.tired', {
+                'n': view.data.whole('market', 'fullPriceCount'),
+              }),
+              style: Lettering.text,
+            ),
           if (wanted.isNotEmpty)
             Text(
               t('store.wanted', {'n': wanted.reduce((a, b) => a + b)}),
@@ -229,13 +237,13 @@ class _StorePanelState extends ConsumerState<StorePanel> {
           ClayButton(
             label: t('store.sell', {
               'n': amount,
-              'coins': t.number(amount * price),
+              'coins': t.number(view.engine.saleValue(id, amount, view.now)),
             }),
             sprite: 'ui_coin',
             expand: true,
             onPressed: () => ref
                 .read(gameProvider.notifier)
-                .act((engine, now) => engine.sell(id, amount)),
+                .act((engine, now) => engine.sell(id, amount, now)),
           ),
         ],
       ),

@@ -10,6 +10,7 @@ import 'package:kamionka_rules/kamionka_rules.dart';
 import '../../art/atlas.dart';
 import '../../state/game.dart';
 import '../../text/strings.dart';
+import '../../web/browser.dart';
 import '../glaze.dart';
 import '../hands.dart';
 import '../theme.dart';
@@ -272,7 +273,8 @@ class _PeoplePanelState extends ConsumerState<PeoplePanel> {
         icon: Icons.mail_outline_rounded,
         tone: ButtonTone.cobalt,
         expand: true,
-        onPressed: () => _copy(engine.ownPostcard.encode(), 'friends.copied'),
+        onPressed: () =>
+            _copy(linkFor(engine.ownPostcard.encode()), 'friends.copied'),
       ),
       const SizedBox(height: 12),
       TextField(
@@ -311,7 +313,7 @@ class _PeoplePanelState extends ConsumerState<PeoplePanel> {
               label: t('friends.sendBonus'),
               tone: ButtonTone.moss,
               onPressed: () => _copy(
-                engine.bonusCodeFor(id, view.now),
+                linkFor(engine.bonusCodeFor(id, view.now)),
                 'friends.bonusCopied',
               ),
             ),
@@ -334,20 +336,8 @@ class _PeoplePanelState extends ConsumerState<PeoplePanel> {
   }
 
   void _useCode() {
-    final text = _code.text.trim();
-    final isBonus = text.contains('${BonusCode.prefix}.');
-    final outcome = ref
-        .read(gameProvider.notifier)
-        .act(
-          (engine, now) => isBonus
-              ? engine.redeemBonus(text, now)
-              : engine.addPostcard(text),
-        );
-    if (outcome.ok) {
+    if (widget.hands.useCode(_code.text)) {
       _code.clear();
-      if (!isBonus) {
-        widget.hands.say(t('friends.added'), sprite: 'ui_people');
-      }
     }
   }
 

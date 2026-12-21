@@ -172,4 +172,35 @@ void main() {
     expect(engine.buyPlot(5).ok, isTrue);
     expect(engine.canPlace(data.building('field'), 16, 8), isTrue);
   });
+
+  test('the market pays less after a lot of one thing, until the next day', () {
+    final engine = farm();
+    final price = data.item('gravel').price;
+    final full = data.whole('market', 'fullPriceCount');
+    engine.state.items['gravel'] = full + 30;
+    engine.sell('gravel', full, start);
+    expect(engine.state.coins, 60 + full * price);
+    expect(engine.fullPriceLeft('gravel', start), 0);
+    expect(engine.saleValue('gravel', 10, start), 10 * price ~/ 2);
+    expect(engine.saleValue('gravel', 10, start + msPerDay), 10 * price);
+    expect(engine.fullPriceLeft('clay', start), full);
+  });
+
+  test('a badge is given step by step', () {
+    final engine = farm();
+    final badge = data.badges.firstWhere((badge) => badge.id == 'digger');
+    expect(engine.claimBadge('digger').problem, Problem.notReady);
+    engine.state.stats['rocks'] = badge.steps[1];
+    expect(engine.claimBadge('digger').ok, isTrue);
+    expect(engine.claimBadge('digger').ok, isTrue);
+    expect(engine.claimBadge('digger').problem, Problem.notReady);
+    expect(engine.badgeStep(badge), 2);
+    expect(engine.state.coins, 60 + data.badgeCoins[0] + data.badgeCoins[1]);
+    expect(
+      engine.state.count('agate'),
+      data.badgeAgates[0] + data.badgeAgates[1],
+    );
+    final copy = GameState.decode(engine.state.encode());
+    expect(copy.badges, engine.state.badges);
+  });
 }

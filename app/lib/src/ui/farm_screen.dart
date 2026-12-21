@@ -15,6 +15,7 @@ import '../audio/sounds.dart';
 import '../state/game.dart';
 import '../state/settings.dart';
 import '../text/strings.dart';
+import '../web/browser.dart';
 import '../world/farm_game.dart';
 import '../world/scene.dart';
 import 'cards.dart';
@@ -82,6 +83,12 @@ class _FarmScreenState extends ConsumerState<FarmScreen> implements FarmHands {
     );
     _sceneKey = _keyOf(view);
     _news = _controller.notices.listen(_onNotice);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final code = takeCode();
+      if (mounted && code.isNotEmpty) {
+        useCode(code);
+      }
+    });
     final away = _controller.awayNews;
     if (away.isNotEmpty) {
       _controller.awayNews = [];
@@ -225,6 +232,14 @@ class _FarmScreenState extends ConsumerState<FarmScreen> implements FarmHands {
           say(
             t('news.quest', {'name': t('quest.${event.id}')}),
             sprite: 'ui_gift',
+          );
+        case GameEventType.badge:
+          say(
+            t('news.badge', {
+              'name': t('badge.${event.id}'),
+              'n': event.amount,
+            }),
+            sprite: 'ui_league',
           );
         case GameEventType.overflowSold when !_inQuarry:
           say(
@@ -512,6 +527,19 @@ class _FarmScreenState extends ConsumerState<FarmScreen> implements FarmHands {
   }
 
   @override
+  bool useCode(String text) {
+    final isBonus = text.contains('${BonusCode.prefix}.');
+    final outcome = _controller.act(
+      (engine, now) =>
+          isBonus ? engine.redeemBonus(text, now) : engine.addPostcard(text),
+    );
+    if (outcome.ok && !isBonus) {
+      say(_t('friends.added'), sprite: 'ui_people');
+    }
+    return outcome.ok;
+  }
+
+  @override
   void guide(QuestDef quest) {
     final state = _view.state;
     final stat = quest.stat;
@@ -705,6 +733,7 @@ class _FarmScreenState extends ConsumerState<FarmScreen> implements FarmHands {
     }
     final wide = MediaQuery.sizeOf(context).width >= 860;
     final card = _cards.firstOrNull;
+    final elsewhere = ref.watch(elsewhereProvider);
     return Scaffold(
       resizeToAvoidBottomInset: true,
       body: Stack(
@@ -734,7 +763,9 @@ class _FarmScreenState extends ConsumerState<FarmScreen> implements FarmHands {
             if (_panel != null) _panelLayer(view, t, wide, leftHanded),
           ],
           _toastLayer(),
-          if (card != null)
+          if (elsewhere)
+            const CardLayer(child: ElsewhereCard())
+          else if (card != null)
             CardLayer(
               child: card(() {
                 _tap();
@@ -808,7 +839,9 @@ class _FarmScreenState extends ConsumerState<FarmScreen> implements FarmHands {
       ],
     );
     final readyOrders = view.state.orders.where(engine.canDeliver).length;
-    final readyTasks = engine.activeQuests.where(engine.questReady).length;
+    final readyTasks =
+        engine.activeQuests.where(engine.questReady).length +
+        view.data.badges.where(engine.badgeReady).length;
     final hand = _handBar(view, t);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1001,6 +1034,20 @@ class _FarmScreenState extends ConsumerState<FarmScreen> implements FarmHands {
     return null;
   }
 
+  /// What the neighbour says today: about their trade, the season, or you.
+  String _talk(GameView view, Strings t) {
+    final neighbour = view.data.neighbours[_visit!.id]!;
+    final calendar = view.engine.calendar;
+    final pick =
+        hash32('${neighbour.id}-${calendar.dayOf(view.now)}') %
+        (view.engine.friendshipWith(neighbour.id).level >= 3 ? 5 : 4);
+    return switch (pick) {
+      0 || 1 => t('talk.${neighbour.trait}.$pick'),
+      2 || 3 => t('talk.${calendar.seasonAt(view.now).id}.${pick - 2}'),
+      _ => t('talk.friend'),
+    };
+  }
+
   Widget _visitHud(GameView view, Strings t) {
     final visit = _visit!;
     final helps = view.engine.helpsLeft(visit.id, view.now);
@@ -1036,6 +1083,13 @@ class _FarmScreenState extends ConsumerState<FarmScreen> implements FarmHands {
                             : t('visit.enough'),
                         style: Lettering.text.copyWith(fontSize: 16),
                       ),
+                      if (!isFriend)
+                        Text(
+                          t('talk.quote', {'text': _talk(view, t)}),
+                          style: Lettering.small.copyWith(
+                            fontStyle: FontStyle.italic,
+                          ),
+                        ),
                     ],
                   ),
                 ),

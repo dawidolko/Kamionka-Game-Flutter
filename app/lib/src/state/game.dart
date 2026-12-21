@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kamionka_rules/kamionka_rules.dart';
 
 import '../audio/sounds.dart';
+import '../web/browser.dart';
 import 'store.dart';
 
 final gameDataProvider = Provider<GameData>(
@@ -31,6 +32,16 @@ class Notice {
 
   final List<GameEvent> events;
   final Problem? problem;
+}
+
+/// True when the game was opened in another tab, which now owns the save.
+final elsewhereProvider = NotifierProvider<Elsewhere, bool>(Elsewhere.new);
+
+class Elsewhere extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void leave() => state = true;
 }
 
 final gameProvider = NotifierProvider<GameController, GameView?>(
@@ -99,6 +110,12 @@ class GameController extends Notifier<GameView?> {
   void _tick() {
     final view = state;
     if (view != null) {
+      if (!ownsTheSave()) {
+        _clock?.cancel();
+        _saving?.cancel();
+        ref.read(elsewhereProvider.notifier).leave();
+        return;
+      }
       final now = _now;
       final outcome = view.engine.tick(now);
       state = GameView(view.engine, now);
@@ -134,7 +151,7 @@ class GameController extends Notifier<GameView?> {
     _saving ??= Timer(const Duration(seconds: 1), () {
       _saving = null;
       final view = state;
-      if (view != null) {
+      if (view != null && ownsTheSave()) {
         ref.read(storeProvider).writeGame(view.state).ignore();
       }
     });
@@ -163,6 +180,7 @@ class GameController extends Notifier<GameView?> {
     GameEventType.levelUp: 'level',
     GameEventType.leagueEnded: 'level',
     GameEventType.questDone: 'quest',
+    GameEventType.badge: 'quest',
     GameEventType.orderDone: 'order',
     GameEventType.bonus: 'bonus',
     GameEventType.built: 'built',

@@ -33,5 +33,8 @@ abstract interface class FarmHands {
 
   /// Leads the player to the place where a task is done.
   void guide(QuestDef quest);
+
+  /// Takes a postcard or a bonus sent by a friend. True when it was good.
+  bool useCode(String text);
   void say(String text, {String? sprite});
 }

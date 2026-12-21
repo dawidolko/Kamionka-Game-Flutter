@@ -34,6 +34,7 @@
     "energyOnArrival": 4
   },
   "storage": { "base": 90, "perBarnLevel": 60, "overflowPrice": 0.5 },
+  "market": { "fullPriceCount": 40, "laterPrice": 0.5 },
   "fields": { "base": 3, "perLevel": 1, "max": 30, "waterPercent": 20, "waterEnergy": 1 },
   "construction": { "helpPercent": 10, "helpSecondsMin": 5, "helpEnergy": 1 },
   "upgrades": {

@@ -62,6 +62,14 @@ void main() {
       ],
       for (final neighbour in data.neighbours.values)
         'trait.${neighbour.trait}',
+      for (final neighbour in data.neighbours.values)
+        for (final line in [0, 1]) 'talk.${neighbour.trait}.$line',
+      for (final season in data.seasons)
+        for (final line in [0, 1]) 'talk.${season.id}.$line',
+      for (final badge in data.badges) ...[
+        'badge.${badge.id}',
+        'badge.${badge.id}.text',
+      ],
       for (final problem in Problem.values) 'problem.${problem.name}',
       for (final tier in (data.config['league'] as Json)['tiers'] as List)
         'league.$tier',

@@ -1,6 +1,6 @@
 part of '../engine.dart';
 
-/// Tasks that lead the player through the village.
+/// Tasks that lead the player through the village, and badges for the long run.
 extension QuestRules on GameEngine {
   /// Value of a counter: a plain statistic, or something read from the farm
   /// (`level.<building>`, `charm`, `plots`, `layer`).
@@ -23,6 +23,31 @@ extension QuestRules on GameEngine {
       .toList();
 
   bool questReady(QuestDef quest) => statOf(quest.stat) >= quest.count;
+
+  /// Steps of [badge] already taken, 0 to 3.
+  int badgeStep(BadgeDef badge) => state.badges[badge.id] ?? 0;
+
+  bool badgeReady(BadgeDef badge) {
+    final step = badgeStep(badge);
+    return step < badge.steps.length && statOf(badge.stat) >= badge.steps[step];
+  }
+
+  /// Takes the next step of a badge and its reward.
+  Outcome claimBadge(String id) {
+    final badge = data.badges.where((badge) => badge.id == id).firstOrNull;
+    if (badge == null) {
+      return const Outcome.refused(Problem.notFound);
+    }
+    if (!badgeReady(badge)) {
+      return const Outcome.refused(Problem.notReady);
+    }
+    final step = badgeStep(badge);
+    state.badges[id] = step + 1;
+    _emit(GameEvent(GameEventType.badge, id: id, amount: step + 1));
+    _earn(data.badgeCoins[step]);
+    _store({'agate': data.badgeAgates[step]});
+    return _done();
+  }
 
   Outcome claimQuest(String id) {
     for (final quest in activeQuests) {

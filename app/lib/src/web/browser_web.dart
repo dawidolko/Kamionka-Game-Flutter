@@ -15,6 +15,18 @@ external void _install();
 @JS('kamionka.saveFile')
 external void _saveFile(String name, String text);
 
+@JS('kamionka.linkFor')
+external String _linkFor(String code);
+
+@JS('kamionka.takeCode')
+external String _takeCode();
+
+@JS('kamionka.ownsTheSave')
+external bool _ownsTheSave();
+
+@JS('kamionka.reload')
+external void _reload();
+
 void openLink(String address) => _openLink(address);
 
 /// True when the browser offers to put the game on the home screen.
@@ -23,3 +35,14 @@ bool canInstall() => _canInstall();
 void install() => _install();
 
 void saveFile(String name, String text) => _saveFile(name, text);
+
+/// The address of the game with a postcard or a bonus in it.
+String linkFor(String code) => _linkFor(code);
+
+/// The code the game was opened with, once; empty when there is none.
+String takeCode() => _takeCode();
+
+/// False after the game was opened in another tab.
+bool ownsTheSave() => _ownsTheSave();
+
+void reload() => _reload();

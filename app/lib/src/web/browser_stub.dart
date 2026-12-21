@@ -8,3 +8,11 @@ bool canInstall() => false;
 void install() {}
 
 void saveFile(String name, String text) {}
+
+String linkFor(String code) => code;
+
+String takeCode() => '';
+
+bool ownsTheSave() => true;
+
+void reload() {}

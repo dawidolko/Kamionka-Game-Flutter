@@ -248,14 +248,39 @@ class GameEngine {
   int _pointsFor(String action) =>
       ((data.config['league'] as Json)['points'] as Json)[action] as int;
 
-  /// Sells [amount] of [item] at the market price.
-  Outcome sell(String item, int amount) {
+  /// Pieces of [item] the market still buys at the full price today.
+  int fullPriceLeft(String item, int now) {
+    final sold = state.marketDay == calendar.dayOf(now)
+        ? state.soldToday[item] ?? 0
+        : 0;
+    return math.max(0, data.whole('market', 'fullPriceCount') - sold);
+  }
+
+  /// Coins for [amount] of [item] today.
+  int saleValue(String item, int amount, int now) {
+    final full = math.min(amount, fullPriceLeft(item, now));
+    final price = data.item(item).price;
+    return full * price +
+        ((amount - full) * price * data.number('market', 'laterPrice')).floor();
+  }
+
+  /// Sells [amount] of [item]. The market pays less when it has bought a lot
+  /// of the same thing on one day.
+  Outcome sell(String item, int amount, int now) {
     if (amount <= 0 || state.count(item) < amount) {
       return const Outcome.refused(Problem.noItems);
     }
+    final value = saleValue(item, amount, now);
+    final today = calendar.dayOf(now);
+    if (state.marketDay != today) {
+      state
+        ..marketDay = today
+        ..soldToday.clear();
+    }
+    state.soldToday[item] = (state.soldToday[item] ?? 0) + amount;
     _take({item: amount});
     _count('sold', amount);
-    _earn(amount * data.item(item).price);
+    _earn(value);
     return _done();
   }
 

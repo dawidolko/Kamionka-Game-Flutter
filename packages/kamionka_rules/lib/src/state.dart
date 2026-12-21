@@ -243,6 +243,9 @@ class GameState {
     List<Bonus>? log,
     List<Json>? postcards,
     List<String>? usedCodes,
+    Map<String, int>? badges,
+    this.marketDay = 0,
+    Map<String, int>? soldToday,
   }) : items = items ?? {},
        placed = placed ?? [],
        plots = plots ?? [],
@@ -254,7 +257,9 @@ class GameState {
        friends = friends ?? {},
        log = log ?? [],
        postcards = postcards ?? [],
-       usedCodes = usedCodes ?? [];
+       usedCodes = usedCodes ?? [],
+       badges = badges ?? {},
+       soldToday = soldToday ?? {};
 
   factory GameState.fromJson(Json source) {
     final json = migrateSave(source);
@@ -295,6 +300,9 @@ class GameState {
         for (final code in (json['usedCodes'] as List?) ?? const [])
           code as String,
       ],
+      badges: readCounts(json['badges']),
+      marketDay: json['marketDay'] as int? ?? 0,
+      soldToday: readCounts(json['soldToday']),
     );
   }
 
@@ -343,6 +351,15 @@ class GameState {
   /// Farms of real friends, read from their postcards.
   final List<Json> postcards;
   final List<String> usedCodes;
+
+  /// Steps taken of every badge.
+  final Map<String, int> badges;
+
+  /// The day of [soldToday].
+  int marketDay;
+
+  /// Pieces of every item the market has bought on [marketDay].
+  final Map<String, int> soldToday;
 
   int count(String item) => items[item] ?? 0;
 
@@ -398,6 +415,9 @@ class GameState {
     'log': [for (final bonus in log) bonus.toJson()],
     'postcards': postcards,
     'usedCodes': usedCodes,
+    'badges': badges,
+    'marketDay': marketDay,
+    'soldToday': soldToday,
   };
 
   /// The save as text.
