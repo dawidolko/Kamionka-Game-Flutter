@@ -3,9 +3,8 @@
  * Needs ffmpeg for the MP3 files. Nothing is sampled; all of it is computed
  * here from plucked strings, noise and sine waves.
  */
-import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
-import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
 const RATE = 44100;
@@ -253,11 +252,8 @@ await mkdir(out, { recursive: true });
 for (const [name, make] of Object.entries({ ...effects, ...music })) {
   noiseState = [...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
   const [samples, peak] = make();
-  const temp = `${tmpdir()}/kamionka-${name}.wav`;
-  await writeFile(temp, wav(samples, peak));
   const rate = name.startsWith('music') ? '96k' : '80k';
-  const run = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', temp, '-map_metadata', '-1', '-codec:a', 'libmp3lame', '-b:a', rate, `${out}${name}.mp3`], { encoding: 'utf8' });
-  await rm(temp);
-  if (run.status !== 0) throw new Error(run.stderr);
+  const run = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'wav', '-i', 'pipe:0', '-map_metadata', '-1', '-codec:a', 'libmp3lame', '-b:a', rate, `${out}${name}.mp3`], { input: wav(samples, peak) });
+  if (run.status !== 0) throw new Error(run.error?.message ?? run.stderr.toString());
   console.log(`${name}: ${(samples.length / RATE).toFixed(2)} s`);
 }
