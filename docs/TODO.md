@@ -23,8 +23,8 @@ The road to a full game, in milestones. A box is ticked when the work is in `mai
 ## M1 First playable web build
 
 - [ ] Flutter app with Flame, built and published to GitHub Pages by CI
-- [ ] Sprites drawn by scripts in `tools/art`
-- [ ] Sounds and music synthesised by scripts in `tools/sound`
+- [x] Sprites drawn by scripts in `tools/art`
+- [x] Sounds and music synthesised by scripts in `tools/sound`
 - [ ] Isometric map: pan, zoom, tap, place, move
 - [ ] Quarry screen with animated slides
 - [ ] Sow, water and harvest from the map

@@ -10,6 +10,10 @@
 
 [Roadmap](docs/TODO.md) · [Changelog](CHANGELOG.md)
 
+![A village drawn from the game's sprites: a quarry with a crane, workshops, fields of wheat, lavender and pumpkins](docs/readme/village.webp)
+
+*Rendered art, not a screenshot: a village composed from the sprites by `tools/art/scene.mjs`.*
+
 ---
 
 ## The plan
@@ -28,7 +32,9 @@
 | `data/balance/` | Items, crops, buildings, rock beds, neighbours, tasks, calendar as JSON |
 | `packages/kamionka_rules/` | All rules of the first version, with tests: quarry, fields, building, workshops, orders, tasks, visits, league |
 | Balance simulator | Plays two weeks in every CI run |
-| Flutter app, art and sound | In progress, nothing playable yet |
+| `tools/art/` and `app/assets/art/` | Scripts that draw every sprite, and the sheets they made |
+| `tools/sound/` and `app/assets/audio/` | Scripts that synthesise the sounds and two tunes, and their output |
+| Flutter app | In progress, nothing playable yet |
 
 ## Getting started
 
@@ -40,6 +46,15 @@ cd Kamionka-Game-Flutter
 dart pub get
 cd packages/kamionka_rules
 dart test
+```
+
+Art and sound are generated. To draw or play them again you need Node 22 or newer and ffmpeg:
+
+```bash
+cd tools
+npm install
+npm run art
+npm run sound
 ```
 
 ## Support
