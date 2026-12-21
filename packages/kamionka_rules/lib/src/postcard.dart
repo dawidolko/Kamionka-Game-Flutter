@@ -17,9 +17,8 @@ String _pack(String prefix, Object json) {
 }
 
 Object? _unpack(String prefix, String text) {
-  final match = RegExp(
-    '$prefix\\.([A-Za-z0-9_=-]+)\\.([a-z0-9]+)',
-  ).firstMatch(text);
+  final match = RegExp('$prefix\\.([A-Za-z0-9_=-]+)\\.([a-z0-9]+)')
+      .firstMatch(text);
   if (match == null) {
     return null;
   }

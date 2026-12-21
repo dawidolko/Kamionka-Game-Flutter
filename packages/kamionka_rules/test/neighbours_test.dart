@@ -55,9 +55,7 @@ void main() {
       var visits = 0;
       for (var hour = 1; hour <= 400; hour++) {
         final outcome = engine.tick(start + hour * msPerHour);
-        visits += outcome.events
-            .where((event) => event.from == 'hania')
-            .length;
+        visits += outcome.events.where((event) => event.from == 'hania').length;
       }
       return visits;
     }
