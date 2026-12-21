@@ -1,6 +1,9 @@
 /// The rock face: striking a group breaks it, the rocks above come down, and a
-/// big enough group formed by the fall breaks by itself as a slide.
+/// big enough group formed by the fall breaks by itself as a slide. The first
+/// slide of a strike leaves a powder keg behind.
 library;
+
+import 'dart:math' as math;
 
 import 'definitions.dart';
 import 'rng.dart';
@@ -149,7 +152,13 @@ class QuarryBoard {
         break;
       }
       slides++;
-      moved = _break(loose, won, steps, slides);
+      moved = _break(
+        loose,
+        won,
+        steps,
+        slides,
+        kegAt: slides == 1 ? loose.reduce(math.max) : null,
+      );
     }
     return StrikeResult(steps, won, slides, kegsUsed);
   }

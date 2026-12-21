@@ -64,6 +64,7 @@ class _Player {
   void playDay(int day) {
     for (final hour in _sessionHours) {
       final from = _start + day * msPerDay + (hour - 8) * msPerHour;
+      _clearBoard(from);
       for (
         var second = 0;
         second < _sessionMinutes * 60;
@@ -71,6 +72,13 @@ class _Player {
       ) {
         _step(from + second * msPerSecond);
       }
+    }
+  }
+
+  /// Takes down orders that have waited since the last session.
+  void _clearBoard(int now) {
+    for (final order in List.of(state.orders)) {
+      engine.dismiss(order.id, now);
     }
   }
 
@@ -107,9 +115,12 @@ class _Player {
   }
 
   void _invest(int now) {
-    for (final def in data.buildings.values) {
-      if (def.isWorkshop && engine.buildProblem(def) == null) {
+    var saving = false;
+    for (final def in data.buildings.values.where((def) => def.isWorkshop)) {
+      if (engine.buildProblem(def) == null) {
         _place(def, now);
+      } else if (def.level <= state.level && engine.ownedOf(def.id) == 0) {
+        saving = true;
       }
     }
     if (engine.nextPlot != null) {
@@ -121,8 +132,12 @@ class _Player {
     if (state.coins > 40 && engine.buildProblem(field) == null) {
       _place(field, now);
     }
-    for (final entry in List.of(state.placed)) {
-      engine.upgrade(entry.id, now);
+    final quarry = state.firstOf('quarry')!;
+    engine.upgrade(quarry.id, now);
+    if (!saving) {
+      for (final entry in List.of(state.placed)) {
+        engine.upgrade(entry.id, now);
+      }
     }
   }
 

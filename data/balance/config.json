@@ -23,7 +23,7 @@
     { "coins": 6200, "block": 95, "level": 15 },
     { "coins": 10500, "block": 140, "level": 19 }
   ],
-  "level": { "max": 40, "xpBase": 28, "xpPower": 1.62, "coinsPerLevel": 20, "rubblePerLevel": 4 },
+  "level": { "max": 40, "xpBase": 28, "xpPower": 1.95, "coinsPerLevel": 20, "rubblePerLevel": 4 },
   "energy": { "base": 40, "perHouseLevel": 5, "secondsPerPoint": 40, "levelUpRefill": 20 },
   "cheer": {
     "hours": 24,
