@@ -42,6 +42,7 @@ jobs:
       # summary of the run.
       - name: Balance
         working-directory: packages/kamionka_rules
+        shell: bash
         run: dart run tool/simulate.dart 14 1 | tee -a "$GITHUB_STEP_SUMMARY"
       # The formatted patch is an artefact, so it can be applied where no SDK is
       # installed. The last step makes unformatted code fail the run.
