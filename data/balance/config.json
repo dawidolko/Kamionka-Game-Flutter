@@ -36,12 +36,26 @@
   "storage": { "base": 90, "perBarnLevel": 60, "overflowPrice": 0.5 },
   "fields": { "base": 3, "perLevel": 1, "max": 30, "waterPercent": 20, "waterEnergy": 1 },
   "construction": { "helpPercent": 10, "helpSecondsMin": 5, "helpEnergy": 1 },
+  "upgrades": {
+    "secondsGrowth": 2.1,
+    "speedPercentPerLevel": 12,
+    "queueMax": 6,
+    "extras": [
+      { "from": 2, "item": "block", "count": 6 },
+      { "from": 4, "item": "brick", "count": 10 },
+      { "from": 6, "item": "ironBar", "count": 4 },
+      { "from": 8, "item": "copperBar", "count": 4 }
+    ]
+  },
   "orders": {
     "slots": 3,
     "slotEveryLevels": 5,
     "slotsMax": 6,
     "refillSeconds": 180,
     "payBonus": 1.35,
+    "valueBase": 26,
+    "valuePerLevel": 13,
+    "countMax": 24,
     "xpPerCoin": 0.16,
     "charmPercent": 0.5,
     "charmMaxPercent": 25

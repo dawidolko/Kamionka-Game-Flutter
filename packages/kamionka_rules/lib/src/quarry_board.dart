@@ -47,6 +47,13 @@ class StrikeResult {
   final Map<String, int> rocks;
   final int slides;
   final int kegsUsed;
+
+  /// Rocks that broke in all waves, kegs not counted.
+  int get rocksBroken => steps.fold(
+    0,
+    (sum, step) =>
+        sum + step.broken.values.where((rock) => rock != kegCell).length,
+  );
 }
 
 /// Works on a [QuarryFace] with the numbers of the rocks table.
