@@ -1,0 +1,53 @@
+name: CI
+
+# Checks the rules package on every push. The web build and the Pages deploy
+# join this workflow together with the app.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: '3.50.4'
+
+jobs:
+  rules:
+    name: Rules
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Get packages
+        run: dart pub get
+      - name: Analyse
+        run: dart analyze --fatal-infos data packages
+      - name: Test
+        working-directory: packages/kamionka_rules
+        run: dart test
+      # Reports only for now: the formatted patch is an artefact to apply.
+      - name: Formatting patch
+        if: always()
+        run: |
+          dart format data packages
+          git diff > format.patch
+          if [ -s format.patch ]; then echo "::warning::Files need dart format, see the patch artefact"; fi
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: format-and-lock
+          path: |
+            format.patch
+            pubspec.lock
