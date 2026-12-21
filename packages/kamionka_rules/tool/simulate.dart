@@ -19,9 +19,10 @@ void main(List<String> arguments) {
   final player = _Player(loadData(), seed);
   stdout.writeln(
     '| Day | Level | Coins | Fields | Workshops | Energy cap | Strikes | '
-    'Rocks per strike | Slides per strike | Orders | Tasks | League |',
+    'Rocks per strike | Slides per strike | Orders | Tasks | Charm | Renown | '
+    'League |',
   );
-  stdout.writeln('|${List.filled(12, ' ---: ').join('|')}|');
+  stdout.writeln('|${List.filled(14, ' ---: ').join('|')}|');
   for (var day = 0; day < days; day++) {
     player.playDay(day);
     stdout.writeln(player.row(day + 1));
@@ -58,6 +59,7 @@ class _Player {
         '${engine.ownedOf('field')} | ${workshops.length} | '
         '${engine.energyCap} | $strikes | ${per('rocks')} | ${per('slides')} | '
         '${state.stat('order')} | ${state.questsDone.length} | '
+        '${engine.charm} | ${state.stat('renown')} | '
         '${engine.leagueTiers[state.leagueTier]} $rank |';
   }
 
@@ -114,13 +116,12 @@ class _Player {
     }
   }
 
+  /// Builds what is new, then raises what stands, the cheapest first, and puts
+  /// some of the rest into decorations.
   void _invest(int now) {
-    var saving = false;
     for (final def in data.buildings.values.where((def) => def.isWorkshop)) {
       if (engine.buildProblem(def) == null) {
         _place(def, now);
-      } else if (def.level <= state.level && engine.ownedOf(def.id) == 0) {
-        saving = true;
       }
     }
     if (engine.nextPlot != null) {
@@ -132,12 +133,23 @@ class _Player {
     if (state.coins > 40 && engine.buildProblem(field) == null) {
       _place(field, now);
     }
-    if (!saving) {
-      for (final entry in List.of(state.placed)) {
-        engine.upgrade(entry.id, now);
+    final standing = [
+      for (final entry in state.placed)
+        if (data.building(entry.def).maxLevel > 1) entry,
+    ]..sort((a, b) => _price(a).compareTo(_price(b)));
+    for (final entry in standing) {
+      engine.upgrade(entry.id, now);
+    }
+    for (final def in data.buildings.values.where((def) => def.isDecor)) {
+      if (def.charm > 0 && state.coins > def.cost.coins * 12) {
+        if (engine.buildProblem(def) == null) {
+          _place(def, now);
+        }
       }
     }
   }
+
+  int _price(Placed entry) => engine.upgradeCost(entry).coins;
 
   void _place(BuildingDef def, int now) {
     for (var y = 0; y < data.mapSize; y += def.size) {

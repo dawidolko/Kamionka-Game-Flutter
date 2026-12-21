@@ -5,7 +5,7 @@
     "kegFrom": 5,
     "slideFrom": 5,
     "slideLimit": 8,
-    "slideBonusPercent": 50,
+    "slideBonusPercent": 25,
     "bigGroupBonusEvery": 4,
     "yieldPercentPerQuarryLevel": 8
   },
