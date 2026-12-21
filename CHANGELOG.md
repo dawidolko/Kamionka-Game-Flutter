@@ -6,9 +6,26 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The playable game on the web: title, farm map, quarry, build list, barn, orders, tasks, people, settings, in Polish and English.
+- Map with pan, zoom, placing and moving, seasons, weather, day and night, signs over everything that waits.
+- Quarry with animated slides, powder kegs, group preview and the haul of the trip.
+- Visits to 24 neighbours, guest book, league table, ranking of friends, postcards and bonus codes.
+- Settings for sound, music, text size, less motion, signs on rocks, left hand; save as a file or text, import, delete.
+- Installable web app that starts without a network.
+- Long batches for the cutter, kiln, mill and smithy.
+- Documents: game design, economy, art direction, architecture. Skills for the common jobs.
 - Balance tables as JSON: items, crops, buildings, rock beds, neighbours, tasks and the calendar.
 - Rules package: seeded random numbers, seasons and weather, the save format, the rock face with slides and powder kegs, fields, construction, workshops, orders, tasks, visits, bonuses, the weekly league, and postcards for real friends.
 - Simulator that plays two weeks on the real rules and prints the pace in every CI run.
 - Art drawn by scripts: 19 buildings, 8 crops, 13 decorations, trees, the quarry in three stages, rock pieces, icons and 24 neighbours.
 - Sounds and two tunes computed by a script.
-- CI that analyses and tests the rules.
+- CI that analyses, tests, builds and publishes the game.
+
+### Changed
+
+- Materials of upgrades grow by 1.45 a level instead of 1.9; slides pay a quarter extra per wave instead of a half; gems sell for half as much; the league asks for more.
+
+### Fixed
+
+- Icons with long handles were cut at the edge.
+- Rows of a list were read as one long button by screen readers.

@@ -1,6 +1,6 @@
 # Kamionka
 
-A farm-and-quarry game in Dart and Flutter, web first. Early development.
+A farm-and-quarry game in Dart and Flutter, web first, live at https://dawidolko.github.io/Kamionka-Game-Flutter/. How it fits together: `docs/architecture.md`.
 
 ## Rules
 
@@ -15,6 +15,10 @@ A farm-and-quarry game in Dart and Flutter, web first. Early development.
 
 ## Commands
 
-- `dart pub get` at the root (pub workspace)
-- `dart analyze --fatal-infos data packages`
-- `cd packages/kamionka_rules && dart test`
+- `flutter pub get` at the root (pub workspace)
+- `flutter analyze --fatal-infos`
+- `cd packages/kamionka_rules && dart test`, and `dart run tool/simulate.dart 14 1` after a balance change
+- `cd app && flutter test`, `flutter run -d chrome`
+- `cd tools && npm run art`, `npm run icon`, `npm run sound`
+
+No SDK at hand: push to the branch `work`, CI does all of it and leaves the formatter's patch as an artefact. A green push to `main` publishes the game.

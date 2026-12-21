@@ -2,53 +2,71 @@
 
 > A village by a quarry: dig stone, build a farm, help the neighbours
 
-**Early development.** There is nothing to play yet. The repository holds the balance tables and the tested game rules; the playable web build comes next. This page will get a link and screenshots when they exist.
-
 [![CI](https://github.com/dawidolko/Kamionka-Game-Flutter/actions/workflows/ci.yml/badge.svg)](https://github.com/dawidolko/Kamionka-Game-Flutter/actions/workflows/ci.yml)
-![Status](https://img.shields.io/badge/status-early%20development-orange)
+![Flutter](https://img.shields.io/badge/Flutter-3.50-0B6FC2)
+![Flame](https://img.shields.io/badge/Flame-1.38-A34C1D)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
-[Roadmap](docs/TODO.md) · [Changelog](CHANGELOG.md)
+**[Play in the browser](https://dawidolko.github.io/Kamionka-Game-Flutter/)** · [Game design](docs/game-design.md) · [Roadmap](docs/TODO.md) · [Changelog](CHANGELOG.md)
 
-![A village drawn from the game's sprites: a quarry with a crane, workshops, fields of wheat, lavender and pumpkins](docs/readme/village.webp)
+[![Visiting a neighbour: her house, barn, hen house and hives, with signs over the places that need help](docs/readme/visit.webp)](https://dawidolko.github.io/Kamionka-Game-Flutter/)
 
-*Rendered art, not a screenshot: a village composed from the sprites by `tools/art/scene.mjs`.*
+| A slide in the quarry | Placing a stonecutter | The weekly league |
+| --- | --- | --- |
+| ![A face of rocks with the message Slide times two, 18 rocks](docs/readme/quarry.webp) | ![The farm with a stonecutter in hand and its price](docs/readme/build.webp) | ![A table of twelve farms with their renown](docs/readme/league.webp) |
+
+*Screenshots of the live game.*
 
 ---
 
-## The plan
+## The game
 
-- **Quarry.** Strike groups of rock on a face. Rocks above come down, and a big enough group formed by the fall slides by itself. Deeper beds hold ore and gems.
-- **Farm.** Stone and coins pay for fields, workshops, animals and decorations on an isometric map.
-- **Neighbours.** Visit other farms and help. The more people leave a bonus on your farm, the more energy you have for the day. Computer-run neighbours fill the village, so the game works offline.
-- **Competition.** A weekly league and a ranking of friends.
-- **Polish and English**, with sound, music and accessibility settings.
-- **No real money, ads, trackers or accounts.**
+- **Quarry.** A strike breaks a rock with its whole group. The rocks above come down, and a big enough group formed by the fall slides by itself. Powder kegs clear what is around them. Five beds, from topsoil to a hall of crystals.
+- **Farm.** Eight crops, eleven workshops and animal houses, thirteen decorations, land to buy, everything can be moved and upgraded.
+- **Neighbours.** Visit 24 farms and help on three spots a day. Friends come back and leave a bonus, and every bonus of the day means more energy, quicker rest and faster growth.
+- **Competition.** A weekly league in five tiers and a ranking of friends.
+- **Real friends, no accounts.** Your farm fits on a postcard: a text to paste into any chat. Friends visit it and send a bonus code back.
+- **Seasons and weather.** A season lasts a real week and is the same for everybody. The map follows the hour of your day.
+- **For everyone.** Polish and English, sound and music volume, text size, less motion, signs on the rocks, left-handed layout, keyboard control, and a list that does everything the map does.
+- **Free.** No ads, trackers, accounts or anything to buy. The game works without a network after the first visit and can be installed.
 
-## What is here today
+The neighbours and the league are run by the computer, and the game says so.
 
-| Part | State |
+**State:** early but playable. Groups, achievements and a server for real players are on the [roadmap](docs/TODO.md).
+
+## How it is made
+
+| Part | What it is |
 | --- | --- |
-| `data/balance/` | Items, crops, buildings, rock beds, neighbours, tasks, calendar as JSON |
-| `packages/kamionka_rules/` | All rules of the first version, with tests: quarry, fields, building, workshops, orders, tasks, visits, league |
-| Balance simulator | Plays two weeks in every CI run |
-| `tools/art/` and `app/assets/art/` | Scripts that draw every sprite, and the sheets they made |
-| `tools/sound/` and `app/assets/audio/` | Scripts that synthesise the sounds and two tunes, and their output |
-| Flutter app | In progress, nothing playable yet |
+| [`data/`](data) | Every number of the game as JSON |
+| [`packages/kamionka_rules/`](packages/kamionka_rules) | All rules in pure Dart. Time is a parameter and chance is in the save, so every run can be repeated |
+| [`app/`](app) | Flutter and Flame: map, quarry, panels, sound, texts |
+| [`tools/art/`](tools/art) | Scripts that draw every sprite as SVG and pack the sheets |
+| [`tools/sound/`](tools/sound) | A script that computes every sound and tune |
+| [`docs/`](docs) | [Design](docs/game-design.md), [economy](docs/economy.md), [art direction](docs/art-direction.md), [architecture](docs/architecture.md) |
+
+Name, art, sound, texts and numbers are the project's own. The fonts are Podkova and Alegreya Sans under the SIL Open Font License.
 
 ## Getting started
 
-You need the Dart SDK 3.13 or newer; Flutter 3.50 includes it.
+You need Flutter 3.50 or newer.
 
 ```bash
 git clone https://github.com/dawidolko/Kamionka-Game-Flutter.git
 cd Kamionka-Game-Flutter
-dart pub get
-cd packages/kamionka_rules
-dart test
+flutter pub get
+cd app
+flutter run -d chrome
 ```
 
-Art and sound are generated. To draw or play them again you need Node 22 or newer and ffmpeg:
+Tests, and two weeks of a simulated player:
+
+```bash
+cd packages/kamionka_rules && dart test && dart run tool/simulate.dart 14 1
+cd ../../app && flutter test
+```
+
+Art and sound are generated. To make them again you need Node 22 or newer and ffmpeg:
 
 ```bash
 cd tools
@@ -59,7 +77,7 @@ npm run sound
 
 ## Support
 
-The project is free. You can support further work through [GitHub Sponsors](https://github.com/sponsors/dawidolko) or [Buy Coffee](https://buycoffee.to/dawidolko).
+The game is free. You can support further work through [GitHub Sponsors](https://github.com/sponsors/dawidolko) or [Buy Coffee](https://buycoffee.to/dawidolko).
 
 ## License
 

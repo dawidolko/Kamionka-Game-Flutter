@@ -1,6 +1,6 @@
 # TODO
 
-The road to a full game, in milestones. A box is ticked when the work is in `main` and a CI run covers it.
+The road to a full game, in milestones. A box is ticked when the work is in `main` and proven: code by a CI run, screens in the live game, art and sound by looking and measuring.
 
 ## M0 Foundation
 
@@ -18,62 +18,107 @@ The road to a full game, in milestones. A box is ticked when the work is in `mai
 - [x] Postcards and bonus codes for real friends, without a server
 - [x] Balance simulator that plays the first days
 - [x] Strict formatting gate in CI
-- [ ] Game design, economy, art direction and architecture documents
+- [x] Game design, economy, art direction and architecture documents
+- [x] Skills for the common jobs in `.claude/skills/`
 
 ## M1 First playable web build
 
-- [ ] Flutter app with Flame, built and published to GitHub Pages by CI
+- [x] Flutter app with Flame, built and published to GitHub Pages by CI
 - [x] Sprites drawn by scripts in `tools/art`
 - [x] Sounds and music synthesised by scripts in `tools/sound`
-- [ ] Isometric map: pan, zoom, tap, place, move
-- [ ] Quarry screen with animated slides
-- [ ] Sow, water and harvest from the map
-- [ ] Build list with prices, limits and levels
-- [ ] Barn with selling
-- [ ] Save on the device, export, import, delete
-- [ ] Settings: sound, music, language, reduced motion, text size, colour-blind aid, left hand
-- [ ] Polish and English with a test for equal keys
-- [ ] Real screenshots in the README
+- [x] Isometric map: pan, zoom, tap, place, move
+- [x] Quarry screen with animated slides
+- [x] Sow, water and harvest from the map
+- [x] Build list with prices, limits and levels
+- [x] Barn with selling
+- [x] Save on the device, export, import, delete
+- [x] Settings: sound, music, language, reduced motion, text size, signs on rocks, left hand
+- [x] Polish and English with a test for equal keys
+- [x] Real screenshots in the README
+- [ ] Listen to every sound on a phone speaker and correct the levels
+- [ ] Warn when the game is open in two tabs, so they do not overwrite each other
+- [ ] Undo for selling the last pieces something else needs
 
 ## M2 Neighbours
 
-- [ ] Visit computer-run farms and help on three spots a day
-- [ ] Visitors' log and the effect of cheer on energy and growth
-- [ ] Weekly league with five tiers
-- [ ] Friends ranking
-- [ ] Postcard exchange screen
+- [x] Visit computer-run farms and help on three spots a day
+- [x] Visitors' log and the effect of cheer on energy and growth
+- [x] Weekly league with five tiers
+- [x] Friends ranking
+- [x] Postcard exchange screen
+- [ ] Postcard as a link that opens the friend's farm
+- [ ] Postcard as a picture of the farm
+- [ ] Small talk: neighbours say something that fits their trade, the season and the friendship
+- [ ] Gifts for a neighbour from your own barn
+- [ ] Something new at friendship 5, 10 and 20
+- [ ] Results of past league weeks
 - [ ] Groups of farms with a shared goal
 
 ## M3 A living village
 
-- [ ] Order board and tasks in the interface
-- [ ] All animal houses and workshops with their own art
-- [ ] Seasons, weather, day and night on the map
-- [ ] Decorations and charm
-- [ ] Achievements
-- [ ] Weekly fair with a theme
-- [ ] More crops, recipes and rock beds
-- [ ] Balance passes, each with numbers from the simulator
+- [x] Order board and tasks in the interface
+- [x] All animal houses and workshops with their own art
+- [x] Seasons, weather, day and night on the map
+- [x] Decorations and charm
+- [ ] Achievements with three steps each
+- [ ] Statistics of the farm
+- [ ] Weekly fair with a theme: one good in demand, a stall on the map
+- [ ] Merchant with a caravan: a big order for a day
+- [ ] Animals that walk in the yard
+- [ ] People on the paths
+- [ ] Snow on the roofs in winter, blossom in spring
+- [ ] Second crop slot of the year: greenhouse
+- [ ] Orchard: trees that bear fruit again
+- [ ] Fish pond in the flooded part of the quarry
+- [ ] More recipes: jam, candles, dyed cloth, garden stoneware
+- [ ] Two more beds of rock: marble and obsidian
+- [ ] Fossils: a collection found while digging, shown in the house
+- [ ] A museum of the village for full collections
 
-## M4 Accessibility and quality
+## M4 Quarry
 
-- [ ] Farm as a list, playable without the map
-- [ ] Keyboard control of the map and the quarry
-- [ ] Screen reader pass in both languages
-- [ ] Contrast check of every interface colour (WCAG 2.2 AA)
-- [ ] Frame time budget on a mid-range phone
-- [ ] Widget and screenshot tests
+- [ ] Show the way a group will fall before the strike, as an option
+- [ ] Tools: a wedge for one rock, a rope for a column
+- [ ] Boulders that need two strikes
+- [ ] Water that runs down and washes gravel
+- [ ] Daily face: the same rocks for everybody, a table of the day
+- [ ] A quiet mode without energy for playing with the rocks
 
-## M5 More platforms
+## M5 Balance
 
-- [ ] Installable web app that starts offline
-- [ ] Android build
+- [x] Simulated player that builds, upgrades, orders and visits
+- [ ] A second, casual player in the simulator
+- [ ] Coins do not pile up after the first week, see [economy.md](economy.md)
+- [ ] Every crop is the best choice for some length of absence
+- [ ] The league is open until Saturday for a daily player
+- [ ] Every balance pass with numbers in the commit
+
+## M6 Accessibility and quality
+
+- [x] Farm as a list, playable without the map
+- [x] Keyboard control of the map and the quarry
+- [x] Every button has a name and its own node for screen readers
+- [x] The app is tested on three screen sizes in both languages for overflow
+- [x] Contrast of every pair of text and background at least 4.5 to 1
+- [ ] Full pass with VoiceOver, TalkBack and NVDA in both languages
+- [ ] Focus order of the farm screen, checked with a keyboard alone
+- [ ] Rows of the league read as one sentence
+- [ ] Frame time on a mid-range phone, and a budget for it
+- [ ] First load under 3 MB before the art, sheets loaded after the title
+- [ ] Screenshot tests of the main screens
+
+## M7 More platforms
+
+- [x] Installable web app that starts offline
+- [ ] A message when a new version is ready
+- [ ] Android build from CI
+- [ ] Desktop builds from CI
 - [ ] iOS build
-- [ ] Desktop builds
 
-## M6 Optional online play
+## M8 Optional online play
 
 - [ ] `server/`: Dart, SQLite, WebSocket, self-hosted
 - [ ] Friends without postcards
 - [ ] League with real people
+- [ ] The server repeats the player's actions on the same rules
 - [ ] Limits against abuse, data export and deletion
