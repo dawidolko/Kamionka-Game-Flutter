@@ -140,9 +140,15 @@ class _Player {
     for (final entry in standing) {
       engine.upgrade(entry.id, now);
     }
-    for (final def in data.buildings.values.where((def) => def.isDecor)) {
-      if (def.charm > 0 && state.coins > def.cost.coins * 12) {
-        if (engine.buildProblem(def) == null) {
+    final wanting = data.buildings.values.any(
+      (def) =>
+          def.isWorkshop &&
+          def.level <= state.level &&
+          engine.ownedOf(def.id) == 0,
+    );
+    if (!wanting && engine.charm < state.level * 6) {
+      for (final def in data.buildings.values.where((def) => def.isDecor)) {
+        if (def.charm > 1 && engine.buildProblem(def) == null) {
           _place(def, now);
         }
       }

@@ -79,6 +79,11 @@ class Strings {
           : '$minutes min $rest s';
     }
     final hours = minutes ~/ 60;
+    if (hours >= 48) {
+      return hours % 24 == 0
+          ? '${hours ~/ 24} d'
+          : '${hours ~/ 24} d ${hours % 24} h';
+    }
     final rest = minutes % 60;
     return rest == 0 ? '$hours h' : '$hours h $rest min';
   }

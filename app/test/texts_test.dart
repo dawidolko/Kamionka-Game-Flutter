@@ -87,5 +87,6 @@ void main() {
     expect(pl.time(4200), '5 s');
     expect(pl.time(125000), '2 min 5 s');
     expect(pl.time(3 * 3600 * 1000 + 300000), '3 h 5 min');
+    expect(pl.time(144 * 3600 * 1000), '6 d');
   });
 }
