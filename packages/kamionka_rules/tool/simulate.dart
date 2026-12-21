@@ -137,16 +137,30 @@ class _Player {
       for (final entry in state.placed)
         if (data.building(entry.def).maxLevel > 1) entry,
     ]..sort((a, b) => _price(a).compareTo(_price(b)));
+    // Materials for a new workshop are kept aside.
+    final wanted = data.buildings.values
+        .where(
+          (def) =>
+              def.isWorkshop &&
+              def.level <= state.level &&
+              engine.ownedOf(def.id) == 0,
+        )
+        .firstOrNull;
     for (final entry in standing) {
-      engine.upgrade(entry.id, now);
+      final cost = engine.upgradeCost(entry);
+      final leaves =
+          wanted == null ||
+          (state.coins - cost.coins >= wanted.cost.coins &&
+              cost.items.entries.every(
+                (item) =>
+                    state.count(item.key) - item.value >=
+                    (wanted.cost.items[item.key] ?? 0),
+              ));
+      if (leaves) {
+        engine.upgrade(entry.id, now);
+      }
     }
-    final wanting = data.buildings.values.any(
-      (def) =>
-          def.isWorkshop &&
-          def.level <= state.level &&
-          engine.ownedOf(def.id) == 0,
-    );
-    if (!wanting && engine.charm < state.level * 6) {
+    if (wanted == null && engine.charm < state.level * 6) {
       for (final def in data.buildings.values.where((def) => def.isDecor)) {
         if (def.charm > 1 && engine.buildProblem(def) == null) {
           _place(def, now);
