@@ -1,5 +1,5 @@
-/// Plays the first days of a farm with a simple but sensible player and prints
-/// how fast it grows. Run it after every change of the balance tables:
+/// Plays the first days of a farm with two simple but sensible players, one
+/// keen and one casual, and prints how fast each farm grows. Run it after every change of the balance tables:
 /// `dart run tool/simulate.dart [days] [seed]`.
 library;
 
@@ -9,16 +9,28 @@ import 'package:kamionka_rules/kamionka_rules.dart';
 
 import '../test/helpers.dart';
 
-const _sessionHours = [8, 12, 16, 19, 21];
-const _sessionMinutes = 10;
 const _stepSeconds = 12;
+
+/// Keen: five visits a day of ten minutes. Casual: two of five minutes.
+const _habits = [
+  (name: 'Keen', hours: [8, 12, 16, 19, 21], minutes: 10),
+  (name: 'Casual', hours: [8, 20], minutes: 5),
+];
 
 void main(List<String> arguments) {
   final days = arguments.isEmpty ? 14 : int.parse(arguments[0]);
   final seed = arguments.length < 2 ? 1 : int.parse(arguments[1]);
-  final player = _Player(loadData(), seed);
+  final data = loadData();
+  for (final habit in _habits) {
+    _play(_Player(data, seed, habit.hours, habit.minutes), habit.name, days);
+  }
+}
+
+void _play(_Player player, String name, int days) {
   stdout.writeln(
-    '| Day | Level | Coins | Fields | Workshops | Energy cap | Strikes | '
+    '\n$name: ${player.hours.length} visits a day of ${player.minutes} '
+    'minutes\n\n| Day | Level | Coins | Fields | Workshops | Energy cap | '
+    'Strikes | '
     'Rocks per strike | Slides per strike | Orders | Tasks | Charm | Renown | '
     'League |',
   );
@@ -30,7 +42,7 @@ void main(List<String> arguments) {
 }
 
 class _Player {
-  _Player(this.data, int seed)
+  _Player(this.data, int seed, this.hours, this.minutes)
     : engine = GameEngine.newGame(
         data,
         seed: seed,
@@ -42,6 +54,8 @@ class _Player {
 
   final GameData data;
   final GameEngine engine;
+  final List<int> hours;
+  final int minutes;
 
   GameState get state => engine.state;
 
@@ -64,14 +78,10 @@ class _Player {
   }
 
   void playDay(int day) {
-    for (final hour in _sessionHours) {
+    for (final hour in hours) {
       final from = _start + day * msPerDay + (hour - 8) * msPerHour;
       _clearBoard(from);
-      for (
-        var second = 0;
-        second < _sessionMinutes * 60;
-        second += _stepSeconds
-      ) {
+      for (var second = 0; second < minutes * 60; second += _stepSeconds) {
         _step(from + second * msPerSecond);
       }
     }
@@ -119,6 +129,32 @@ class _Player {
     }
   }
 
+  /// The first workshop the farm may have and does not have yet.
+  BuildingDef? get _wanted => data.buildings.values
+      .where(
+        (def) =>
+            def.isWorkshop &&
+            def.level <= state.level &&
+            engine.ownedOf(def.id) == 0,
+      )
+      .firstOrNull;
+
+  /// Whether the next workshop still lacks this material.
+  bool _lacks(String item) =>
+      state.count(item) < (_wanted?.cost.items[item] ?? 0);
+
+  /// Whether paying [cost] keeps what the next workshop needs.
+  bool _spares(Cost cost) {
+    final wanted = _wanted;
+    return wanted == null ||
+        (state.coins - cost.coins >= wanted.cost.coins &&
+            cost.items.entries.every(
+              (item) =>
+                  state.count(item.key) - item.value >=
+                  (wanted.cost.items[item.key] ?? 0),
+            ));
+  }
+
   /// Builds what is new, then raises what stands, the cheapest first, and puts
   /// some of the rest into decorations.
   void _invest(int now) {
@@ -127,7 +163,8 @@ class _Player {
         _place(def, now);
       }
     }
-    if (engine.nextPlot != null) {
+    final land = engine.nextPlot;
+    if (land != null && _spares(land.cost)) {
       for (final plot in const [1, 3, 5, 7, 2, 6, 8]) {
         engine.buyPlot(plot);
       }
@@ -140,30 +177,12 @@ class _Player {
       for (final entry in state.placed)
         if (data.building(entry.def).maxLevel > 1) entry,
     ]..sort((a, b) => _price(a).compareTo(_price(b)));
-    // Materials for a new workshop are kept aside.
-    final wanted = data.buildings.values
-        .where(
-          (def) =>
-              def.isWorkshop &&
-              def.level <= state.level &&
-              engine.ownedOf(def.id) == 0,
-        )
-        .firstOrNull;
     for (final entry in standing) {
-      final cost = engine.upgradeCost(entry);
-      final leaves =
-          wanted == null ||
-          (state.coins - cost.coins >= wanted.cost.coins &&
-              cost.items.entries.every(
-                (item) =>
-                    state.count(item.key) - item.value >=
-                    (wanted.cost.items[item.key] ?? 0),
-              ));
-      if (leaves) {
+      if (_spares(engine.upgradeCost(entry))) {
         engine.upgrade(entry.id, now);
       }
     }
-    if (wanted == null && engine.charm < state.level * 6) {
+    if (_wanted == null && engine.charm < state.level * 6) {
       for (final def in data.buildings.values.where((def) => def.isDecor)) {
         if (def.charm > 1 && engine.buildProblem(def) == null) {
           _place(def, now);
@@ -199,9 +218,20 @@ class _Player {
     }
   }
 
+  /// Makes what the next workshop lacks first, then what the barn has least
+  /// of, in the biggest batch there is.
   void _work(int now) {
+    int rank(RecipeDef recipe) {
+      final output = recipe.outputs.entries.first;
+      return (_lacks(output.key) ? 0 : 100000) +
+          state.count(output.key) * 100 -
+          output.value;
+    }
+
     for (final entry in state.placed) {
-      for (final recipe in data.building(entry.def).recipes.reversed) {
+      final recipes = List.of(data.building(entry.def).recipes)
+        ..sort((a, b) => rank(a).compareTo(rank(b)));
+      for (final recipe in recipes) {
         if (recipe.outputs.keys.every((id) => state.count(id) < 60)) {
           engine.startJob(entry.id, recipe.id, now);
         }
@@ -210,7 +240,9 @@ class _Player {
   }
 
   void _strike(int now) {
-    engine.chooseLayer(engine.openLayers - 1);
+    // Clay lies near the top, so a farm short of bricks digs there.
+    final shallow = _lacks('brick') && state.count('clay') < 30;
+    engine.chooseLayer(shallow ? 0 : engine.openLayers - 1);
     final board = QuarryBoard(data, state.face, Rng(1));
     var best = 0;
     var size = 0;

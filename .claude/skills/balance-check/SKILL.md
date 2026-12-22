@@ -12,4 +12,4 @@ description: Checks a change of the balance tables of Kamionka with the simulato
 5. When coins pile up, look for a missing thing to spend on before cutting the income. When the player waits, look at the slowest material first.
 6. Write the numbers before and after into the commit message, and update the targets in `docs/economy.md` only when the plan has changed, not to fit a result.
 
-The simulated player is keen: five sessions of ten minutes a day. A casual player reaches about a third of that.
+It plays two farms: a keen player with five visits of ten minutes a day, and a casual one with two visits of five minutes.
