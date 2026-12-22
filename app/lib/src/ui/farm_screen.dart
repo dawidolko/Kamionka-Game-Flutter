@@ -23,6 +23,7 @@ import 'cards.dart';
 import 'glaze.dart';
 import 'hands.dart';
 import 'hud.dart';
+import 'language_switch.dart';
 import 'panels/build_panel.dart';
 import 'panels/land_panel.dart';
 import 'panels/orders_panel.dart';
@@ -883,6 +884,8 @@ class _FarmScreenState extends ConsumerState<FarmScreen> implements FarmHands {
     final tools = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        const LanguageSwitch(axis: Axis.vertical),
+        const SizedBox(height: 8),
         RoundButton(
           icon: Icons.settings_rounded,
           label: t('settings.title'),

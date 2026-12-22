@@ -21,6 +21,12 @@ external String _linkFor(String code);
 @JS('kamionka.takeCode')
 external String _takeCode();
 
+@JS('kamionka.askedLanguage')
+external String _askedLanguage();
+
+@JS('kamionka.showLanguage')
+external void _showLanguage(String language);
+
 @JS('kamionka.ownsTheSave')
 external bool _ownsTheSave();
 
@@ -41,6 +47,12 @@ String linkFor(String code) => _linkFor(code);
 
 /// The code the game was opened with, once; empty when there is none.
 String takeCode() => _takeCode();
+
+/// The language in the address, `?lang=en`; empty when there is none.
+String askedLanguage() => _askedLanguage();
+
+/// Tells the page, and through it screen readers, which language it speaks.
+void showLanguage(String language) => _showLanguage(language);
 
 /// False after the game was opened in another tab.
 bool ownsTheSave() => _ownsTheSave();

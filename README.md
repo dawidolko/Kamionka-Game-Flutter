@@ -28,7 +28,7 @@
 - **Together.** Join a guild and reach one shared goal a week with farms of a similar trade.
 - **Real friends, no accounts.** Your farm fits into a link that you send in any chat. Friends open it, visit you and send a bonus back.
 - **Seasons and weather.** A season lasts a real week and is the same for everybody. The map follows the hour of your day.
-- **For everyone.** Polish and English, sound and music volume, text size, less motion, signs on the rocks, left-handed layout, keyboard control, and a list that does everything the map does.
+- **For everyone.** Polish and English with the switch always in sight, sound and music volume, text size, less motion, signs on the rocks, left-handed layout, keyboard control, and a list that does everything the map does.
 - **Free.** No ads, trackers, accounts or anything to buy. The game works without a network after the first visit and can be installed.
 
 The neighbours, the league and the guilds are run by the computer, and the game says so.

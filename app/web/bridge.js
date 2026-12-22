@@ -1,13 +1,14 @@
 /**
  * What the game asks of the browser, see app/lib/src/web/browser_web.dart:
- * links, postcards in the address, installing, saving a file. It also starts the service worker, asks the
+ * links, postcards and the language in the address, installing, saving a file. It also starts the service worker, asks the
  * browser to keep the save, and takes the loading screen away.
  */
 (() => {
   let prompt = null;
   let owner = true;
   let code = location.hash.slice(1);
-  if (code) history.replaceState(null, '', location.pathname);
+  const asked = new URLSearchParams(location.search).get('lang') ?? '';
+  if (code || asked) history.replaceState(null, '', location.pathname);
 
   // The newest tab owns the save, so two tabs never overwrite each other.
   if ('BroadcastChannel' in window) {
@@ -18,7 +19,16 @@
     tabs.postMessage('opened');
   }
 
-  if (!navigator.language.startsWith('pl')) {
+  // The language of the loading screen: from the address, then from the settings, then from the browser.
+  const saved = () => {
+    try {
+      return JSON.parse(JSON.parse(localStorage.getItem('flutter.kamionka.settings'))).language;
+    } catch {
+      return '';
+    }
+  };
+  const language = asked || saved() || navigator.language.slice(0, 2);
+  if (language !== 'pl') {
     document.documentElement.lang = 'en';
     document.getElementById('loading-text').textContent = 'Opening the gate of the farm…';
   }
@@ -46,6 +56,10 @@
       const text = code;
       code = '';
       return text;
+    },
+    askedLanguage: () => asked,
+    showLanguage: (chosen) => {
+      document.documentElement.lang = chosen;
     },
     ownsTheSave: () => owner,
     reload: () => location.reload(),

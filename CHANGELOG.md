@@ -10,6 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- PL and EN side by side at the gate and over the farm, so the language is one tap away. `?lang=pl` or `?lang=en` in the address opens the game in that language.
 - Thirteen badges with three steps each and a chronicle of the farm.
 - Neighbours say something about their trade, the season or the friendship when you visit.
 - A link that opens your farm in the game of a friend, and bonuses sent as links.

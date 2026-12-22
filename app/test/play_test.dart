@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kamionka/src/quarry/rock_face.dart';
 import 'package:kamionka/src/state/game.dart';
+import 'package:kamionka/src/state/settings.dart';
 import 'package:kamionka/src/text/strings.dart';
 import 'package:kamionka/src/ui/farm_screen.dart';
 import 'package:kamionka/src/ui/glaze.dart';
@@ -81,6 +82,28 @@ void main() {
       });
     }
   }
+
+  testWidgets('the language changes at the gate and on the farm', (
+    tester,
+  ) async {
+    final app = await startApp(
+      tester,
+      size: screens['small phone']!,
+      saved: settings('pl'),
+    );
+    Strings texts(String language) =>
+        app.read(allStringsProvider)[language]!;
+    expect(find.text(texts('pl')('title.start')), findsOneWidget);
+    await tester.tap(find.text('EN'));
+    await frames(tester);
+    await tester.tap(find.text(texts('en')('title.start')));
+    await frames(tester);
+    expect(find.text(texts('en')('dock.people')), findsOneWidget);
+    await tester.tap(find.text('PL'));
+    await frames(tester);
+    expect(find.text(texts('pl')('dock.people')), findsOneWidget);
+    expect(app.read(settingsProvider).language, 'pl');
+  });
 
   testWidgets('the largest text still fits', (tester) async {
     final app = await startApp(

@@ -6,6 +6,8 @@ import 'dart:ui';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../text/strings.dart';
+import '../web/browser.dart';
 import 'store.dart';
 
 class Settings {
@@ -82,6 +84,17 @@ final settingsProvider = NotifierProvider<SettingsController, Settings>(
 class SettingsController extends Notifier<Settings> {
   @override
   Settings build() {
+    final asked = askedLanguage();
+    final saved = _saved();
+    if (!Strings.languages.contains(asked) || asked == saved.language) {
+      return saved;
+    }
+    final settings = saved.copyWith(language: asked);
+    _write(settings);
+    return settings;
+  }
+
+  Settings _saved() {
     final text = ref.watch(storeProvider).readSettings();
     if (text != null) {
       try {
@@ -104,6 +117,11 @@ class SettingsController extends Notifier<Settings> {
 
   void change(Settings Function(Settings) edit) {
     state = edit(state);
-    ref.read(storeProvider).writeSettings(jsonEncode(state.toJson())).ignore();
+    _write(state);
   }
+
+  void _write(Settings settings) => ref
+      .read(storeProvider)
+      .writeSettings(jsonEncode(settings.toJson()))
+      .ignore();
 }

@@ -10,9 +10,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../art/atlas.dart';
 import '../audio/sounds.dart';
 import '../state/game.dart';
-import '../state/settings.dart';
 import '../text/strings.dart';
 import 'glaze.dart';
+import 'language_switch.dart';
 import 'theme.dart';
 
 class TitleScreen extends ConsumerStatefulWidget {
@@ -48,7 +48,6 @@ class _TitleScreenState extends ConsumerState<TitleScreen> {
   @override
   Widget build(BuildContext context) {
     final t = ref.watch(stringsProvider);
-    final language = ref.watch(settingsProvider.select((s) => s.language));
     return Scaffold(
       body: Stack(
         fit: StackFit.expand,
@@ -60,7 +59,15 @@ class _TitleScreenState extends ConsumerState<TitleScreen> {
                 padding: const EdgeInsets.all(20),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 430),
-                  child: _sign(t, language),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      const LanguageSwitch(),
+                      const SizedBox(height: 12),
+                      _sign(t),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -70,7 +77,7 @@ class _TitleScreenState extends ConsumerState<TitleScreen> {
     );
   }
 
-  Widget _sign(Strings t, String language) => Container(
+  Widget _sign(Strings t) => Container(
     decoration: BoxDecoration(
       color: Tones.glaze,
       borderRadius: BorderRadius.circular(20),
@@ -142,40 +149,6 @@ class _TitleScreenState extends ConsumerState<TitleScreen> {
                 sprite: 'ui_quarry',
                 expand: true,
                 onPressed: _start,
-              ),
-              const SizedBox(height: 14),
-              Wrap(
-                alignment: WrapAlignment.center,
-                children: [
-                  for (final (code, label) in const [
-                    ('pl', 'Polski'),
-                    ('en', 'English'),
-                  ])
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 5),
-                      child: Semantics(
-                        selected: language == code,
-                        child: TextButton(
-                          style: TextButton.styleFrom(
-                            minimumSize: const Size(88, 44),
-                            foregroundColor: Tones.cobalt,
-                            textStyle: Lettering.text.copyWith(
-                              fontWeight: language == code
-                                  ? FontWeight.w700
-                                  : FontWeight.w400,
-                              decoration: language == code
-                                  ? TextDecoration.underline
-                                  : null,
-                            ),
-                          ),
-                          onPressed: () => ref
-                              .read(settingsProvider.notifier)
-                              .change((s) => s.copyWith(language: code)),
-                          child: Text(label),
-                        ),
-                      ),
-                    ),
-                ],
               ),
             ],
           ),

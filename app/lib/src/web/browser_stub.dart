@@ -13,6 +13,10 @@ String linkFor(String code) => code;
 
 String takeCode() => '';
 
+String askedLanguage() => '';
+
+void showLanguage(String language) {}
+
 bool ownsTheSave() => true;
 
 void reload() {}

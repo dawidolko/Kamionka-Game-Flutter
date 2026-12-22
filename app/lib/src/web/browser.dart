@@ -1,4 +1,4 @@
-/// What the game needs from the browser: opening links, installing itself and
+/// What the game needs from the browser: opening links, the language, installing itself and
 /// saving a file. Outside a browser the calls do nothing.
 library;
 
