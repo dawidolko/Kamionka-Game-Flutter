@@ -17,5 +17,6 @@ const List<String> balanceTables = [
   'neighbours',
   'quests',
   'badges',
+  'guilds',
   'calendar',
 ];

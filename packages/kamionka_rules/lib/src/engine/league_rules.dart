@@ -37,6 +37,12 @@ extension LeagueRules on GameEngine {
     final rng = Rng.of('points-${rival.id}-$week');
     final target = (_league['tierPace'] as List)[tier] as int;
     final total = target * rival.pace * (0.75 + rng.next() * 0.5);
+    return (total * _partOfWeek(rng, week, now)).floor();
+  }
+
+  /// How much of the work of [week] a computer-run farm has done by [now],
+  /// from 0 to 1. Some days are better than others.
+  double _partOfWeek(Rng rng, int week, int now) {
     final days = [for (var i = 0; i < 7; i++) 0.5 + rng.next()];
     final sum = days.reduce((a, b) => a + b);
     final passed = now - calendar.weekStart(week);
@@ -45,7 +51,7 @@ extension LeagueRules on GameEngine {
       final part = ((passed - day * msPerDay) / msPerDay).clamp(0.0, 1.0);
       share += days[day] / sum * part;
     }
-    return (total * share).floor();
+    return share;
   }
 
   List<Standing> _standings(int week, int tier, int now) => [
@@ -109,6 +115,15 @@ extension LeagueRules on GameEngine {
     final end = calendar.weekStart(state.leagueWeek + 1);
     final table = _standings(state.leagueWeek, tier, end);
     final rank = table.indexWhere((row) => row.isPlayer) + 1;
+    state.leagueLog.insert(0, {
+      'week': state.leagueWeek,
+      'tier': tier,
+      'rank': rank,
+      'points': state.leaguePoints,
+    });
+    if (state.leagueLog.length > (_league['logSize'] as int)) {
+      state.leagueLog.removeLast();
+    }
     if (rank <= (_league['promote'] as int) && tier < leagueTiers.length - 1) {
       state.leagueTier++;
     } else if (rank > table.length - (_league['demote'] as int) && tier > 0) {

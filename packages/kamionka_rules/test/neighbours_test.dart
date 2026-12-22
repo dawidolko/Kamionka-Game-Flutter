@@ -100,6 +100,71 @@ void main() {
     expect(ended.amount, 1);
     expect(engine.state.leagueTier, 1);
     expect(engine.state.leaguePoints, 0);
+    expect(engine.state.leagueLog.single['rank'], 1);
+    expect(engine.state.leagueLog.single['points'], 100000);
+  });
+
+  test('a present comes with the fifth visit to the same neighbour', () {
+    final engine = farm(9);
+    expect(engine.nextFriendshipGift('hania'), 5);
+    final gifts = <int>[];
+    for (var day = 0; day < 6; day++) {
+      for (var spot = 0; spot < 3; spot++) {
+        final outcome = engine.help('hania', spot, start + day * msPerDay);
+        gifts.addAll([
+          for (final event in outcome.events)
+            if (event.type == GameEventType.friendship) event.amount,
+        ]);
+      }
+    }
+    expect(gifts, [5]);
+    expect(engine.nextFriendshipGift('hania'), 10);
+  });
+
+  test('a guild needs the player and pays once a week', () {
+    final engine = farm(10);
+    expect(engine.joinGuild('sheaf', start).problem, Problem.levelTooLow);
+    engine.state.level = 6;
+    expect(engine.joinGuild('sheaf', start).ok, isTrue);
+    final guild = engine.guild!;
+    final end = engine.calendar.weekStart(engine.state.guildWeek + 1) - 1;
+    expect(engine.guildDone(guild, end), lessThan(engine.guildGoal(guild)));
+    expect(engine.claimGuild(end).problem, Problem.notReady);
+
+    engine.state.stats['harvest'] = engine.guildShare(guild) + 10;
+    expect(engine.guildReady(end), isTrue);
+    final coins = engine.state.coins;
+    final bonuses = engine.state.stat('bonus');
+    expect(engine.claimGuild(end).ok, isTrue);
+    expect(engine.state.coins, greaterThan(coins));
+    expect(engine.state.stat('bonus'), bonuses + data.guildWhole('guests'));
+    expect(engine.claimGuild(end).problem, Problem.alreadyDone);
+
+    // Another guild in the same week does not pay again.
+    expect(engine.joinGuild('spindle', end).ok, isTrue);
+    engine.state.stats['jobs'] = 100000;
+    expect(engine.claimGuild(end).problem, Problem.alreadyDone);
+
+    engine.tick(end + 2);
+    expect(engine.state.guildPaid, isFalse);
+    expect(engine.guildOwn, 0);
+    final copy = GameState.decode(engine.state.encode());
+    expect(copy.guild, 'spindle');
+  });
+
+  test('a goal reached before the end of the week is paid without a claim', () {
+    final engine = farm(11);
+    engine.state.level = 6;
+    engine
+      ..tick(start + 1)
+      ..joinGuild('sheaf', start + 1);
+    engine.state.stats['harvest'] = 100000;
+    final next = engine.calendar.weekStart(engine.state.guildWeek + 1);
+    final outcome = engine.tick(next + 1);
+    expect(
+      outcome.events.map((event) => event.type),
+      contains(GameEventType.guildDone),
+    );
   });
 
   test('a postcard brings a real friend and a bonus code works once', () {

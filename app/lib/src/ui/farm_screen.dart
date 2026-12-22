@@ -242,6 +242,22 @@ class _FarmScreenState extends ConsumerState<FarmScreen> implements FarmHands {
             }),
             sprite: 'ui_league',
           );
+        case GameEventType.guildDone:
+          say(
+            t('news.guild', {'name': t('guild.${event.id}')}),
+            sprite: 'ui_people',
+          );
+        case GameEventType.friendship:
+          say(
+            t('news.friendship', {
+              'name':
+                  _view.data.neighbours[event.id]?.name ??
+                  _view.engine.postcardOf(event.id)?.name ??
+                  '',
+              'n': event.amount,
+            }),
+            sprite: 'ui_gift',
+          );
         case GameEventType.overflowSold when !_inQuarry:
           say(
             t('news.overflow', {'n': event.id, 'coins': event.amount}),

@@ -20,6 +20,8 @@ enum GameEventType {
   bonus,
   helped,
   leagueEnded,
+  guildDone,
+  friendship,
   overflowSold,
 }
 

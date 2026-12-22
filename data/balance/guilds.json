@@ -1,0 +1,32 @@
+{
+  "joinLevel": 3,
+  "coinsPerLevel": 60,
+  "agate": 2,
+  "guests": 3,
+  "guilds": [
+    {
+      "id": "pickaxe",
+      "stat": "rocks",
+      "sprite": "ui_quarry",
+      "traits": ["quarrier", "smith", "woodman"],
+      "share": 700,
+      "sharePerLevel": 60
+    },
+    {
+      "id": "sheaf",
+      "stat": "harvest",
+      "sprite": "ui_harvest",
+      "traits": ["gardener", "miller", "baker"],
+      "share": 150,
+      "sharePerLevel": 25
+    },
+    {
+      "id": "spindle",
+      "stat": "jobs",
+      "sprite": "ui_sheep",
+      "traits": ["weaver", "shepherd", "beekeeper"],
+      "share": 20,
+      "sharePerLevel": 4
+    }
+  ]
+}

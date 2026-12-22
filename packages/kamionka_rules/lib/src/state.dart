@@ -249,6 +249,12 @@ class GameState {
     this.caravanVisit = 0,
     this.caravanFor = 0,
     List<int>? caravanBought,
+    List<Json>? leagueLog,
+    this.guild = '',
+    this.guildWeek = 0,
+    this.guildLevel = 0,
+    this.guildStart = 0,
+    this.guildPaid = false,
   }) : items = items ?? {},
        placed = placed ?? [],
        plots = plots ?? [],
@@ -263,7 +269,8 @@ class GameState {
        usedCodes = usedCodes ?? [],
        badges = badges ?? {},
        soldToday = soldToday ?? {},
-       caravanBought = caravanBought ?? [];
+       caravanBought = caravanBought ?? [],
+       leagueLog = leagueLog ?? [];
 
   factory GameState.fromJson(Json source) {
     final json = migrateSave(source);
@@ -313,6 +320,12 @@ class GameState {
         for (final index in (json['caravanBought'] as List?) ?? const [])
           index as int,
       ],
+      leagueLog: rows('leagueLog', (row) => row),
+      guild: json['guild'] as String? ?? '',
+      guildWeek: json['guildWeek'] as int? ?? 0,
+      guildLevel: json['guildLevel'] as int? ?? 0,
+      guildStart: json['guildStart'] as int? ?? 0,
+      guildPaid: json['guildPaid'] as bool? ?? false,
     );
   }
 
@@ -380,6 +393,22 @@ class GameState {
   /// Bundles already bought from it.
   final List<int> caravanBought;
 
+  /// Past weeks of the league, newest first: week, tier, rank and points.
+  final List<Json> leagueLog;
+
+  /// The guild of the player, empty for none.
+  String guild;
+  int guildWeek;
+
+  /// The level of the farm when the week of the guild began.
+  int guildLevel;
+
+  /// Value of the counter of the guild when the week began.
+  int guildStart;
+
+  /// The reward of this week has been taken.
+  bool guildPaid;
+
   int count(String item) => items[item] ?? 0;
 
   int stat(String key) => stats[key] ?? 0;
@@ -440,6 +469,12 @@ class GameState {
     'caravanVisit': caravanVisit,
     'caravanFor': caravanFor,
     'caravanBought': caravanBought,
+    'leagueLog': leagueLog,
+    'guild': guild,
+    'guildWeek': guildWeek,
+    'guildLevel': guildLevel,
+    'guildStart': guildStart,
+    'guildPaid': guildPaid,
   };
 
   /// The save as text.

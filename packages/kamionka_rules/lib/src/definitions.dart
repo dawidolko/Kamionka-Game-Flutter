@@ -184,6 +184,28 @@ class BadgeDef {
   final List<int> steps;
 }
 
+/// A guild of neighbours with related trades.
+class GuildDef {
+  GuildDef.fromJson(Json json)
+    : id = json['id'] as String,
+      stat = json['stat'] as String,
+      sprite = json['sprite'] as String,
+      traits = [for (final trait in json['traits'] as List) trait as String],
+      share = json['share'] as int,
+      sharePerLevel = json['sharePerLevel'] as int;
+
+  final String id;
+
+  /// The counter that the guild works on.
+  final String stat;
+  final String sprite;
+  final List<String> traits;
+
+  /// What one farm is expected to give in a week, and more with every level.
+  final int share;
+  final int sharePerLevel;
+}
+
 /// A week of the year on the farm.
 class SeasonDef {
   SeasonDef.fromJson(Json json)
@@ -216,6 +238,8 @@ class GameData {
     required this.badges,
     required this.badgeCoins,
     required this.badgeAgates,
+    required this.guilds,
+    required this.guildTable,
     required this.seasons,
     required this.calendar,
   });
@@ -238,6 +262,7 @@ class GameData {
     final quests = table('quests');
     final calendar = table('calendar');
     final badges = table('badges');
+    final guilds = table('guilds');
     List<int> numbers(String key) => [
       for (final value in badges[key] as List) value as int,
     ];
@@ -271,6 +296,10 @@ class GameData {
       ],
       badgeCoins: numbers('coins'),
       badgeAgates: numbers('agate'),
+      guilds: [
+        for (final row in rows(guilds, 'guilds')) GuildDef.fromJson(row),
+      ],
+      guildTable: guilds,
       seasons: [
         for (final row in rows(calendar, 'seasons')) SeasonDef.fromJson(row),
       ],
@@ -293,6 +322,8 @@ class GameData {
   /// Rewards for the first, second and third step of a badge.
   final List<int> badgeCoins;
   final List<int> badgeAgates;
+  final List<GuildDef> guilds;
+  final Json guildTable;
   final List<SeasonDef> seasons;
   final Json calendar;
 
@@ -301,6 +332,12 @@ class GameData {
       (config[section] as Json)[key] as num;
 
   int whole(String section, String key) => number(section, key).toInt();
+
+  /// A number of the guilds table.
+  int guildWhole(String key) => guildTable[key] as int;
+
+  GuildDef? guildById(String id) =>
+      guilds.where((guild) => guild.id == id).firstOrNull;
 
   int get mapSize => whole('map', 'size');
   int get plotSize => whole('map', 'plotSize');

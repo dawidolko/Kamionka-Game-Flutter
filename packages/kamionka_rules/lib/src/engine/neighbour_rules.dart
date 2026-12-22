@@ -48,10 +48,10 @@ extension NeighbourRules on GameEngine {
     _earn(data.whole('visits', 'coins') + state.level ~/ 2);
     _gainXp(data.whole('visits', 'xp'));
     if (friend.helps == helpsPerVisit) {
-      friend.level = math.min(
-        data.whole('visits', 'friendshipMax'),
-        friend.level + 1,
-      );
+      if (friend.level < data.whole('visits', 'friendshipMax')) {
+        friend.level++;
+        _celebrate(id, friend.level);
+      }
       final chance = data.number('visits', 'thanksChance').toDouble();
       final thanks = _withRng((rng) => rng.chance(chance)) || isFirstVisit;
       if (thanks && data.neighbours.containsKey(id)) {
@@ -59,6 +59,34 @@ extension NeighbourRules on GameEngine {
       }
     }
     return _done();
+  }
+
+  List<Json> get _friendshipGifts => [
+    for (final row
+        in (data.config['visits'] as Json)['friendshipGifts'] as List)
+      row as Json,
+  ];
+
+  /// The level of friendship that brings the next present, or null.
+  int? nextFriendshipGift(String id) {
+    final level = friendshipWith(id).level;
+    for (final gift in _friendshipGifts) {
+      if (gift['level'] as int > level) {
+        return gift['level'] as int;
+      }
+    }
+    return null;
+  }
+
+  /// A present on the days worth remembering.
+  void _celebrate(String id, int level) {
+    for (final gift in _friendshipGifts) {
+      if (gift['level'] == level) {
+        _emit(GameEvent(GameEventType.friendship, id: id, amount: level));
+        _earn(gift['coins'] as int);
+        _store({'agate': gift['agate'] as int});
+      }
+    }
   }
 
   /// Chance that a neighbour comes by within one hour.

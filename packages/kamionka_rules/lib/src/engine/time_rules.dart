@@ -13,6 +13,7 @@ extension TimeRules on GameEngine {
     _refillOrders(now);
     _turnCaravan(now);
     _turnLeagueWeek(now);
+    _turnGuild(now);
     state.lastTick = now;
     return _done();
   }

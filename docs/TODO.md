@@ -50,9 +50,11 @@ The road to a full game, in milestones. A box is ticked when the work is in `mai
 - [ ] Postcard as a picture of the farm
 - [x] Small talk: neighbours say something that fits their trade, the season and the friendship
 - [ ] Gifts for a neighbour from your own barn
-- [ ] Something new at friendship 5, 10 and 20
-- [ ] Results of past league weeks
-- [ ] Groups of farms with a shared goal
+- [x] Something new at friendship 5, 10 and 20
+- [x] Results of past league weeks
+- [x] Groups of farms with a shared goal
+- [ ] A sign of the guild on the gate of the farm
+- [ ] Guilds with real friends (needs the server)
 
 ## M3 A living village
 
@@ -63,7 +65,9 @@ The road to a full game, in milestones. A box is ticked when the work is in `mai
 - [x] Achievements with three steps each
 - [x] Statistics of the farm
 - [ ] Weekly fair with a theme: one good in demand, a stall on the map
-- [ ] Merchant with a caravan: a big order for a day
+- [x] Caravan that sells materials, with a wagon on the road
+- [ ] A big order from the caravan, for a whole day
+- [ ] More uses for agates and amethysts
 - [ ] Animals that walk in the yard
 - [ ] People on the paths
 - [ ] Snow on the roofs in winter, blossom in spring
@@ -88,7 +92,7 @@ The road to a full game, in milestones. A box is ticked when the work is in `mai
 
 - [x] Simulated player that builds, upgrades, orders and visits
 - [x] A second, casual player in the simulator
-- [ ] Coins do not pile up after the first week, see [economy.md](economy.md)
+- [x] Coins do not pile up without end after the first week, see [economy.md](economy.md)
 - [ ] Every crop is the best choice for some length of absence
 - [ ] The league is open until Saturday for a daily player
 - [ ] Every balance pass with numbers in the commit
@@ -101,7 +105,8 @@ The road to a full game, in milestones. A box is ticked when the work is in `mai
 - [x] The app is tested on three screen sizes in both languages for overflow
 - [x] Contrast of every pair of text and background at least 4.5 to 1
 - [ ] Full pass with VoiceOver, TalkBack and NVDA in both languages
-- [ ] Focus order of the farm screen, checked with a keyboard alone
+- [x] The Tab key goes round the farm screen, with a visible ring
+- [ ] The whole game played with a keyboard alone
 - [ ] Rows of the league read as one sentence
 - [ ] Frame time on a mid-range phone, and a budget for it
 - [ ] First load under 3 MB before the art, sheets loaded after the title

@@ -77,6 +77,11 @@
     "xp": 3,
     "points": 4,
     "friendshipMax": 20,
+    "friendshipGifts": [
+      { "level": 5, "coins": 150, "agate": 1 },
+      { "level": 10, "coins": 500, "agate": 2 },
+      { "level": 20, "coins": 2000, "agate": 6 }
+    ],
     "thanksChance": 0.4,
     "returnChanceBase": 0.012,
     "returnChancePerFriendship": 0.011,
@@ -87,6 +92,7 @@
   "league": {
     "size": 12,
     "tiers": ["clay", "brick", "limestone", "copper", "agate"],
+    "logSize": 12,
     "promote": 3,
     "demote": 3,
     "tierPace": [1200, 2600, 5000, 8000, 11500],

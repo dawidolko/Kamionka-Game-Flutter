@@ -9,6 +9,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Thirteen badges with three steps each and a chronicle of the farm.
 - Neighbours say something about their trade, the season or the friendship when you visit.
 - A link that opens your farm in the game of a friend, and bonuses sent as links.
+- Guilds: three groups of neighbours with one shared goal a week, and a reward with guests.
+- Presents at friendship 5, 10 and 20, and the places of past league weeks.
 - Two open tabs no longer overwrite the save of each other: the older one stops.
 - A caravan that sells materials for coins, with a new load every eight hours and a wagon on the road below the farm.
 - A casual player in the balance simulator.

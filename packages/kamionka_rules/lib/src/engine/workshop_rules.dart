@@ -65,6 +65,7 @@ extension WorkshopRules on GameEngine {
         _count('make.${output.key}', output.value);
       }
       xp += recipe.xp;
+      _count('jobs');
       _gainPoints(_pointsFor('job'));
     }
     _emit(GameEvent(GameEventType.collected, id: entry.def, target: id));

@@ -70,6 +70,10 @@ void main() {
         'badge.${badge.id}',
         'badge.${badge.id}.text',
       ],
+      for (final guild in data.guilds) ...[
+        'guild.${guild.id}',
+        'guild.${guild.id}.goal',
+      ],
       for (final problem in Problem.values) 'problem.${problem.name}',
       for (final tier in (data.config['league'] as Json)['tiers'] as List)
         'league.$tier',

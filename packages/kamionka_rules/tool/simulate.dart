@@ -31,10 +31,10 @@ void _play(_Player player, String name, int days) {
   stdout.writeln(
     '\n$name: ${player.hours.length} visits a day of ${player.minutes} '
     'minutes\n\n| Day | Level | Coins | Fields | Workshops | Energy cap | '
-    'Strikes | Rocks per strike | Orders | Tasks | Bundles | Charm | House | '
+    'Strikes | Rocks per strike | Orders | Tasks | Bundles | Charm | Guild | House | '
     'Barn | Quarry | Renown | League |',
   );
-  stdout.writeln('|${List.filled(16, ' ---: ').join('|')}|');
+  stdout.writeln('|${List.filled(17, ' ---: ').join('|')}|');
   for (var day = 0; day < days; day++) {
     player.playDay(day);
     stdout.writeln(player.row(day + 1));
@@ -73,7 +73,8 @@ class _Player {
         '${engine.ownedOf('field')} | ${workshops.length} | '
         '${engine.energyCap} | $strikes | ${per('rocks')} | '
         '${state.stat('order')} | ${state.questsDone.length} | '
-        '${state.stat('caravan')} | ${engine.charm} | ${engine.houseLevel} | '
+        '${state.stat('caravan')} | ${engine.charm} | ${state.stat('guild')} | '
+        '${engine.houseLevel} | '
         '${engine.barnLevel} | ${engine.quarryLevel} | '
         '${state.stat('renown')} | '
         '${engine.leagueTiers[state.leagueTier]} $rank |';
@@ -104,6 +105,9 @@ class _Player {
     for (final badge in data.badges) {
       engine.claimBadge(badge.id);
     }
+    engine
+      ..joinGuild('pickaxe', now)
+      ..claimGuild(now);
     for (final entry in List.of(state.placed)) {
       if (entry.isBuilding) {
         engine.helpConstruction(entry.id, now);

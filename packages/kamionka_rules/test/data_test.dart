@@ -53,6 +53,20 @@ void main() {
     expect(ids.toSet().length, ids.length);
   });
 
+  test('every trade belongs to one guild with enough members', () {
+    final traits = [for (final guild in data.guilds) ...guild.traits];
+    expect(traits.toSet().length, traits.length);
+    for (final neighbour in data.neighbours.values) {
+      expect(traits, contains(neighbour.trait));
+    }
+    for (final guild in data.guilds) {
+      final members = data.neighbours.values.where(
+        (neighbour) => guild.traits.contains(neighbour.trait),
+      );
+      expect(members.length, greaterThan(data.guildWhole('guests')));
+    }
+  });
+
   test('every badge has three rising steps and a reward for each', () {
     expect(data.badgeCoins, hasLength(3));
     expect(data.badgeAgates, hasLength(3));
