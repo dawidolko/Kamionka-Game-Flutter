@@ -53,6 +53,7 @@ The road to a full game, in milestones. A box is ticked when the work is in `mai
 - [x] Something new at friendship 5, 10 and 20
 - [x] Results of past league weeks
 - [x] Groups of farms with a shared goal
+- [ ] Prices of land on the map written with a space, like everywhere else
 - [ ] A sign of the guild on the gate of the farm
 - [ ] Guilds with real friends (needs the server)
 
