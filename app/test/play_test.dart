@@ -91,8 +91,7 @@ void main() {
       size: screens['small phone']!,
       saved: settings('pl'),
     );
-    Strings texts(String language) =>
-        app.read(allStringsProvider)[language]!;
+    Strings texts(String language) => app.read(allStringsProvider)[language]!;
     expect(find.text(texts('pl')('title.start')), findsOneWidget);
     await tester.tap(find.text('EN'));
     await frames(tester);
