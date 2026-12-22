@@ -86,7 +86,7 @@ jobs:
       # other servers.
       - name: Build
         working-directory: app
-        run: flutter build web --release --base-href /Kamionka-Game-Flutter/ --no-web-resources-cdn
+        run: flutter build web --release --base-href / --no-web-resources-cdn
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:
           path: app/build/web

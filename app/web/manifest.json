@@ -2,7 +2,7 @@
   "name": "Kamionka",
   "short_name": "Kamionka",
   "description": "A farm and quarry game: dig stone, build, help the neighbours.",
-  "id": "/Kamionka-Game-Flutter/",
+  "id": "/",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",

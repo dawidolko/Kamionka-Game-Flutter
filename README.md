@@ -7,9 +7,9 @@
 ![Flame](https://img.shields.io/badge/Flame-1.38-A34C1D)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
-**[Play in the browser](https://dawidolko.github.io/Kamionka-Game-Flutter/)** · [Game design](docs/game-design.md) · [Roadmap](docs/TODO.md) · [Changelog](CHANGELOG.md)
+**[Play in the browser](https://kamionka.dawidolko.pl/)** · [Game design](docs/game-design.md) · [Roadmap](docs/TODO.md) · [Changelog](CHANGELOG.md)
 
-[![Visiting a neighbour: her house, barn, hen house and hives, with signs over the places that need help](docs/readme/visit.webp)](https://dawidolko.github.io/Kamionka-Game-Flutter/)
+[![Visiting a neighbour: her house, barn, hen house and hives, with signs over the places that need help](docs/readme/visit.webp)](https://kamionka.dawidolko.pl/)
 
 | A slide in the quarry | Placing a stonecutter | The weekly league |
 | --- | --- | --- |

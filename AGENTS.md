@@ -1,6 +1,6 @@
 # Kamionka
 
-A farm-and-quarry game in Dart and Flutter, web first, live at https://dawidolko.github.io/Kamionka-Game-Flutter/. How it fits together: `docs/architecture.md`.
+A farm-and-quarry game in Dart and Flutter, web first, live at https://kamionka.dawidolko.pl/. How it fits together: `docs/architecture.md`.
 
 ## Rules
 

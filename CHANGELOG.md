@@ -4,6 +4,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- The game has its own address, https://kamionka.dawidolko.pl/. The former one redirects to it, but a farm saved there stays there: the browser keeps saves per address.
+
 ### Added
 
 - Thirteen badges with three steps each and a chronicle of the farm.
