@@ -36,7 +36,7 @@ The road to a full game, in milestones. A box is ticked when the work is in `mai
 - [x] Polish and English with a test for equal keys
 - [x] Real screenshots in the README
 - [ ] Listen to every sound on a phone speaker and correct the levels
-- [ ] Warn when the game is open in two tabs, so they do not overwrite each other
+- [x] Warn when the game is open in two tabs, so they do not overwrite each other
 - [ ] Undo for selling the last pieces something else needs
 
 ## M2 Neighbours
@@ -46,9 +46,9 @@ The road to a full game, in milestones. A box is ticked when the work is in `mai
 - [x] Weekly league with five tiers
 - [x] Friends ranking
 - [x] Postcard exchange screen
-- [ ] Postcard as a link that opens the friend's farm
+- [x] Postcard as a link that opens the friend's farm
 - [ ] Postcard as a picture of the farm
-- [ ] Small talk: neighbours say something that fits their trade, the season and the friendship
+- [x] Small talk: neighbours say something that fits their trade, the season and the friendship
 - [ ] Gifts for a neighbour from your own barn
 - [ ] Something new at friendship 5, 10 and 20
 - [ ] Results of past league weeks
@@ -60,8 +60,8 @@ The road to a full game, in milestones. A box is ticked when the work is in `mai
 - [x] All animal houses and workshops with their own art
 - [x] Seasons, weather, day and night on the map
 - [x] Decorations and charm
-- [ ] Achievements with three steps each
-- [ ] Statistics of the farm
+- [x] Achievements with three steps each
+- [x] Statistics of the farm
 - [ ] Weekly fair with a theme: one good in demand, a stall on the map
 - [ ] Merchant with a caravan: a big order for a day
 - [ ] Animals that walk in the yard
@@ -87,7 +87,7 @@ The road to a full game, in milestones. A box is ticked when the work is in `mai
 ## M5 Balance
 
 - [x] Simulated player that builds, upgrades, orders and visits
-- [ ] A second, casual player in the simulator
+- [x] A second, casual player in the simulator
 - [ ] Coins do not pile up after the first week, see [economy.md](economy.md)
 - [ ] Every crop is the best choice for some length of absence
 - [ ] The league is open until Saturday for a daily player

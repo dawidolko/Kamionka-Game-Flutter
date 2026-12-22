@@ -186,6 +186,44 @@ void main() {
     expect(engine.fullPriceLeft('clay', start), full);
   });
 
+  test('the caravan sells materials once and comes back with others', () {
+    final young = farm(level: 1)..tick(start + 1);
+    expect(young.caravanOffers, isEmpty);
+
+    final engine = farm(coins: 100000, level: 8)..tick(start + 1);
+    final offers = engine.caravanOffers;
+    expect(offers, hasLength(data.whole('caravan', 'offers')));
+    expect(offers.map((offer) => offer.item).toSet(), hasLength(offers.length));
+    expect(data.item(offers.first.item).group, 'made');
+    for (final offer in offers) {
+      expect(
+        offer.coins,
+        greaterThan(offer.count * data.item(offer.item).price),
+      );
+    }
+    engine.state.items.clear();
+    final first = offers.first;
+    expect(engine.buyBundle(0, start + 1).ok, isTrue);
+    expect(engine.state.count(first.item), first.count);
+    expect(engine.state.coins, 100000 - first.coins);
+    expect(engine.buyBundle(0, start + 1).problem, Problem.alreadyDone);
+
+    final copy = GameEngine(data, GameState.decode(engine.state.encode()));
+    expect(copy.caravanOffers.first.bought, isTrue);
+    expect(copy.caravanOffers.last.item, offers.last.item);
+
+    final later = start + engine.caravanLeavesIn(start);
+    engine.tick(later);
+    expect(engine.caravanOffers.any((offer) => offer.bought), isFalse);
+  });
+
+  test('the caravan does not sell into a full barn', () {
+    final engine = farm(coins: 100000, level: 8)..tick(start + 1);
+    engine.state.items['rubble'] = engine.storageCap;
+    expect(engine.buyBundle(0, start + 1).problem, Problem.barnFull);
+    expect(engine.state.coins, 100000);
+  });
+
   test('a badge is given step by step', () {
     final engine = farm();
     final badge = data.badges.firstWhere((badge) => badge.id == 'digger');

@@ -1,4 +1,4 @@
-/// The board where villagers ask for goods.
+/// The board where villagers ask for goods, and the caravan with materials.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -12,7 +12,7 @@ import '../glaze.dart';
 import '../hands.dart';
 import '../theme.dart';
 
-class OrdersPanel extends ConsumerWidget {
+class OrdersPanel extends ConsumerStatefulWidget {
   const OrdersPanel({
     required this.view,
     required this.t,
@@ -25,28 +25,113 @@ class OrdersPanel extends ConsumerWidget {
   final FarmHands hands;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<OrdersPanel> createState() => _OrdersPanelState();
+}
+
+class _OrdersPanelState extends ConsumerState<OrdersPanel> {
+  int _tab = 0;
+
+  GameView get view => widget.view;
+  Strings get t => widget.t;
+
+  @override
+  Widget build(BuildContext context) {
     final act = ref.read(gameProvider.notifier).act;
-    final state = view.state;
     return ListView(
       shrinkWrap: true,
       padding: const EdgeInsets.fromLTRB(14, 14, 14, 20),
       children: [
-        Text(t('orders.text'), style: Lettering.text),
-        if (view.engine.charmPercent >= 1)
-          Text(
-            t('orders.charm', {'n': view.engine.charmPercent.round()}),
-            style: Lettering.small,
-          ),
-        const SizedBox(height: 12),
-        for (final order in state.orders) _order(order, act),
-        if (state.nextOrderAt > view.now)
-          Text(
-            t('orders.next', {'time': t.time(state.nextOrderAt - view.now)}),
-            style: Lettering.text,
-            textAlign: TextAlign.center,
-          ),
+        RimTabs(
+          labels: [t('orders.board'), t('caravan.title')],
+          selected: _tab,
+          onSelect: (tab) => setState(() => _tab = tab),
+        ),
+        if (_tab == 0) ..._board(act) else ..._caravan(act),
       ],
+    );
+  }
+
+  List<Widget> _board(Act act) {
+    final state = view.state;
+    return [
+      Text(t('orders.text'), style: Lettering.text),
+      if (view.engine.charmPercent >= 1)
+        Text(
+          t('orders.charm', {'n': view.engine.charmPercent.round()}),
+          style: Lettering.small,
+        ),
+      const SizedBox(height: 12),
+      for (final order in state.orders) _order(order, act),
+      if (state.nextOrderAt > view.now)
+        Text(
+          t('orders.next', {'time': t.time(state.nextOrderAt - view.now)}),
+          style: Lettering.text,
+          textAlign: TextAlign.center,
+        ),
+    ];
+  }
+
+  List<Widget> _caravan(Act act) {
+    final engine = view.engine;
+    if (!engine.caravanComes) {
+      return [
+        Text(
+          t('caravan.level', {'n': engine.caravanLevel}),
+          style: Lettering.text,
+        ),
+      ];
+    }
+    return [
+      Text(
+        t('caravan.text', {'n': view.data.whole('caravan', 'hours')}),
+        style: Lettering.text,
+      ),
+      Text(
+        t('caravan.leaves', {'time': t.time(engine.caravanLeavesIn(view.now))}),
+        style: Lettering.small,
+      ),
+      const SizedBox(height: 12),
+      for (final offer in engine.caravanOffers) _bundle(offer, act),
+    ];
+  }
+
+  Widget _bundle(CaravanOffer offer, Act act) {
+    final name = t('item.${offer.item}');
+    return Shelf(
+      child: Row(
+        children: [
+          SpriteView('item_${offer.item}', size: 50, dimmed: offer.bought),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '$name × ${offer.count}',
+                  style: Lettering.heading.copyWith(fontSize: 18),
+                ),
+                const SizedBox(height: 4),
+                Amount(
+                  sprite: 'ui_coin',
+                  label: t('hud.coins'),
+                  text: t.number(offer.coins),
+                  missing: !offer.bought && view.state.coins < offer.coins,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 6),
+          ClayButton(
+            label: t(offer.bought ? 'caravan.bought' : 'caravan.buy'),
+            semanticLabel:
+                '${t(offer.bought ? 'caravan.bought' : 'caravan.buy')}: $name',
+            onPressed: offer.bought
+                ? null
+                : () =>
+                      act((engine, now) => engine.buyBundle(offer.index, now)),
+          ),
+        ],
+      ),
     );
   }
 

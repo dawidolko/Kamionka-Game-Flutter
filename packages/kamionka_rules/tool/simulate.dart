@@ -4,6 +4,7 @@
 library;
 
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:kamionka_rules/kamionka_rules.dart';
 
@@ -30,11 +31,10 @@ void _play(_Player player, String name, int days) {
   stdout.writeln(
     '\n$name: ${player.hours.length} visits a day of ${player.minutes} '
     'minutes\n\n| Day | Level | Coins | Fields | Workshops | Energy cap | '
-    'Strikes | '
-    'Rocks per strike | Slides per strike | Orders | Tasks | Charm | Renown | '
-    'League |',
+    'Strikes | Rocks per strike | Orders | Tasks | Bundles | Charm | House | '
+    'Barn | Quarry | Renown | League |',
   );
-  stdout.writeln('|${List.filled(14, ' ---: ').join('|')}|');
+  stdout.writeln('|${List.filled(16, ' ---: ').join('|')}|');
   for (var day = 0; day < days; day++) {
     player.playDay(day);
     stdout.writeln(player.row(day + 1));
@@ -71,9 +71,11 @@ class _Player {
         1;
     return '| $day | ${state.level} | ${state.coins} | '
         '${engine.ownedOf('field')} | ${workshops.length} | '
-        '${engine.energyCap} | $strikes | ${per('rocks')} | ${per('slides')} | '
+        '${engine.energyCap} | $strikes | ${per('rocks')} | '
         '${state.stat('order')} | ${state.questsDone.length} | '
-        '${engine.charm} | ${state.stat('renown')} | '
+        '${state.stat('caravan')} | ${engine.charm} | ${engine.houseLevel} | '
+        '${engine.barnLevel} | ${engine.quarryLevel} | '
+        '${state.stat('renown')} | '
         '${engine.leagueTiers[state.leagueTier]} $rank |';
   }
 
@@ -114,6 +116,7 @@ class _Player {
       engine.deliver(order.id, now);
     }
     _visit(now);
+    _trade(now);
     _invest(now);
     _sow(now);
     _work(now);
@@ -125,6 +128,17 @@ class _Player {
     for (final id in data.neighbours.keys.take(5)) {
       for (var spot = 0; spot < engine.helpsPerVisit; spot++) {
         engine.help(id, spot, now);
+      }
+    }
+  }
+
+  /// Buys from the caravan what stands in the way of the next wall.
+  void _trade(int now) {
+    for (final offer in engine.caravanOffers) {
+      if (!offer.bought &&
+          offer.coins * 2 < state.coins &&
+          state.count(offer.item) < 40) {
+        engine.buyBundle(offer.index, now);
       }
     }
   }
@@ -258,13 +272,17 @@ class _Player {
     engine.strike(best, now);
   }
 
+  /// Keeps room in the barn: an equal share for everything it holds, and more
+  /// of what the next workshop needs.
   void _sell(int now) {
-    if (engine.storageUsed < engine.storageCap * 0.85) {
+    if (engine.storageUsed < engine.storageCap * 0.8) {
       return;
     }
+    final share = engine.storageCap * 0.7 ~/ math.max(6, state.items.length);
     for (final entry in Map.of(state.items).entries) {
-      if (data.item(entry.key).takesRoom && entry.value > 60) {
-        engine.sell(entry.key, entry.value - 60, now);
+      final keep = math.max(share, _wanted?.cost.items[entry.key] ?? 0);
+      if (data.item(entry.key).takesRoom && entry.value > keep) {
+        engine.sell(entry.key, entry.value - keep, now);
       }
     }
   }

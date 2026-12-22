@@ -53,6 +53,7 @@ enum Problem {
   noItems,
   noEnergy,
   noRoom,
+  barnFull,
   levelTooLow,
   limitReached,
   busy,

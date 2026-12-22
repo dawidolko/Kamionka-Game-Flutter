@@ -34,6 +34,15 @@
     "energyOnArrival": 4
   },
   "storage": { "base": 90, "perBarnLevel": 60, "overflowPrice": 0.5 },
+  "caravan": {
+    "level": 4,
+    "hours": 8,
+    "offers": 4,
+    "priceFactor": 2.5,
+    "valueBase": 40,
+    "valuePerLevel": 24,
+    "countMax": 60
+  },
   "market": { "fullPriceCount": 40, "laterPrice": 0.5 },
   "fields": { "base": 3, "perLevel": 1, "max": 30, "waterPercent": 20, "waterEnergy": 1 },
   "construction": { "helpPercent": 10, "helpSecondsMin": 5, "helpEnergy": 1 },

@@ -246,6 +246,9 @@ class GameState {
     Map<String, int>? badges,
     this.marketDay = 0,
     Map<String, int>? soldToday,
+    this.caravanVisit = 0,
+    this.caravanFor = 0,
+    List<int>? caravanBought,
   }) : items = items ?? {},
        placed = placed ?? [],
        plots = plots ?? [],
@@ -259,7 +262,8 @@ class GameState {
        postcards = postcards ?? [],
        usedCodes = usedCodes ?? [],
        badges = badges ?? {},
-       soldToday = soldToday ?? {};
+       soldToday = soldToday ?? {},
+       caravanBought = caravanBought ?? [];
 
   factory GameState.fromJson(Json source) {
     final json = migrateSave(source);
@@ -303,6 +307,12 @@ class GameState {
       badges: readCounts(json['badges']),
       marketDay: json['marketDay'] as int? ?? 0,
       soldToday: readCounts(json['soldToday']),
+      caravanVisit: json['caravanVisit'] as int? ?? 0,
+      caravanFor: json['caravanFor'] as int? ?? 0,
+      caravanBought: [
+        for (final index in (json['caravanBought'] as List?) ?? const [])
+          index as int,
+      ],
     );
   }
 
@@ -361,6 +371,15 @@ class GameState {
   /// Pieces of every item the market has bought on [marketDay].
   final Map<String, int> soldToday;
 
+  /// Number of the caravan that stands on the road now.
+  int caravanVisit;
+
+  /// The level it loaded its wagon for.
+  int caravanFor;
+
+  /// Bundles already bought from it.
+  final List<int> caravanBought;
+
   int count(String item) => items[item] ?? 0;
 
   int stat(String key) => stats[key] ?? 0;
@@ -418,6 +437,9 @@ class GameState {
     'badges': badges,
     'marketDay': marketDay,
     'soldToday': soldToday,
+    'caravanVisit': caravanVisit,
+    'caravanFor': caravanFor,
+    'caravanBought': caravanBought,
   };
 
   /// The save as text.

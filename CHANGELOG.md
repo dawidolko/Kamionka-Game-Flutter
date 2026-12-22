@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Thirteen badges with three steps each and a chronicle of the farm.
+- Neighbours say something about their trade, the season or the friendship when you visit.
+- A link that opens your farm in the game of a friend, and bonuses sent as links.
+- Two open tabs no longer overwrite the save of each other: the older one stops.
+- A caravan that sells materials for coins, with a new load every eight hours.
+- A casual player in the balance simulator.
 - The playable game on the web: title, farm map, quarry, build list, barn, orders, tasks, people, settings, in Polish and English.
 - Map with pan, zoom, placing and moving, seasons, weather, day and night, signs over everything that waits.
 - Quarry with animated slides, powder kegs, group preview and the haul of the trip.
@@ -23,9 +29,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- The market pays half after forty pieces of one thing a day.
 - Materials of upgrades grow by 1.45 a level instead of 1.9; slides pay a quarter extra per wave instead of a half; gems sell for half as much; the league asks for more.
 
 ### Fixed
 
+- The Tab key stayed on the map and never reached the buttons.
+- The place of the keyboard was hard to see on round and small buttons.
 - Icons with long handles were cut at the edge.
 - Rows of a list were read as one long button by screen readers.

@@ -11,6 +11,7 @@ extension TimeRules on GameEngine {
     _refillEnergy(now);
     _finishConstructions(now);
     _refillOrders(now);
+    _turnCaravan(now);
     _turnLeagueWeek(now);
     state.lastTick = now;
     return _done();

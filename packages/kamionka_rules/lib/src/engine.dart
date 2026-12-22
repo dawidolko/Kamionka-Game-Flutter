@@ -17,6 +17,7 @@ import 'rng.dart';
 import 'state.dart';
 
 part 'engine/building_rules.dart';
+part 'engine/caravan_rules.dart';
 part 'engine/field_rules.dart';
 part 'engine/league_rules.dart';
 part 'engine/neighbour_rules.dart';
