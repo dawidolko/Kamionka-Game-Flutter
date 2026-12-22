@@ -131,7 +131,7 @@ class _StorePanelState extends ConsumerState<StorePanel> {
           ),
         ),
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
+        child: PressInk(
           onTap: () => _choose(item.id),
           child: SizedBox(
             width: 92,

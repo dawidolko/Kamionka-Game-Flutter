@@ -40,8 +40,9 @@ class Plaque extends StatelessWidget {
         side: BorderSide(color: Tones.cobalt, width: 2),
       ),
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
+      child: PressInk(
         onTap: onTap,
+        radius: 14,
         child: Padding(
           padding:
               padding ??
@@ -343,8 +344,9 @@ class Dock extends StatelessWidget {
     onTap: item.onTap,
     child: Material(
       color: Colors.transparent,
-      child: InkWell(
+      child: PressInk(
         onTap: item.onTap,
+        ring: Tones.wheat,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(2, 5, 2, 7),
           child: Column(

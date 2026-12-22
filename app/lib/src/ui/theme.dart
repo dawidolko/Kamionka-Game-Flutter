@@ -67,6 +67,14 @@ abstract final class Lettering {
   );
 }
 
+/// Where the keyboard is, for the buttons of the framework.
+final WidgetStateProperty<BorderSide?> _focusRing =
+    WidgetStateProperty.resolveWith(
+      (states) => states.contains(WidgetState.focused)
+          ? const BorderSide(color: Tones.copper, width: 3)
+          : null,
+    );
+
 ThemeData buildTheme() {
   final scheme = ColorScheme.fromSeed(
     seedColor: Tones.cobalt,
@@ -83,6 +91,8 @@ ThemeData buildTheme() {
     scaffoldBackgroundColor: Tones.deep,
     focusColor: Tones.wheat.withValues(alpha: 0.45),
     splashFactory: InkRipple.splashFactory,
+    textButtonTheme: TextButtonThemeData(style: ButtonStyle(side: _focusRing)),
+    iconButtonTheme: IconButtonThemeData(style: ButtonStyle(side: _focusRing)),
     textTheme: const TextTheme(
       bodyMedium: Lettering.text,
       bodyLarge: Lettering.text,

@@ -3,6 +3,7 @@
 library;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kamionka/src/quarry/rock_face.dart';
 import 'package:kamionka/src/state/game.dart';
@@ -117,6 +118,25 @@ void main() {
     expect(after.stat('rocks'), greaterThan(0));
     expect(after.energy, lessThan(energy));
     expect(find.text(t('quarry.haul')), findsOneWidget);
+  });
+
+  testWidgets('the Tab key goes round the buttons of the farm', (tester) async {
+    final app = await startApp(
+      tester,
+      size: screens['desktop']!,
+      saved: settings('en'),
+    );
+    await tester.tap(find.text(app.read(stringsProvider)('title.start')));
+    await frames(tester);
+    final seen = <FocusNode?>{};
+    for (var i = 0; i < 24; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      seen.add(FocusManager.instance.primaryFocus);
+    }
+    // Settings, zoom, the task and six buttons of the dock, and the map.
+    expect(seen.length, greaterThanOrEqualTo(10));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('sowing from the list of the farm fills the fields', (

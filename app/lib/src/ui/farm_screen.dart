@@ -739,7 +739,7 @@ class _FarmScreenState extends ConsumerState<FarmScreen> implements FarmHands {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          _map(t),
+          ExcludeFocus(excluding: _inQuarry, child: _map(t)),
           if (_inQuarry)
             QuarryScreen(
               hands: this,
@@ -781,6 +781,14 @@ class _FarmScreenState extends ConsumerState<FarmScreen> implements FarmHands {
     focusNode: _focus,
     autofocus: true,
     onKeyEvent: _onKey,
+    onFocusChange: (focused) {
+      final ring =
+          focused &&
+          HardwareKeyboard.instance.isLogicalKeyPressed(LogicalKeyboardKey.tab);
+      if (ring != _mapRing) {
+        setState(() => _mapRing = ring);
+      }
+    },
     child: Semantics(
       label: t('map.label'),
       child: Listener(
@@ -805,13 +813,29 @@ class _FarmScreenState extends ConsumerState<FarmScreen> implements FarmHands {
           onScaleStart: (_) => _lastScale = 1,
           onScaleEnd: (details) =>
               _game.fling(details.velocity.pixelsPerSecond),
-          child: GameWidget(game: _game, autofocus: false),
+          // The game widget brings a focus node of its own. Two nodes under
+          // one name for screen readers would hold the Tab key on the map.
+          child: ExcludeFocus(
+            child: DecoratedBox(
+              position: DecorationPosition.foreground,
+              decoration: BoxDecoration(
+                border: Border.all(
+                  color: _mapRing ? Tones.wheat : Colors.transparent,
+                  width: 5,
+                ),
+              ),
+              child: GameWidget(game: _game, autofocus: false),
+            ),
+          ),
         ),
       ),
     ),
   );
 
   double _lastScale = 1;
+
+  /// The Tab key has come to the map.
+  bool _mapRing = false;
 
   Widget _ownHud(GameView view, Strings t, bool leftHanded, bool wide) {
     final engine = view.engine;

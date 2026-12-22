@@ -180,6 +180,47 @@ class _ClayButtonState extends State<ClayButton> {
   }
 }
 
+/// Something to press, with a ring that shows where the keyboard is.
+class PressInk extends StatefulWidget {
+  const PressInk({
+    required this.onTap,
+    required this.child,
+    this.radius = 12,
+    this.ring = Tones.copper,
+    super.key,
+  });
+
+  final VoidCallback? onTap;
+  final double radius;
+  final Color ring;
+  final Widget child;
+
+  @override
+  State<PressInk> createState() => _PressInkState();
+}
+
+class _PressInkState extends State<PressInk> {
+  bool _focused = false;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+    onTap: widget.onTap,
+    focusColor: Colors.transparent,
+    onFocusChange: (focused) => setState(() => _focused = focused),
+    child: DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(widget.radius),
+        border: Border.all(
+          color: _focused ? widget.ring : Colors.transparent,
+          width: 5,
+        ),
+      ),
+      child: widget.child,
+    ),
+  );
+}
+
 /// A round button for closing, zooming and settings.
 class RoundButton extends StatelessWidget {
   const RoundButton({
@@ -211,8 +252,9 @@ class RoundButton extends StatelessWidget {
           side: BorderSide(color: Tones.cobalt, width: 2),
         ),
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
+        child: PressInk(
           onTap: onPressed,
+          radius: 24,
           child: SizedBox.square(
             dimension: 48,
             child: Icon(icon, color: iconColor, size: 26),
@@ -414,8 +456,10 @@ class RimTabs extends StatelessWidget {
                 side: const BorderSide(color: Tones.cobalt, width: 1.5),
               ),
               clipBehavior: Clip.antiAlias,
-              child: InkWell(
+              child: PressInk(
                 onTap: () => onSelect(index),
+                radius: 22,
+                ring: index == selected ? Tones.wheat : Tones.copper,
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 44),
                   child: Padding(

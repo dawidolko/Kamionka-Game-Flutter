@@ -230,8 +230,9 @@ class _QuarryScreenState extends ConsumerState<QuarryScreen> {
           ),
         ),
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
+        child: PressInk(
           onTap: open && !chosen ? () => _choose(index) : null,
+          ring: Tones.wheat,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
             child: Row(
