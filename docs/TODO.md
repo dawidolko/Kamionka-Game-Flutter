@@ -105,7 +105,7 @@ The road to a full game, in milestones. A box is ticked when the work is in `mai
 - [x] Every button has a name and its own node for screen readers
 - [x] The app is tested on three screen sizes in both languages for overflow
 - [x] Contrast of every pair of text and background at least 4.5 to 1
-- [ ] The language switch in sight on the title and the farm, and `?lang=` in the address
+- [x] The language switch in sight on the title and the farm, and `?lang=` in the address
 - [ ] Full pass with VoiceOver, TalkBack and NVDA in both languages
 - [x] The Tab key goes round the farm screen, with a visible ring
 - [ ] The whole game played with a keyboard alone

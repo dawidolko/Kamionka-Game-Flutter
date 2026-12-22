@@ -33,6 +33,12 @@
     document.getElementById('loading-text').textContent = 'Opening the gate of the farm…';
   }
 
+  // Flutter writes the language of the browser over the one the player chose, so it is put back.
+  let spoken = '';
+  new MutationObserver(() => {
+    if (spoken && document.documentElement.lang !== spoken) document.documentElement.lang = spoken;
+  }).observe(document.documentElement, { attributeFilter: ['lang'] });
+
   window.addEventListener('beforeinstallprompt', (event) => {
     event.preventDefault();
     prompt = event;
@@ -59,6 +65,7 @@
     },
     askedLanguage: () => asked,
     showLanguage: (chosen) => {
+      spoken = chosen;
       document.documentElement.lang = chosen;
     },
     ownsTheSave: () => owner,
