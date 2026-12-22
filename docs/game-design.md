@@ -30,12 +30,18 @@ The decision in every strike: take the big group now, or strike a small one belo
 - **Help**: three spots a day on every farm, free of energy.
 - **Friendship** grows by one for each day with all three spots done. It raises the chance of a return visit.
 - **Cheer** is the number of bonuses of the last 24 hours, up to 20. It raises the energy limit, the speed of rest, and the growth of crops.
-- **Real friends** need no server: a postcard is a text with your farm in it. Paste a friend's postcard to visit them, and send back a bonus code. One bonus per friend and day.
+- **Real friends** need no server: a postcard is a link with your farm in it. Open a friend's link to visit them, and send back a bonus the same way. One bonus per friend and day.
 
 ## Competition
 
 - **League**: twelve farms, one week from Monday, five tiers. The first three move up, the last three move down. Rivals follow their own plan and never look at your score.
+- **Guild**: neighbours of related trades with one goal a week. The members bring their part whatever happens, and the goal falls short by exactly one share, the player's. Nobody can lose in a guild.
+- **Badges**: thirteen, with three steps each, for the long run.
 - **Ranking of friends**: renown of the whole game, among the neighbours you helped and the friends whose postcards you keep.
+
+## The caravan
+
+A wagon stops on the road every eight hours with four bundles of materials. It is dear on purpose: digging and making stay the better way, but coins are never useless and a missing brick never stops a farm for a day.
 
 ## Time
 

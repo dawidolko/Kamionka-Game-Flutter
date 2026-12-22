@@ -44,12 +44,36 @@ const Map<String, double> _lights = {
 
 /// Something that stands on the map, ready to draw.
 class _Standing {
-  const _Standing(this.depth, this.entry, this.wild);
+  const _Standing(this.depth, this.entry, this.wild) : animal = null;
+  const _Standing.animal(this.depth, _Animal this.animal)
+    : entry = null,
+      wild = null;
 
   final double depth;
   final Placed? entry;
   final Wild? wild;
+  final _Animal? animal;
 }
+
+/// An animal on the grass beside its house. It walks to and fro along one side.
+class _Animal {
+  const _Animal(this.sprite, this.x, this.y, this.seed, {required this.alongX});
+
+  final String sprite;
+
+  /// Middle of its walk, in tiles.
+  final double x;
+  final double y;
+  final int seed;
+  final bool alongX;
+}
+
+/// Who walks out of which house.
+const Map<String, List<String>> _herds = {
+  'coop': ['a_hen', 'a_henBrown', 'a_hen'],
+  'goats': ['a_goat'],
+  'fold': ['a_sheep', 'a_sheep'],
+};
 
 /// A sign that rises from a building, such as `+3` with an ear of wheat.
 class _Floater {
@@ -141,6 +165,11 @@ class FarmMap extends Component with HasGameReference<FarmGame> {
         standing.add(_Standing(wild.depth, null, wild));
       }
     }
+    for (final entry in scene.placed) {
+      if (_herds[entry.def] case final herd? when entry.level > 0) {
+        standing.addAll(_letOut(entry, herd, owned, taken));
+      }
+    }
     if (scene.hasCaravan) {
       standing.add(_Standing(caravanStop.depth + 1, null, caravanStop));
     }
@@ -148,6 +177,38 @@ class FarmMap extends Component with HasGameReference<FarmGame> {
     _standing = standing;
     _flat = flat..sort((a, b) => (a.x + a.y).compareTo(b.x + b.y));
     _grass = grass;
+  }
+
+  /// Animals on the free side of their house, if there is one.
+  List<_Standing> _letOut(
+    Placed house,
+    List<String> herd,
+    Set<int> owned,
+    Set<int> taken,
+  ) {
+    final size = _sizeOf(house);
+    bool free(int x, int y) =>
+        x < data.mapSize &&
+        y < data.mapSize &&
+        owned.contains(data.plotAt(x, y)) &&
+        !taken.contains(y * data.mapSize + x);
+    final sides = [for (var i = 0; i < size; i++) i];
+    final alongX = sides.every((i) => free(house.x + i, house.y + size));
+    if (!alongX && !sides.every((i) => free(house.x + size, house.y + i))) {
+      return const [];
+    }
+    return [
+      for (final (i, sprite) in herd.indexed)
+        () {
+          final across = size + 0.3 + i * 0.24;
+          final x = house.x + (alongX ? size / 2 : across);
+          final y = house.y + (alongX ? across : size / 2);
+          return _Standing.animal(
+            x + y + size / 2,
+            _Animal(sprite, x, y, house.id * 7 + i * 3, alongX: alongX),
+          );
+        }(),
+    ];
   }
 
   /// Trees that would grow through the wagon.
@@ -252,7 +313,10 @@ class FarmMap extends Component with HasGameReference<FarmGame> {
         ghostDrawn = true;
       }
       final wild = thing.wild;
-      if (wild != null) {
+      final animal = thing.animal;
+      if (animal != null) {
+        _paintAnimal(canvas, animal, view);
+      } else if (wild != null) {
         _paintWild(canvas, wild, view);
       } else {
         _paintBuilding(canvas, thing.entry!, view);
@@ -288,6 +352,27 @@ class FarmMap extends Component with HasGameReference<FarmGame> {
     if (chimney != null && (entry.def == 'house' || _isWorking(entry))) {
       _paintSmoke(canvas, at + isoPoint(chimney.$1, chimney.$2, chimney.$3));
     }
+  }
+
+  /// Walks, stops to pick at the grass, and turns back.
+  void _paintAnimal(Canvas canvas, _Animal animal, Rect view) {
+    final phase = _time * 0.16 + animal.seed * 1.7;
+    final way = math.sin(phase) + math.sin(phase * 3) / 4;
+    final speed = math.cos(phase) + math.cos(phase * 3) * 0.75;
+    final at = animal.alongX
+        ? isoPoint(animal.x + way * 0.72, animal.y)
+        : isoPoint(animal.x, animal.y + way * 0.72);
+    if (!view.contains(at)) {
+      return;
+    }
+    final toRight = (speed > 0) == animal.alongX;
+    final step = speed.abs() > 0.25 ? math.sin(_time * 9).abs() * 1.3 : 0.0;
+    canvas
+      ..save()
+      ..translate(at.dx, at.dy - step)
+      ..scale(toRight ? 1 : -1, 1);
+    Art.shared.world[animal.sprite]!.draw(canvas, Offset.zero, _sprite);
+    canvas.restore();
   }
 
   bool _isWorking(Placed entry) =>

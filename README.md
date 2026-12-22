@@ -22,17 +22,18 @@
 ## The game
 
 - **Quarry.** A strike breaks a rock with its whole group. The rocks above come down, and a big enough group formed by the fall slides by itself. Powder kegs clear what is around them. Five beds, from topsoil to a hall of crystals.
-- **Farm.** Eight crops, eleven workshops and animal houses, thirteen decorations, land to buy, everything can be moved and upgraded.
+- **Farm.** Eight crops, eleven workshops and animal houses, thirteen decorations and land to buy. A caravan brings materials for coins.
 - **Neighbours.** Visit 24 farms and help on three spots a day. Friends come back and leave a bonus, and every bonus of the day means more energy, quicker rest and faster growth.
-- **Competition.** A weekly league in five tiers and a ranking of friends.
-- **Real friends, no accounts.** Your farm fits on a postcard: a text to paste into any chat. Friends visit it and send a bonus code back.
+- **Competition.** A weekly league in five tiers, a ranking of friends and thirteen badges.
+- **Together.** Join a guild and reach one shared goal a week with farms of a similar trade.
+- **Real friends, no accounts.** Your farm fits into a link that you send in any chat. Friends open it, visit you and send a bonus back.
 - **Seasons and weather.** A season lasts a real week and is the same for everybody. The map follows the hour of your day.
 - **For everyone.** Polish and English, sound and music volume, text size, less motion, signs on the rocks, left-handed layout, keyboard control, and a list that does everything the map does.
 - **Free.** No ads, trackers, accounts or anything to buy. The game works without a network after the first visit and can be installed.
 
-The neighbours and the league are run by the computer, and the game says so.
+The neighbours, the league and the guilds are run by the computer, and the game says so.
 
-**State:** early but playable. Groups, achievements and a server for real players are on the [roadmap](docs/TODO.md).
+**State:** early but playable. A server for real players, a weekly fair and more are on the [roadmap](docs/TODO.md).
 
 ## How it is made
 

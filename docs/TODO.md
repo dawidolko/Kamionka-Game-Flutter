@@ -68,7 +68,7 @@ The road to a full game, in milestones. A box is ticked when the work is in `mai
 - [x] Caravan that sells materials, with a wagon on the road
 - [ ] A big order from the caravan, for a whole day
 - [ ] More uses for agates and amethysts
-- [ ] Animals that walk in the yard
+- [x] Animals that walk in the yard
 - [ ] People on the paths
 - [ ] Snow on the roofs in winter, blossom in spring
 - [ ] Second crop slot of the year: greenhouse
