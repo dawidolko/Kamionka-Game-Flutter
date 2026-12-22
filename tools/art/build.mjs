@@ -13,6 +13,7 @@ import { sheet } from './src/iso.mjs';
 import { buildings, goat, hen, millSails, sheep } from './src/buildings.mjs';
 import { crops, field } from './src/crops.mjs';
 import { decor, nature } from './src/nature.mjs';
+import { wagon } from './src/wagon.mjs';
 import { icons } from './src/icons.mjs';
 import { rocks } from './src/rocks.mjs';
 import { portrait } from './src/portraits.mjs';
@@ -85,6 +86,7 @@ export async function buildAll() {
     ...(await each(nature, 'n_', [-80, -120, 160, 180], 2)),
     ...(await each({ sails: millSails, hen: () => hen(0, 0), henBrown: () => hen(0, 0, '#c9743f'), goat: () => goat(0, 0), sheep: () => sheep(0, 0) }, 'a_', [-70, -70, 140, 140], 2)),
   };
+  world.a_wagon = await render(wagon(), [-130, -120, 260, 240], 2);
   await pack(world, 3072, 'world');
 
   const flat = { wobble: 1.2, grain: 0.04 };

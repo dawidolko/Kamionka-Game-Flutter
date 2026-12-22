@@ -11,6 +11,7 @@ import 'package:kamionka_rules/kamionka_rules.dart';
 import '../art/atlas.dart';
 import 'farm_map.dart';
 import 'iso.dart';
+import 'landscape.dart';
 import 'scene.dart';
 
 class FarmGame extends FlameGame {
@@ -187,6 +188,10 @@ class FarmGame extends FlameGame {
       if (outline.contains(point)) {
         return HitPlaced(entry.id);
       }
+    }
+    if (scene.hasCaravan &&
+        blockOutline(caravanStop.x, caravanStop.y, 1.5, 70).contains(point)) {
+      return const HitCaravan();
     }
     final side = data.plotSize.toDouble();
     if (blockOutline(0, 0, side, 170).contains(point)) {

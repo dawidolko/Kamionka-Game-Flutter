@@ -109,11 +109,8 @@ class _ClayButtonState extends State<ClayButton> {
     final sink = _held && !off ? 3.0 : 0.0;
     return Semantics(
       container: true,
-      label: widget.semanticLabel,
-      excludeSemantics: widget.semanticLabel != null,
       button: true,
       enabled: !off,
-      onTap: widget.semanticLabel == null ? null : widget.onPressed,
       child: Padding(
         padding: EdgeInsets.only(top: sink, bottom: 4 - sink),
         child: DecoratedBox(
@@ -135,40 +132,47 @@ class _ClayButtonState extends State<ClayButton> {
               onTap: widget.onPressed,
               onHighlightChanged: (held) => setState(() => _held = held),
               onFocusChange: (focused) => setState(() => _focused = focused),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 46, minWidth: 48),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 7,
+              child: Semantics(
+                label: widget.semanticLabel,
+                excludeSemantics: widget.semanticLabel != null,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minHeight: 46,
+                    minWidth: 48,
                   ),
-                  child: Row(
-                    mainAxisSize: widget.expand
-                        ? MainAxisSize.max
-                        : MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      if (widget.sprite case final sprite?) ...[
-                        SpriteView(sprite, size: 26),
-                        const SizedBox(width: 8),
-                      ],
-                      if (widget.icon case final icon?)
-                        Icon(icon, size: 22, color: text),
-                      if (widget.icon != null && widget.label.isNotEmpty)
-                        const SizedBox(width: 8),
-                      if (widget.label.isNotEmpty)
-                        Flexible(
-                          child: Text(
-                            widget.label,
-                            textAlign: TextAlign.center,
-                            style: Lettering.figure.copyWith(
-                              color: text,
-                              fontSize: 17,
-                              fontWeight: FontWeight.w600,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 7,
+                    ),
+                    child: Row(
+                      mainAxisSize: widget.expand
+                          ? MainAxisSize.max
+                          : MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        if (widget.sprite case final sprite?) ...[
+                          SpriteView(sprite, size: 26),
+                          const SizedBox(width: 8),
+                        ],
+                        if (widget.icon case final icon?)
+                          Icon(icon, size: 22, color: text),
+                        if (widget.icon != null && widget.label.isNotEmpty)
+                          const SizedBox(width: 8),
+                        if (widget.label.isNotEmpty)
+                          Flexible(
+                            child: Text(
+                              widget.label,
+                              textAlign: TextAlign.center,
+                              style: Lettering.figure.copyWith(
+                                color: text,
+                                fontSize: 17,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -181,16 +185,21 @@ class _ClayButtonState extends State<ClayButton> {
 }
 
 /// Something to press, with a ring that shows where the keyboard is.
+///
+/// [label] replaces the words inside for screen readers. It sits inside the
+/// ink, so that the focus and the name are one node.
 class PressInk extends StatefulWidget {
   const PressInk({
     required this.onTap,
     required this.child,
     this.radius = 12,
     this.ring = Tones.copper,
+    this.label,
     super.key,
   });
 
   final VoidCallback? onTap;
+  final String? label;
   final double radius;
   final Color ring;
   final Widget child;
@@ -216,7 +225,11 @@ class _PressInkState extends State<PressInk> {
           width: 5,
         ),
       ),
-      child: widget.child,
+      child: Semantics(
+        label: widget.label,
+        excludeSemantics: widget.label != null,
+        child: widget.child,
+      ),
     ),
   );
 }

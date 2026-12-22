@@ -89,7 +89,7 @@
     "tiers": ["clay", "brick", "limestone", "copper", "agate"],
     "promote": 3,
     "demote": 3,
-    "tierPace": [500, 1200, 2600, 4800, 8000],
+    "tierPace": [1200, 2600, 5000, 8000, 11500],
     "points": { "rockPerTen": 1, "harvest": 2, "order": 10, "job": 3, "help": 4, "slide": 3 },
     "prizes": [
       { "coins": 400, "agate": 3 },

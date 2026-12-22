@@ -137,15 +137,23 @@ class FarmMap extends Component with HasGameReference<FarmGame> {
         if (!mine || !taken.contains(tile)) {
           grass.add(wild);
         }
-      } else if (!mine) {
+      } else if (!mine && !(scene.hasCaravan && _isAtStop(wild))) {
         standing.add(_Standing(wild.depth, null, wild));
       }
+    }
+    if (scene.hasCaravan) {
+      standing.add(_Standing(caravanStop.depth + 1, null, caravanStop));
     }
     standing.sort((a, b) => a.depth.compareTo(b.depth));
     _standing = standing;
     _flat = flat..sort((a, b) => (a.x + a.y).compareTo(b.x + b.y));
     _grass = grass;
   }
+
+  /// Trees that would grow through the wagon.
+  bool _isAtStop(Wild wild) =>
+      (wild.x - caravanStop.x - 0.6).abs() < 2 &&
+      (wild.y - caravanStop.y - 0.6).abs() < 1.8;
 
   void float(Offset at, String text, String? icon) {
     final same = _floaters.where((f) => (f.at - at).distance < 60 && f.age < 1);
@@ -215,7 +223,7 @@ class FarmMap extends Component with HasGameReference<FarmGame> {
     final frame = Art.shared.world[wild.sprite]!;
     final at = isoPoint(wild.x, wild.y);
     if (view.overlaps((at + frame.offset) & frame.size)) {
-      frame.draw(canvas, at, _wild);
+      frame.draw(canvas, at, wild == caravanStop ? _sprite : _wild);
     }
   }
 

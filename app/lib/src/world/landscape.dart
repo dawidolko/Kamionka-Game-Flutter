@@ -82,6 +82,9 @@ class Wild {
       sprite == 'n_pebbles';
 }
 
+/// Where the caravan stops: on the road below the farm.
+const Wild caravanStop = Wild('a_wagon', 13, 24.3, -1);
+
 class Landscape {
   Landscape(this.data) : wilds = _grow(data);
 

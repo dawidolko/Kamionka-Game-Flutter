@@ -131,6 +131,7 @@ class _FarmScreenState extends ConsumerState<FarmScreen> implements FarmHands {
       plots: view.state.plots,
       quarryLevel: view.engine.quarryLevel,
       plotPrice: canBuy ? offer.cost.coins : null,
+      hasCaravan: view.engine.caravanComes,
     );
   }
 
@@ -290,7 +291,13 @@ class _FarmScreenState extends ConsumerState<FarmScreen> implements FarmHands {
       _dropAll();
       _inQuarry = false;
       _panel = panel;
+      _atCaravan = false;
     });
+  }
+
+  void _openCaravan() {
+    openPanel(PanelKind.orders);
+    setState(() => _atCaravan = true);
   }
 
   @override
@@ -617,6 +624,8 @@ class _FarmScreenState extends ConsumerState<FarmScreen> implements FarmHands {
         _touch(id);
       case HitQuarry():
         openQuarry();
+      case HitCaravan():
+        _openCaravan();
       case HitLand(:final plot, owned: false):
         if (plot != _view.data.quarryPlot) {
           _plot = plot;
@@ -833,6 +842,9 @@ class _FarmScreenState extends ConsumerState<FarmScreen> implements FarmHands {
   );
 
   double _lastScale = 1;
+
+  /// The panel of orders opens at the caravan.
+  bool _atCaravan = false;
 
   /// The Tab key has come to the map.
   bool _mapRing = false;
@@ -1220,7 +1232,13 @@ class _FarmScreenState extends ConsumerState<FarmScreen> implements FarmHands {
       PanelKind.orders => (
         t('dock.orders'),
         'ui_orders',
-        OrdersPanel(view: view, t: t, hands: this),
+        OrdersPanel(
+          key: ValueKey(_atCaravan),
+          view: view,
+          t: t,
+          hands: this,
+          atCaravan: _atCaravan,
+        ),
       ),
       PanelKind.tasks => (
         t('dock.tasks'),

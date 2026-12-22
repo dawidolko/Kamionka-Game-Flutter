@@ -15,11 +15,20 @@ import 'theme.dart';
 
 /// A plaque of glazed stoneware that floats over the map.
 class Plaque extends StatelessWidget {
-  const Plaque({required this.child, this.padding, this.onTap, super.key});
+  const Plaque({
+    required this.child,
+    this.padding,
+    this.onTap,
+    this.label,
+    super.key,
+  });
 
   final Widget child;
   final EdgeInsets? padding;
   final VoidCallback? onTap;
+
+  /// Replaces the words inside for screen readers.
+  final String? label;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
@@ -42,6 +51,7 @@ class Plaque extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: PressInk(
         onTap: onTap,
+        label: label,
         radius: 14,
         child: Padding(
           padding:
@@ -164,15 +174,14 @@ class Purse extends StatelessWidget {
           ),
         ),
         Semantics(
+          container: true,
           button: true,
-          label: t('hud.energy.label', {
-            'energy': state.energy,
-            'cap': engine.energyCap,
-          }),
-          excludeSemantics: true,
-          onTap: onEnergy,
           child: Plaque(
             onTap: onEnergy,
+            label: t('hud.energy.label', {
+              'energy': state.energy,
+              'cap': engine.energyCap,
+            }),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -338,14 +347,13 @@ class Dock extends StatelessWidget {
   );
 
   Widget _button(DockItem item) => Semantics(
+    container: true,
     button: true,
-    label: item.badge > 0 ? '${item.label} (${item.badge})' : item.label,
-    excludeSemantics: true,
-    onTap: item.onTap,
     child: Material(
       color: Colors.transparent,
       child: PressInk(
         onTap: item.onTap,
+        label: item.badge > 0 ? '${item.label} (${item.badge})' : item.label,
         ring: Tones.wheat,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(2, 5, 2, 7),

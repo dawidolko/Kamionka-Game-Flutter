@@ -12,6 +12,7 @@ class FarmScene {
     this.isOwn = true,
     this.openSpots = const {},
     this.plotPrice,
+    this.hasCaravan = false,
   });
 
   final List<Placed> placed;
@@ -24,6 +25,9 @@ class FarmScene {
 
   /// Price of the next plot in coins, null when none is for sale.
   final int? plotPrice;
+
+  /// The wagon of the caravan stands on the road.
+  final bool hasCaravan;
 }
 
 /// The look of the moment.
@@ -72,6 +76,10 @@ class HitPlaced extends MapHit {
 
 class HitQuarry extends MapHit {
   const HitQuarry();
+}
+
+class HitCaravan extends MapHit {
+  const HitCaravan();
 }
 
 /// Land. [owned] tells whether it belongs to the farm.

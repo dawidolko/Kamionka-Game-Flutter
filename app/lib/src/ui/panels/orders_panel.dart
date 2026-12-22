@@ -17,6 +17,7 @@ class OrdersPanel extends ConsumerStatefulWidget {
     required this.view,
     required this.t,
     required this.hands,
+    this.atCaravan = false,
     super.key,
   });
 
@@ -24,12 +25,15 @@ class OrdersPanel extends ConsumerStatefulWidget {
   final Strings t;
   final FarmHands hands;
 
+  /// Opens on the page of the caravan.
+  final bool atCaravan;
+
   @override
   ConsumerState<OrdersPanel> createState() => _OrdersPanelState();
 }
 
 class _OrdersPanelState extends ConsumerState<OrdersPanel> {
-  int _tab = 0;
+  late int _tab = widget.atCaravan ? 1 : 0;
 
   GameView get view => widget.view;
   Strings get t => widget.t;

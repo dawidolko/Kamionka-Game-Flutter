@@ -116,11 +116,9 @@ class _StorePanelState extends ConsumerState<StorePanel> {
     final name = t('item.${item.id}');
     final count = view.state.count(item.id);
     return Semantics(
+      container: true,
       button: true,
       selected: chosen,
-      label: '$name: $count',
-      excludeSemantics: true,
-      onTap: () => _choose(item.id),
       child: Material(
         color: chosen ? const Color(0xFFFFF1C9) : Colors.white,
         shape: RoundedRectangleBorder(
@@ -133,6 +131,7 @@ class _StorePanelState extends ConsumerState<StorePanel> {
         clipBehavior: Clip.antiAlias,
         child: PressInk(
           onTap: () => _choose(item.id),
+          label: '$name: $count',
           child: SizedBox(
             width: 92,
             child: Padding(
