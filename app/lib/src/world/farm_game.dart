@@ -80,7 +80,7 @@ class FarmGame extends FlameGame {
   void _look(Offset at) {
     final limit = data.mapSize.toDouble();
     final x = at.dx.clamp(-limit * 58, limit * 58);
-    final y = at.dy.clamp(-320.0, limit * 52);
+    final y = at.dy.clamp(-320.0, limit * 46);
     camera.viewfinder.position = Vector2(x.toDouble(), y.toDouble());
   }
 

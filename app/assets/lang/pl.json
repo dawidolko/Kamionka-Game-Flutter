@@ -148,6 +148,7 @@
   "caravan.title": "Karawana",
   "caravan.text": "Wóz z materiałami staje na trakcie co {n} godzin. Bierze drogo, ale ma to, czego brakuje do budowy.",
   "caravan.leaves": "Odjeżdża za {time}",
+  "caravan.show": "Pokaż wóz na mapie",
   "caravan.level": "Karawana zatrzymuje się u zagród od poziomu {n}.",
   "caravan.buy": "Kup",
   "caravan.bought": "Kupione",

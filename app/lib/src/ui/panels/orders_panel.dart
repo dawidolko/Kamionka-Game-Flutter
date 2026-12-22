@@ -96,6 +96,11 @@ class _OrdersPanelState extends ConsumerState<OrdersPanel> {
       ),
       const SizedBox(height: 12),
       for (final offer in engine.caravanOffers) _bundle(offer, act),
+      ClayButton(
+        label: t('caravan.show'),
+        tone: ButtonTone.plain,
+        onPressed: widget.hands.showCaravan,
+      ),
     ];
   }
 

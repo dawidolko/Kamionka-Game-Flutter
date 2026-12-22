@@ -7,10 +7,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'src/app.dart';
 import 'src/boot.dart';
+import 'src/ui/keyboard.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SemanticsBinding.instance.ensureSemantics();
+  watchKeyboard();
   final overrides = await boot();
   runApp(ProviderScope(overrides: overrides, child: const KamionkaApp()));
 }

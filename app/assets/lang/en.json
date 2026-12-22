@@ -148,6 +148,7 @@
   "caravan.title": "Caravan",
   "caravan.text": "A wagon of materials stops on the road every {n} hours. It is dear, but it has what your building lacks.",
   "caravan.leaves": "Leaves in {time}",
+  "caravan.show": "Show the wagon on the map",
   "caravan.level": "The caravan stops at farms from level {n}.",
   "caravan.buy": "Buy",
   "caravan.bought": "Bought",

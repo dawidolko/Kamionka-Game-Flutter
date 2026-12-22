@@ -17,6 +17,7 @@ import '../state/settings.dart';
 import '../text/strings.dart';
 import '../web/browser.dart';
 import '../world/farm_game.dart';
+import '../world/landscape.dart';
 import '../world/scene.dart';
 import 'cards.dart';
 import 'glaze.dart';
@@ -309,6 +310,12 @@ class _FarmScreenState extends ConsumerState<FarmScreen> implements FarmHands {
       _panel = panel;
       _atCaravan = false;
     });
+  }
+
+  @override
+  void showCaravan() {
+    closePanel();
+    _game.goTo(caravanStop.x + 0.6, caravanStop.y - 1.5);
   }
 
   void _openCaravan() {
@@ -827,7 +834,12 @@ class _FarmScreenState extends ConsumerState<FarmScreen> implements FarmHands {
         },
         child: GestureDetector(
           excludeFromSemantics: true,
-          onTapUp: (details) => _onTap(details.localPosition),
+          onTapUp: (details) {
+            if (_mapRing) {
+              setState(() => _mapRing = false);
+            }
+            _onTap(details.localPosition);
+          },
           onScaleUpdate: (details) {
             if (details.scale != 1) {
               _game.zoomAt(details.scale / _lastScale, details.localFocalPoint);

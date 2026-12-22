@@ -6,6 +6,7 @@ import 'package:kamionka_rules/kamionka_rules.dart';
 
 import '../art/atlas.dart';
 import '../text/strings.dart';
+import 'keyboard.dart';
 import 'theme.dart';
 
 /// A row of stamps pressed into the glaze, as on the rim of a crock.
@@ -131,7 +132,8 @@ class _ClayButtonState extends State<ClayButton> {
             child: InkWell(
               onTap: widget.onPressed,
               onHighlightChanged: (held) => setState(() => _held = held),
-              onFocusChange: (focused) => setState(() => _focused = focused),
+              onFocusChange: (focused) =>
+                  setState(() => _focused = focused && keyboardInUse),
               child: Semantics(
                 label: widget.semanticLabel,
                 excludeSemantics: widget.semanticLabel != null,
@@ -215,7 +217,8 @@ class _PressInkState extends State<PressInk> {
   Widget build(BuildContext context) => InkWell(
     onTap: widget.onTap,
     focusColor: Colors.transparent,
-    onFocusChange: (focused) => setState(() => _focused = focused),
+    onFocusChange: (focused) =>
+        setState(() => _focused = focused && keyboardInUse),
     child: DecoratedBox(
       position: DecorationPosition.foreground,
       decoration: BoxDecoration(

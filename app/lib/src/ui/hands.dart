@@ -19,6 +19,9 @@ abstract interface class FarmHands {
   void openPlace(int id);
   void openQuarry();
 
+  /// Closes the panel and moves the map to the wagon on the road.
+  void showCaravan();
+
   /// Takes a new building in hand.
   void startBuilding(BuildingDef def);
 
