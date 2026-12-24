@@ -4,6 +4,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- A link to the game shows the title screen instead of the icon.
+
 ## [0.1.0] - 2026-12-24
 
 The first version: the whole game in the browser, early but playable.
