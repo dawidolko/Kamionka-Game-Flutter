@@ -1089,7 +1089,7 @@ class _FarmScreenState extends ConsumerState<FarmScreen> implements FarmHands {
                 const SizedBox(width: 12),
                 ClayButton(
                   label: t('sow.all', {'n': _emptyFields().length}),
-                  tone: ButtonTone.moss,
+                  tone: ButtonTone.leaf,
                   onPressed: () => sowAll(seed),
                 ),
               ],
@@ -1232,7 +1232,7 @@ class _FarmScreenState extends ConsumerState<FarmScreen> implements FarmHands {
           child: ExcludeSemantics(
             child: GestureDetector(
               onTap: closePanel,
-              child: const ColoredBox(color: Color(0x33101B38)),
+              child: const ColoredBox(color: Color(0x33142018)),
             ),
           ),
         ),
@@ -1327,8 +1327,8 @@ class _FarmScreenState extends ConsumerState<FarmScreen> implements FarmHands {
                   constraints: const BoxConstraints(maxWidth: 420),
                   decoration: BoxDecoration(
                     color: Tones.deep,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: Tones.glaze, width: 1.5),
+                    borderRadius: BorderRadius.circular(18),
+                    boxShadow: Tones.lift,
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,

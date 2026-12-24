@@ -8,7 +8,9 @@ import { decor } from './decor.mjs';
 import { nature } from './nature.mjs';
 import { herd } from './animals.mjs';
 import { crops, field } from './crops.mjs';
-import { meadow } from './ground.mjs';
+import { meadow, road } from './ground.mjs';
+import { emblem, lookOf, valley } from './views.mjs';
+import { boards, pit, slate } from './textures.mjs';
 import { quarry } from './quarry.mjs';
 import { wagon } from './wagon.mjs';
 import { rocks } from './rocks.mjs';
@@ -17,6 +19,7 @@ import { signs } from './signs.mjs';
 import { faces, groundOf } from './faces.mjs';
 
 const named = (prefix, drawings, options) => Object.fromEntries(Object.entries(drawings).map(([id, make]) => [`${prefix}${id}`, { make, ...options }]));
+const facing = { camera: (box) => isoCamera(box, 0, 0) };
 const upright = { camera: (box) => isoCamera(box, 0.12, 0) };
 
 const all = {
@@ -33,6 +36,13 @@ const all = {
   ...named('ui_', signs, { hand: {}, pixels: 112 }),
   ui_store: { make: signs.store, hand: { rise: Math.PI / 6, turn: Math.PI / 4 }, pixels: 112 },
   ...named('face_', faces, { hand: { rise: 0.08, turn: 0.3, box: [-27.5, -47.5, 55, 55] }, pixels: 176, from: FRONT, wants: ['color'] }),
+  ...Object.fromEntries(['wide', 'tall', 'card'].map((look) => [`v_${look}`, { make: valley, box: [0, 0, 1, 1], look, reach: 1050, focus: [9, 9, 60], map: 8192, fog: ['#cfe2e4', 1900, 8000], wants: ['color'], samples: 80, exposure: 1 }])),
+  v_emblem: { make: emblem, hand: { rise: Math.PI / 6, turn: Math.PI / 4, share: 0.9 }, pixels: 1024, wants: ['color'] },
+  t_boards: { make: () => boards('#173c60'), box: [-240, -160, 480, 160], ...facing, from: FRONT, reach: 420, focus: [0, 0, 60], wants: ['color'] },
+  t_slate: { make: slate, box: [-128, -128, 256, 256], ...facing, from: FRONT, reach: 300, focus: [0, 0, 0], wants: ['color'] },
+  t_pit: { make: pit, box: [-400, -490, 800, 500], ...facing, from: FRONT, reach: 560, focus: [0, 0, 200], map: 4096, wants: ['color'], exposure: 0.8 },
+  g_road: { make: road, box: [-288, 0, 576, 288], reach: 420, focus: [3, 3, 0], wants: ['color'] },
+  g_snow: { make: () => meadow(6, { perTile: 60 }), box: [-288, 0, 576, 288], reach: 420, focus: [3, 3, 0], wants: ['color'] },
   g_meadow: { make: meadow, box: [-288, 0, 576, 288], reach: 420, focus: [3, 3, 0], map: 4096, wants: ['color'], samples: 120 },
 };
 
@@ -42,7 +52,7 @@ export const open = (slugs) => loadSurfaces(slugs, '/.cache/surfaces/');
 /** Takes the pictures of a drawing; `a+b` puts b into the picture of a. */
 export function draw(name, more = {}) {
   const [first, ...others] = name.split('+');
-  const { make, camera, focus, hand, pixels, ...options } = { ...all[first], ...more };
+  const { make, camera, focus, hand, pixels, look, ...options } = { ...all[first], ...more };
   setWinter(more.winter);
   if (hand) {
     const thing = group(make());
@@ -50,6 +60,7 @@ export function draw(name, more = {}) {
     const wide = Math.round(pixels * (more.scale ?? 2) / 2);
     return { ...shoot(thing, { depth: 0.42, from: LAMP, ...options, ...view, size: [wide, wide], reach: side, focus: at(0, 0, side / 3) }), box: [0, 0, pixels, pixels], ground: first.startsWith('face_') ? groundOf(first.slice(5)) : null };
   }
+  if (look) Object.assign(options, lookOf(look));
   if (camera) options.camera = camera(options.box);
   if (focus) options.focus = at(...focus);
   return { ...shoot(group(make(), others.map((id) => all[id].make())), options), box: options.box };

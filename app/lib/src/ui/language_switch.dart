@@ -24,7 +24,7 @@ class LanguageSwitch extends ConsumerWidget {
       color: Tones.glaze,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(24),
-        side: const BorderSide(color: Tones.cobalt, width: 2),
+        side: const BorderSide(color: Tones.rim, width: 1.5),
       ),
       clipBehavior: Clip.antiAlias,
       child: Flex(

@@ -6,6 +6,7 @@
   "scripts": {
     "surfaces": "node art/fetch.mjs",
     "art": "node art/build.mjs",
+    "views": "node art/views.mjs",
     "icon": "node art/app-icon.mjs",
     "sound": "node sound/build.mjs"
   },

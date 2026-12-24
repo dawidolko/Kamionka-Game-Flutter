@@ -6,6 +6,9 @@ import 'dart:ui' as engine;
 
 import 'package:flutter/widgets.dart';
 
+/// Surfaces of the ground and of the interface; the names are those of the files.
+enum Ground { meadow, snow, road, boards, slate }
+
 /// One picture of a sheet.
 class Frame {
   const Frame(this.image, this.source, this.offset, this.size);
@@ -25,6 +28,21 @@ class Frame {
   void draw(Canvas canvas, Offset anchor, Paint paint) =>
       canvas.drawImageRect(image, source, (anchor + offset) & size, paint);
 
+  /// Draws the picture larger or smaller around [foot], a point in map units
+  /// from the anchor.
+  void drawScaled(
+    Canvas canvas,
+    Offset anchor,
+    Paint paint,
+    double scale,
+    Offset foot,
+  ) => canvas.drawImageRect(
+    image,
+    source,
+    (anchor + foot + (offset - foot) * scale) & (size * scale),
+    paint,
+  );
+
   /// Draws the picture into [target].
   void drawIn(Canvas canvas, Rect target, Paint paint) =>
       canvas.drawImageRect(image, source, target, paint);
@@ -32,9 +50,11 @@ class Frame {
 
 /// Every sprite of the game.
 class Art {
-  Art._(this.world, this.ui, this.quarries);
+  Art._(this._bundle, this.world, this.ui, this.quarries, this.grounds);
 
   static late Art shared;
+
+  final AssetBundle _bundle;
 
   /// Things of the map: `b_` buildings, `c_` crops, `f_` fields, `n_` nature,
   /// `a_` animals and moving parts.
@@ -46,19 +66,70 @@ class Art {
   /// The quarry in its three stages.
   final List<Frame> quarries;
 
+  /// Surfaces that go on without a seam, two pixels to a unit.
+  final Map<Ground, engine.Image> grounds;
+
+  /// What things throw on the ground, by the names of [world].
+  late final Map<String, Frame> shadows;
+
+  /// Windows and fires on black, by the names of [world].
+  late final Map<String, Frame> lights;
+
+  /// The same things under snow, once winter has asked for them.
+  Map<String, Frame>? _snowy;
+  List<Frame>? _snowyQuarries;
+  bool _asked = false;
+
   static Future<void> load(AssetBundle bundle) async {
-    final quarry = jsonDecode(
-      await bundle.loadString('assets/art/quarry.json'),
-    ) as Map<String, dynamic>;
-    final scale = (quarry['scale'] as num).toDouble();
-    final stages = quarry['stages'] as Map<String, dynamic>;
     final world = _sheet(bundle, 'world');
     final icons = _sheet(bundle, 'ui');
-    final quarries = [
-      for (final entry in stages.entries)
-        _stage(await _image(bundle, entry.key), scale, _row(entry.value)),
+    final shadows = _sheet(bundle, 'shadow');
+    final lights = _sheet(bundle, 'glow');
+    final quarries = _quarries(bundle, winter: false);
+    final grounds = [
+      for (final ground in Ground.values) _image(bundle, ground.name),
     ];
-    shared = Art._(await world, await icons, quarries);
+    shared = Art._(bundle, await world, await icons, await quarries, {
+      for (final ground in Ground.values) ground: await grounds[ground.index],
+    })
+      ..shadows = await shadows
+      ..lights = await lights;
+  }
+
+  /// Fetches the pictures under snow, the first time winter comes. True when
+  /// they are there.
+  bool get hasSnow {
+    if (!_asked) {
+      _asked = true;
+      Future.wait([
+        _sheet(_bundle, 'winter').then((sheet) => _snowy = sheet),
+        _quarries(_bundle, winter: true).then((all) => _snowyQuarries = all),
+      ]).ignore();
+    }
+    return _snowy != null && _snowyQuarries != null;
+  }
+
+  /// A thing of the map, under snow if it has such a picture.
+  Frame thing(String name, {bool snowy = false}) =>
+      (snowy ? _snowy![name] : null) ?? world[name]!;
+
+  Frame quarry(int stage, {bool snowy = false}) =>
+      (snowy ? _snowyQuarries! : quarries)[stage];
+
+  static Future<List<Frame>> _quarries(
+    AssetBundle bundle, {
+    required bool winter,
+  }) async {
+    final json = jsonDecode(
+      await bundle.loadString('assets/art/quarry.json'),
+    ) as Map<String, dynamic>;
+    final scale = (json['scale'] as num).toDouble();
+    final stages = json['stages'] as Map<String, dynamic>;
+    return [
+      for (final entry in stages.entries)
+        if (entry.key.startsWith('winter') == winter)
+          _stage(await _image(bundle, entry.key), scale, _row(entry.value)),
+    ];
   }
 
   static List<double> _row(Object? json) => [
@@ -104,6 +175,16 @@ class Art {
         Size(row[2] / scale, row[3] / scale),
       );
 }
+
+/// A paint that covers a shape with a surface, as large as it is on the map.
+Paint groundPaint(Ground ground) => Paint()
+  ..shader = ImageShader(
+    Art.shared.grounds[ground]!,
+    TileMode.repeated,
+    TileMode.repeated,
+    Matrix4.diagonal3Values(0.5, 0.5, 1).storage,
+    filterQuality: FilterQuality.medium,
+  );
 
 /// Shows one sprite of the interface or of the map. It is decoration: the text
 /// next to it carries the meaning, so screen readers skip it.

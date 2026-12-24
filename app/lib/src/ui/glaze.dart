@@ -1,4 +1,4 @@
-/// Building blocks of the interface: stamped panels, buttons, tags and prices.
+/// Building blocks of the interface: boarded panels, buttons, tags and prices.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -9,60 +9,35 @@ import '../text/strings.dart';
 import 'keyboard.dart';
 import 'theme.dart';
 
-/// A row of stamps pressed into the glaze, as on the rim of a crock.
-class StampPainter extends CustomPainter {
-  const StampPainter({this.color = Tones.glaze, this.opacity = 0.85});
+/// Painted boards of the village, the ground of every head and of the dock.
+class Boards extends StatelessWidget {
+  const Boards({required this.child, super.key});
 
-  final Color color;
-  final double opacity;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = color.withValues(alpha: opacity);
-    final line = Paint()
-      ..color = color.withValues(alpha: opacity * 0.6)
-      ..strokeWidth = 1.2;
-    final middle = size.height / 2;
-    canvas
-      ..drawLine(Offset.zero, Offset(size.width, 0), line)
-      ..drawLine(Offset(0, size.height), Offset(size.width, size.height), line);
-    const step = 26.0;
-    final count = (size.width / step).floor();
-    final start = (size.width - (count - 1) * step) / 2;
-    for (var i = 0; i < count; i++) {
-      final center = Offset(start + i * step, middle);
-      if (i.isEven) {
-        for (var petal = 0; petal < 6; petal++) {
-          canvas.drawCircle(
-            center + Offset.fromDirection(petal * 1.0472, 4),
-            1.7,
-            paint,
-          );
-        }
-      } else {
-        canvas
-          ..drawCircle(center, 2.4, paint)
-          ..drawCircle(center - const Offset(8, 0), 1.1, paint)
-          ..drawCircle(center + const Offset(8, 0), 1.1, paint);
-      }
-    }
-  }
+  final Widget child;
 
   @override
-  bool shouldRepaint(StampPainter old) =>
-      old.color != color || old.opacity != opacity;
+  Widget build(BuildContext context) =>
+      CustomPaint(painter: const _BoardsPainter(), child: child);
+}
+
+class _BoardsPainter extends CustomPainter {
+  const _BoardsPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) =>
+      canvas.drawRect(Offset.zero & size, groundPaint(Ground.boards));
+
+  @override
+  bool shouldRepaint(_BoardsPainter old) => false;
 }
 
 /// What a button does to the farm, shown by its colour.
 enum ButtonTone {
   /// The main action.
-  copper(Tones.copper, Tones.copperDark, Tones.glaze),
-
-  /// Good and harmless.
-  moss(Tones.moss, Tones.mossDark, Tones.glaze),
+  leaf(Tones.leaf, Tones.leafDark, Tones.glaze),
   cobalt(Tones.cobalt, Tones.deep, Tones.glaze),
-  plain(Tones.stoneware, Tones.rim, Tones.ink),
-  alarm(Tones.alarm, Color(0xFF6B1711), Tones.glaze);
+  plain(Color(0xFFFFFFFF), Tones.rim, Tones.ink),
+  alarm(Tones.alarm, Tones.alarmDark, Tones.glaze);
 
   const ButtonTone(this.face, this.edge, this.text);
 
@@ -71,14 +46,14 @@ enum ButtonTone {
   final Color text;
 }
 
-/// A pressed-clay button. It sinks when it is held.
+/// A thick button with a lit upper edge. It sinks when it is held.
 class ClayButton extends StatefulWidget {
   const ClayButton({
     required this.label,
     required this.onPressed,
     this.icon,
     this.sprite,
-    this.tone = ButtonTone.copper,
+    this.tone = ButtonTone.leaf,
     this.expand = false,
     this.semanticLabel,
     super.key,
@@ -103,10 +78,10 @@ class _ClayButtonState extends State<ClayButton> {
   @override
   Widget build(BuildContext context) {
     final off = widget.onPressed == null;
-    final face = off ? const Color(0xFFD0D6D5) : widget.tone.face;
-    final edge = off ? const Color(0xFFB4BDBE) : widget.tone.edge;
-    final text = off ? const Color(0xFF515B63) : widget.tone.text;
-    const radius = BorderRadius.all(Radius.circular(11));
+    final face = off ? const Color(0xFFDCE2D8) : widget.tone.face;
+    final edge = off ? const Color(0xFFBFC8BA) : widget.tone.edge;
+    final text = off ? const Color(0xFF4F5A56) : widget.tone.text;
+    const radius = BorderRadius.all(Radius.circular(15));
     final sink = _held && !off ? 3.0 : 0.0;
     return Semantics(
       container: true,
@@ -123,13 +98,23 @@ class _ClayButtonState extends State<ClayButton> {
             color: face,
             shape: RoundedRectangleBorder(
               borderRadius: radius,
-              side: BorderSide(
-                color: _focused ? Tones.wheat : edge,
-                width: _focused ? 3 : 1.5,
-              ),
+              side: _focused
+                  ? const BorderSide(color: Tones.copper, width: 3)
+                  : widget.tone == ButtonTone.plain
+                  ? BorderSide(color: edge, width: 1.5)
+                  : BorderSide.none,
             ),
             clipBehavior: Clip.antiAlias,
-            child: InkWell(
+            child: Ink(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0x1FFFFFFF), Color(0x00FFFFFF)],
+                  stops: [0, 0.55],
+                ),
+              ),
+              child: InkWell(
               onTap: widget.onPressed,
               onHighlightChanged: (held) => setState(() => _held = held),
               onFocusChange: (focused) =>
@@ -177,6 +162,7 @@ class _ClayButtonState extends State<ClayButton> {
                     ),
                   ),
                 ),
+              ),
               ),
             ),
           ),
@@ -264,9 +250,9 @@ class RoundButton extends StatelessWidget {
       enabled: onPressed != null,
       child: Material(
         color: color,
-        shape: const CircleBorder(
-          side: BorderSide(color: Tones.cobalt, width: 2),
-        ),
+        elevation: 4,
+        shadowColor: const Color(0x991D2C22),
+        shape: const CircleBorder(),
         clipBehavior: Clip.antiAlias,
         child: PressInk(
           onTap: onPressed,
@@ -392,8 +378,9 @@ class ProgressLine extends StatelessWidget {
       decoration: BoxDecoration(
         color: Tones.stoneware,
         borderRadius: BorderRadius.circular(height / 2),
-        border: Border.all(color: Tones.quiet, width: 1.5),
+        border: Border.all(color: const Color(0xFF7D8C78)),
       ),
+      padding: const EdgeInsets.all(1),
       alignment: Alignment.centerLeft,
       child: FractionallySizedBox(
         widthFactor: share.clamp(0, 1).toDouble(),
@@ -424,17 +411,16 @@ class Shelf extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       decoration: BoxDecoration(
-        color: highlight ? const Color(0xFFFFF6DC) : Colors.white,
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(14),
-          topRight: Radius.circular(5),
-          bottomLeft: Radius.circular(5),
-          bottomRight: Radius.circular(14),
-        ),
-        border: Border.all(
-          color: highlight ? Tones.copper : Tones.rim,
-          width: highlight ? 2 : 1.2,
-        ),
+        color: highlight ? const Color(0xFFFFF6D6) : Tones.glaze,
+        borderRadius: BorderRadius.circular(16),
+        border: highlight ? Border.all(color: Tones.copper, width: 2) : null,
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x24304024),
+            blurRadius: 5,
+            offset: Offset(0, 2),
+          ),
+        ],
       ),
       child: child,
     ),
@@ -466,10 +452,13 @@ class RimTabs extends StatelessWidget {
             selected: index == selected,
             button: true,
             child: Material(
-              color: index == selected ? Tones.cobalt : Colors.white,
+              color: index == selected ? Tones.cobalt : Tones.glaze,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(22),
-                side: const BorderSide(color: Tones.cobalt, width: 1.5),
+                side: BorderSide(
+                  color: index == selected ? Tones.cobalt : Tones.rim,
+                  width: 1.5,
+                ),
               ),
               clipBehavior: Clip.antiAlias,
               child: PressInk(
@@ -504,7 +493,7 @@ class RimTabs extends StatelessWidget {
   );
 }
 
-/// The frame of every panel: a cobalt rim with stamps, then the glaze.
+/// The frame of every panel: a head of painted boards, then the light cards.
 class CrockPanel extends StatelessWidget {
   const CrockPanel({
     required this.title,
@@ -528,8 +517,8 @@ class CrockPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final radius = fromSide
-        ? const BorderRadius.all(Radius.circular(18))
-        : const BorderRadius.vertical(top: Radius.circular(22));
+        ? const BorderRadius.all(Radius.circular(24))
+        : const BorderRadius.vertical(top: Radius.circular(26));
     return Semantics(
       namesRoute: true,
       scopesRoute: true,
@@ -537,30 +526,22 @@ class CrockPanel extends StatelessWidget {
       label: title,
       child: Container(
         decoration: BoxDecoration(
-          color: Tones.glaze,
+          color: Tones.linen,
           borderRadius: radius,
-          border: Border.all(color: Tones.deep, width: 2.5),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x55101B38),
-              blurRadius: 22,
-              offset: Offset(0, 8),
-            ),
-          ],
+          boxShadow: Tones.lift,
         ),
         clipBehavior: Clip.antiAlias,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            ColoredBox(
-              color: Tones.cobalt,
+            Boards(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+                padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
                 child: Row(
                   children: [
                     if (sprite case final sprite?) ...[
-                      SpriteView(sprite, size: 36),
+                      SpriteView(sprite, size: 46),
                       const SizedBox(width: 10),
                     ],
                     Expanded(
@@ -576,13 +557,6 @@ class CrockPanel extends StatelessWidget {
                     ),
                   ],
                 ),
-              ),
-            ),
-            const ColoredBox(
-              color: Tones.cobalt,
-              child: SizedBox(
-                height: 16,
-                child: CustomPaint(painter: StampPainter()),
               ),
             ),
             Flexible(

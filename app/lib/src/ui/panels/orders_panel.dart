@@ -216,7 +216,7 @@ class _OrdersPanelState extends ConsumerState<OrdersPanel> {
               ClayButton(
                 label: t('orders.give'),
                 semanticLabel: '${t('orders.give')}: $name',
-                tone: ButtonTone.moss,
+                tone: ButtonTone.leaf,
                 onPressed: can
                     ? () => act((engine, now) => engine.deliver(order.id, now))
                     : null,

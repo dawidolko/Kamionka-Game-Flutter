@@ -394,12 +394,29 @@ class _FacePainter extends CustomPainter {
     final side = size.width / width;
     final frame = RRect.fromRectAndRadius(
       (Offset.zero & size).inflate(5),
-      const Radius.circular(12),
+      const Radius.circular(14),
     );
     canvas
-      ..drawRRect(frame, Paint()..color = const Color(0xFF232A38))
+      ..drawRRect(
+        frame.inflate(5).shift(const Offset(0, 4)),
+        Paint()
+          ..color = const Color(0x8010161A)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 9),
+      )
+      ..drawRRect(frame.inflate(5), Paint()..color = const Color(0xFF8A5D3C))
+      ..drawRRect(frame.inflate(1.5), Paint()..color = const Color(0xFF5C3C27))
+      ..drawRRect(frame, groundPaint(Ground.slate))
       ..save()
       ..clipRRect(frame);
+    final shade = Paint()..color = const Color(0x17203040);
+    for (var i = 0; i < cells.length; i++) {
+      if ((i % width + i ~/ width).isEven) {
+        canvas.drawRect(
+          Rect.fromLTWH(i % width * side, i ~/ width * side, side, side),
+          shade,
+        );
+      }
+    }
     final step = this.step;
     if (step == null) {
       for (var i = 0; i < cells.length; i++) {
@@ -476,8 +493,8 @@ class _FacePainter extends CustomPainter {
       canvas,
       Rect.fromCenter(
         center: center,
-        width: side * scale * 1.0,
-        height: side * scale * 1.0,
+        width: side * scale,
+        height: side * scale,
       ),
       _rock,
     );
@@ -572,7 +589,7 @@ class _FacePainter extends CustomPainter {
     );
     canvas.drawRRect(
       RRect.fromRectAndRadius(box, const Radius.circular(12)),
-      Paint()..color = Tones.copper,
+      Paint()..color = Tones.leaf,
     );
     text.paint(canvas, box.topLeft + const Offset(15, 7));
   }

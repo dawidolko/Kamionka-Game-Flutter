@@ -4,7 +4,7 @@
  */
 import * as T from 'three';
 import { group, seeded } from './tile.mjs';
-import { ball, mesh, pole, shadeOf, stance, swarm, tube, turned } from './shapes.mjs';
+import { ball, mesh, pole, stance, swarm, tube, turned } from './shapes.mjs';
 import { common, egg, joined, limb, noise3, orb, rough3, skin } from './blob.mjs';
 import { leafy } from './plants.mjs';
 import { cloth, plain, surface } from './surfaces.mjs';

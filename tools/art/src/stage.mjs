@@ -101,12 +101,13 @@ const url = (canvas) => canvas.toDataURL('image/png');
  */
 export function shoot(root, {
   box, scale = 2, camera = isoCamera(box), samples = 96, sun = 3.1, sky = 2.5, fill = 0.75, reach = 190, focus = at(1, 1, 20), map = 2048,
-  exposure = 1.08, warmth = 1.16, depth = 0.62, ground = '#a9a36a', sunTone = '#ffe6bd', skyTone = '#cfe0fb', size, from = SUN, wants = ['color', 'shadow', 'glow'],
+  exposure = 1.08, warmth = 1.16, depth = 0.62, ground = '#a9a36a', sunTone = '#ffe6bd', skyTone = '#cfe0fb', size, from = SUN, fog, wants = ['color', 'shadow', 'glow'],
 }) {
   const [width, height] = size ?? [Math.round(box[2] * scale), Math.round(box[3] * scale)];
   const r = rendererOf(width, height);
   const scene = new T.Scene();
   scene.add(root);
+  if (fog) scene.fog = new T.Fog(...fog);
   const light = new T.DirectionalLight('#fff', 1);
   light.castShadow = true;
   light.shadow.mapSize.set(map, map);

@@ -6,7 +6,7 @@
 import * as T from 'three';
 import { LIFT, TILE, at, group, put, seeded } from './tile.mjs';
 import { beam, block, mesh, pole, shadeOf, stance, swarm, tube } from './shapes.mjs';
-import { noise3, rough3, skin } from './blob.mjs';
+import { noise3, skin } from './blob.mjs';
 import { blades, tuft } from './plants.mjs';
 import { barrel, crate, heap, stone, yard } from './props.mjs';
 import { nature } from './nature.mjs';

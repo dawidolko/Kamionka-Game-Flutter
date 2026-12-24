@@ -168,7 +168,7 @@ class _BuildPanelState extends State<BuildPanel> {
           padding: const EdgeInsets.only(bottom: 12),
           child: ClayButton(
             label: t('build.gather', {'n': ready.length}),
-            tone: ButtonTone.moss,
+            tone: ButtonTone.leaf,
             expand: true,
             onPressed: widget.hands.harvestAll,
           ),

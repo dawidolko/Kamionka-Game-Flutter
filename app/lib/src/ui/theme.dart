@@ -1,28 +1,35 @@
-/// The look of the interface: salt-glazed stoneware with cobalt stamps, copper
-/// for the main action. Every text pair here has a contrast of 4.5 or more.
+/// The look of the interface: boards in the blue of the village doors, light
+/// cards, leaf green for the main action. Every text pair here has a contrast
+/// of 4.5 or more.
 library;
 
 import 'package:material_ui/material_ui.dart';
 
 abstract final class Tones {
-  /// Outlines and text on the glaze.
-  static const Color ink = Color(0xFF242A3D);
-  static const Color cobalt = Color(0xFF25407A);
-  static const Color deep = Color(0xFF172A54);
+  /// Text on the light cards.
+  static const Color ink = Color(0xFF26313A);
+  static const Color cobalt = Color(0xFF2A5685);
+  static const Color deep = Color(0xFF1A3A5C);
 
-  /// The light glaze of a panel, and the raw stoneware under it.
-  static const Color glaze = Color(0xFFF4F6F1);
-  static const Color stoneware = Color(0xFFDDE2DE);
-  static const Color rim = Color(0xFFA9B5BB);
-  static const Color quiet = Color(0xFF515B70);
+  /// White of a card, the ground of a panel, and what is pressed into it.
+  static const Color glaze = Color(0xFFFDFEFA);
+  static const Color linen = Color(0xFFEDF3E4);
+  static const Color stoneware = Color(0xFFDDE6D4);
+  static const Color rim = Color(0xFFBCC9B2);
+  static const Color quiet = Color(0xFF4C5A5C);
 
-  static const Color copper = Color(0xFFA34C1D);
-  static const Color copperDark = Color(0xFF72310F);
-  static const Color moss = Color(0xFF48682A);
-  static const Color mossDark = Color(0xFF304A19);
-  static const Color wheat = Color(0xFFF0BE4B);
-  static const Color alarm = Color(0xFF9E2B23);
-  static const Color water = Color(0xFF2F6C86);
+  /// Rings, bars and marks; never text.
+  static const Color copper = Color(0xFFC4681F);
+  static const Color leaf = Color(0xFF3D7A28);
+  static const Color leafDark = Color(0xFF28561A);
+  static const Color wheat = Color(0xFFFFD257);
+  static const Color alarm = Color(0xFFAF2F25);
+  static const Color alarmDark = Color(0xFF7A1B14);
+
+  /// The soft shadow under everything that floats over the map.
+  static const List<BoxShadow> lift = [
+    BoxShadow(color: Color(0x4D1D2C22), blurRadius: 14, offset: Offset(0, 5)),
+  ];
 }
 
 abstract final class Lettering {
@@ -88,7 +95,7 @@ ThemeData buildTheme() {
   return ThemeData(
     colorScheme: scheme,
     fontFamily: Lettering.body,
-    scaffoldBackgroundColor: Tones.deep,
+    scaffoldBackgroundColor: const Color(0xFF9ABA59),
     focusColor: Tones.wheat.withValues(alpha: 0.45),
     splashFactory: InkRipple.splashFactory,
     textButtonTheme: TextButtonThemeData(style: ButtonStyle(side: _focusRing)),
@@ -101,18 +108,18 @@ ThemeData buildTheme() {
     sliderTheme: const SliderThemeData(
       activeTrackColor: Tones.cobalt,
       inactiveTrackColor: Tones.rim,
-      thumbColor: Tones.copper,
+      thumbColor: Tones.cobalt,
       trackHeight: 6,
     ),
     inputDecorationTheme: const InputDecorationTheme(
       filled: true,
       fillColor: Colors.white,
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.all(Radius.circular(10)),
+        borderRadius: BorderRadius.all(Radius.circular(14)),
         borderSide: BorderSide(color: Tones.quiet, width: 1.5),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.all(Radius.circular(10)),
+        borderRadius: BorderRadius.all(Radius.circular(14)),
         borderSide: BorderSide(color: Tones.copper, width: 3),
       ),
     ),

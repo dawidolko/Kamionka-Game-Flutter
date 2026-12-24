@@ -99,7 +99,7 @@ class _TasksPanelState extends ConsumerState<TasksPanel> {
                 ProgressLine(
                   share: have / next,
                   label: name,
-                  color: ready || done ? Tones.moss : Tones.copper,
+                  color: ready || done ? Tones.leaf : Tones.copper,
                 ),
                 const SizedBox(height: 4),
                 Wrap(
@@ -123,7 +123,7 @@ class _TasksPanelState extends ConsumerState<TasksPanel> {
             ClayButton(
               label: t('quests.take'),
               semanticLabel: '${t('quests.take')}: $name',
-              tone: ButtonTone.moss,
+              tone: ButtonTone.leaf,
               onPressed: () => ref
                   .read(gameProvider.notifier)
                   .act((engine, now) => engine.claimBadge(badge.id)),
@@ -194,7 +194,7 @@ class _TasksPanelState extends ConsumerState<TasksPanel> {
                 child: ProgressLine(
                   share: have / quest.count,
                   label: title,
-                  color: ready ? Tones.moss : Tones.copper,
+                  color: ready ? Tones.leaf : Tones.copper,
                 ),
               ),
               const SizedBox(width: 10),
@@ -236,7 +236,7 @@ class _TasksPanelState extends ConsumerState<TasksPanel> {
                 ClayButton(
                   label: t('quests.take'),
                   semanticLabel: '${t('quests.take')}: $title',
-                  tone: ButtonTone.moss,
+                  tone: ButtonTone.leaf,
                   onPressed: () => ref
                       .read(gameProvider.notifier)
                       .act((engine, now) => engine.claimQuest(quest.id)),

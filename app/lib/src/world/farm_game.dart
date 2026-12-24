@@ -42,7 +42,7 @@ class FarmGame extends FlameGame {
   double get zoom => camera.viewfinder.zoom;
 
   @override
-  Color backgroundColor() => const Color(0xFF9DB95C);
+  Color backgroundColor() => const Color(0xFF9ABA59);
 
   @override
   Future<void> onLoad() async {

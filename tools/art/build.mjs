@@ -17,6 +17,8 @@ import { pack, trimmed } from './lib/sheet.mjs';
 const cache = fileURLToPath(new URL('../.cache/pictures/', import.meta.url));
 const folder = fileURLToPath(new URL('../../app/assets/art/', import.meta.url));
 const SCALE = 2;
+/** What the snow covers. Crops and animals keep their looks. */
+const SNOWY = /^[bfn]_/;
 
 const load = (file) => readFile(file).catch(() => null);
 /** Pictures of the last run by name. */
@@ -38,6 +40,10 @@ const store = async (kind, name, picture) => {
 /** Renders things of the map: the picture, its shadow at half the scale, its lights at a quarter. */
 async function renderWorld(studio, names) {
   for (const name of names) {
+    if (SNOWY.test(name)) {
+      const { color, box } = await studio.shoot(name, { scale: SCALE, winter: true, wants: ['color'] });
+      await store('winter', name, await trimmed(color, box, SCALE));
+    }
     const { color, shadow, glow, box } = await studio.shoot(name, { scale: SCALE });
     await store('color', name, await trimmed(color, box, SCALE));
     const [width, height] = [box[2], box[3]];
@@ -72,13 +78,13 @@ async function renderSmall(studio, names) {
 /** The quarry is one large picture for each stage, with its own shadow in it. */
 async function renderQuarry(studio, names) {
   const scale = 1.75;
-  for (const name of names) {
-    const { color, shadow, box } = await studio.shoot(name, { scale });
-    await store('quarry', name.slice(2), await trimmed(await sharp(await faded(shadow, Math.round(box[2] * scale), Math.round(box[3] * scale))).composite([{ input: color }]).png().toBuffer(), box, scale, { faint: 7 }));
+  for (const [name, winter] of names.flatMap((id) => [[id, false], [id, true]])) {
+    const { color, shadow, box } = await studio.shoot(name, { scale, winter });
+    await store('quarry', winter ? `winter-${name.slice(2)}` : name.slice(2), await trimmed(await sharp(await faded(shadow, Math.round(box[2] * scale), Math.round(box[3] * scale))).composite([{ input: color }]).png().toBuffer(), box, scale, { faint: 7 }));
     console.log(name);
   }
   const stages = {};
-  for (const [name, { pixels, width, height, offset }] of Object.entries(await stored('quarry', ['quarry1', 'quarry2', 'quarry3']))) {
+  for (const [name, { pixels, width, height, offset }] of Object.entries(await stored('quarry', ['quarry1', 'quarry2', 'quarry3', 'winter-quarry1', 'winter-quarry2', 'winter-quarry3']))) {
     const { size } = await sharp(pixels).webp({ quality: 80, alphaQuality: 80, effort: 6, smartSubsample: true }).toFile(`${folder}${name}.webp`);
     stages[name] = [width, height, ...offset.map((v) => Math.round(v * 100) / 100)];
     console.log(`${name}: ${width} x ${height}, ${Math.round(size / 1024)} KB`);
@@ -86,8 +92,18 @@ async function renderQuarry(studio, names) {
   await writeFile(`${folder}quarry.json`, `${JSON.stringify({ scale, stages })}\n`);
 }
 
+/** Ground that tiles, and the boards, the slate and the wall of the interface. */
+async function renderFlat(studio, names) {
+  for (const name of names) {
+    const { color } = await studio.shoot(name, { scale: SCALE, winter: name === 'g_snow' });
+    await writeFile(`${cache}ground/${name}.png`, color);
+    const { size } = await sharp(color).removeAlpha().webp({ quality: name === 't_pit' ? 70 : 84, effort: 6, smartSubsample: true }).toFile(`${folder}${name.slice(2)}.webp`);
+    console.log(`${name.slice(2)}: ${Math.round(size / 1024)} KB`);
+  }
+}
+
 const wanted = process.argv.slice(2);
-for (const kind of ['color', 'shadow', 'glow', 'ground', 'ui', 'quarry']) await mkdir(`${cache}${kind}`, { recursive: true });
+for (const kind of ['color', 'shadow', 'glow', 'winter', 'ground', 'ui', 'quarry']) await mkdir(`${cache}${kind}`, { recursive: true });
 await mkdir(folder, { recursive: true });
 const studio = await openStudio();
 const all = await studio.names();
@@ -97,11 +113,12 @@ const SMALL = /^(item|ui|rock|face)_/;
 await renderWorld(studio, chosen(WORLD));
 await renderSmall(studio, chosen(SMALL));
 await renderQuarry(studio, chosen(/^q_/));
-for (const name of chosen(/^g_/)) await writeFile(`${cache}ground/${name}.png`, (await studio.shoot(name, { scale: SCALE })).color);
+await renderFlat(studio, chosen(/^[gt]_/));
 await studio.close();
 
 const world = all.filter((name) => WORLD.test(name));
 await pack(await stored('color', world), { width: 3072, name: 'world', folder, scale: SCALE });
+await pack(await stored('winter', world), { width: 3072, name: 'winter', folder, scale: SCALE, quality: 80 });
 await pack(await stored('shadow', world), { width: 2048, name: 'shadow', folder, scale: 1, quality: 60, alphaQuality: 70 });
 await pack(await stored('glow', world), { width: 1024, name: 'glow', folder, scale: 1, quality: 80 });
 await pack(await stored('ui', all.filter((name) => SMALL.test(name))), { width: 1536, name: 'ui', folder, scale: SCALE, quality: 86 });

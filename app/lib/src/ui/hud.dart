@@ -13,7 +13,7 @@ import '../text/strings.dart';
 import 'glaze.dart';
 import 'theme.dart';
 
-/// A plaque of glazed stoneware that floats over the map.
+/// A light plaque that floats over the map.
 class Plaque extends StatelessWidget {
   const Plaque({
     required this.child,
@@ -33,26 +33,19 @@ class Plaque extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: const BoxDecoration(
-      borderRadius: BorderRadius.all(Radius.circular(14)),
-      boxShadow: [
-        BoxShadow(
-          color: Color(0x40101B38),
-          blurRadius: 6,
-          offset: Offset(0, 3),
-        ),
-      ],
+      borderRadius: BorderRadius.all(Radius.circular(18)),
+      boxShadow: Tones.lift,
     ),
     child: Material(
       color: Tones.glaze,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(14)),
-        side: BorderSide(color: Tones.cobalt, width: 2),
+        borderRadius: BorderRadius.all(Radius.circular(18)),
       ),
       clipBehavior: Clip.antiAlias,
       child: PressInk(
         onTap: onTap,
         label: label,
-        radius: 14,
+        radius: 18,
         child: Padding(
           padding:
               padding ??
@@ -64,7 +57,7 @@ class Plaque extends StatelessWidget {
   );
 }
 
-/// Level as a stamp with a ring of experience around it.
+/// Level in a disc with a ring of experience around it.
 class LevelBadge extends StatelessWidget {
   const LevelBadge({required this.view, required this.t, super.key});
 
@@ -108,9 +101,15 @@ class _RingPainter extends CustomPainter {
     final center = size.center(Offset.zero);
     final radius = size.width / 2;
     canvas
-      ..drawCircle(center, radius, Paint()..color = Tones.deep)
-      ..drawCircle(center, radius - 2, Paint()..color = Tones.glaze)
-      ..drawCircle(center, radius - 8, Paint()..color = Tones.cobalt)
+      ..drawCircle(
+        center + const Offset(0, 4),
+        radius - 1,
+        Paint()
+          ..color = const Color(0x4D1D2C22)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
+      )
+      ..drawCircle(center, radius, Paint()..color = Tones.glaze)
+      ..drawCircle(center, radius - 9, Paint()..color = Tones.cobalt)
       ..drawArc(
         Rect.fromCircle(center: center, radius: radius - 5),
         -math.pi / 2,
@@ -118,17 +117,10 @@ class _RingPainter extends CustomPainter {
         false,
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 5
+          ..strokeWidth = 6
+          ..strokeCap = StrokeCap.round
           ..color = Tones.copper,
       );
-    final dot = Paint()..color = Tones.glaze.withValues(alpha: 0.55);
-    for (var i = 0; i < 16; i++) {
-      canvas.drawCircle(
-        center + Offset.fromDirection(i * math.pi / 8, radius - 12),
-        1.1,
-        dot,
-      );
-    }
   }
 
   @override
@@ -166,7 +158,7 @@ class Purse extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const SpriteView('ui_coin', size: 28),
+                const SpriteView('ui_coin', size: 32),
                 const SizedBox(width: 6),
                 Text(t.number(state.coins), style: Lettering.figure),
               ],
@@ -185,7 +177,7 @@ class Purse extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const SpriteView('ui_energy', size: 28),
+                const SpriteView('ui_energy', size: 32),
                 const SizedBox(width: 6),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -209,7 +201,7 @@ class Purse extends StatelessWidget {
                 ),
                 if (engine.cheer > 0) ...[
                   const SizedBox(width: 8),
-                  const SpriteView('ui_cheer', size: 24),
+                  const SpriteView('ui_cheer', size: 28),
                   const SizedBox(width: 3),
                   Text(
                     '${engine.cheer}',
@@ -260,7 +252,7 @@ class TaskTag extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              SpriteView(ready ? 'ui_gift' : 'ui_quests', size: 30),
+              SpriteView(ready ? 'ui_gift' : 'ui_quests', size: 38),
               const SizedBox(width: 8),
               Flexible(
                 child: Column(
@@ -279,7 +271,7 @@ class TaskTag extends StatelessWidget {
                       ready ? t('quests.ready') : '$have / ${quest.count}',
                       style: Lettering.small.copyWith(
                         fontSize: 14.5,
-                        color: ready ? Tones.moss : Tones.quiet,
+                        color: ready ? Tones.leaf : Tones.quiet,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -316,33 +308,14 @@ class Dock extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     constraints: const BoxConstraints(maxWidth: 560),
     decoration: BoxDecoration(
-      color: Tones.cobalt,
-      borderRadius: BorderRadius.circular(20),
-      border: Border.all(color: Tones.deep, width: 2.5),
-      boxShadow: const [
-        BoxShadow(
-          color: Color(0x55101B38),
-          blurRadius: 10,
-          offset: Offset(0, 4),
-        ),
-      ],
+      borderRadius: BorderRadius.circular(24),
+      boxShadow: Tones.lift,
     ),
     clipBehavior: Clip.antiAlias,
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const Padding(
-          padding: EdgeInsets.only(top: 5),
-          child: SizedBox(
-            height: 13,
-            width: double.infinity,
-            child: CustomPaint(painter: StampPainter(opacity: 0.7)),
-          ),
-        ),
-        Row(
-          children: [for (final item in items) Expanded(child: _button(item))],
-        ),
-      ],
+    child: Boards(
+      child: Row(
+        children: [for (final item in items) Expanded(child: _button(item))],
+      ),
     ),
   );
 
@@ -356,7 +329,7 @@ class Dock extends StatelessWidget {
         label: item.badge > 0 ? '${item.label} (${item.badge})' : item.label,
         ring: Tones.wheat,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(2, 5, 2, 7),
+          padding: const EdgeInsets.fromLTRB(2, 9, 2, 8),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -367,18 +340,20 @@ class Dock extends StatelessWidget {
                 textStyle: Lettering.figure.copyWith(fontSize: 13),
                 label: Text('${item.badge}'),
                 child: Container(
-                  width: 50,
-                  height: 50,
+                  width: 54,
+                  height: 54,
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(
+                  decoration: const BoxDecoration(
                     color: Tones.glaze,
                     shape: BoxShape.circle,
-                    border: Border.all(color: Tones.deep, width: 2),
+                    boxShadow: [
+                      BoxShadow(color: Color(0x66102236), offset: Offset(0, 3)),
+                    ],
                   ),
-                  child: SpriteView(item.sprite, size: 35),
+                  child: SpriteView(item.sprite, size: 42),
                 ),
               ),
-              const SizedBox(height: 3),
+              const SizedBox(height: 5),
               Text(
                 item.label,
                 maxLines: 1,

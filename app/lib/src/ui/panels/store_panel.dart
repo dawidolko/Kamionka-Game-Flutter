@@ -120,7 +120,7 @@ class _StorePanelState extends ConsumerState<StorePanel> {
       button: true,
       selected: chosen,
       child: Material(
-        color: chosen ? const Color(0xFFFFF1C9) : Colors.white,
+        color: chosen ? const Color(0xFFFFF3CC) : Colors.white,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
           side: BorderSide(

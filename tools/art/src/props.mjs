@@ -1,10 +1,10 @@
 /** Small things around the houses: yards, barrels, crates, sacks, fences, logs, pots. */
 import * as T from 'three';
 import { LIFT, TILE, at, group, put, seeded } from './tile.mjs';
-import { beam, block, drum, mesh, pole, roundedBox, shadeOf, stance, swarm, tube, turned } from './shapes.mjs';
+import { beam, mesh, pole, roundedBox, shadeOf, stance, swarm, tube, turned } from './shapes.mjs';
 import { egg, joined, limb, orb, rough3, skin } from './blob.mjs';
 import { blades } from './plants.mjs';
-import { bark, chalk, clay, iron, lightBoards, patch, plain, sacking, surface, timber } from './surfaces.mjs';
+import { bark, chalk, clay, iron, patch, plain, sacking, surface, timber } from './surfaces.mjs';
 
 const masks = new Map();
 /** A soft, uneven spot as a texture, for ground that fades into the meadow. */
@@ -27,6 +27,14 @@ function maskOf(seed, soft = 0.24) {
     masks.set(key, new T.CanvasTexture(canvas));
   }
   return masks.get(key);
+}
+
+/** A patch of a road; many in a row make the road. */
+export function patchOf(seed, x, y, size) {
+  const ground = mesh(new T.PlaneGeometry(size * TILE, size * TILE).rotateX(-Math.PI / 2), patch('dirt_floor', '#cdb384', maskOf(seed % 5), { size: 120, depth: 0.7, hue: 0.4, bump: 0.8, patchSeed: seed % 5 }));
+  ground.position.copy(at(x, y, 0.1 + (seed % 7) * 0.02));
+  ground.castShadow = false;
+  return ground;
 }
 
 /** Trodden earth under a building, with gravel on it and grass along its edge. */

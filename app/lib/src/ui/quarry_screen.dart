@@ -87,9 +87,14 @@ class _QuarryScreenState extends ConsumerState<QuarryScreen> {
       onSound: ref.read(soundsProvider).play,
     );
     return Material(
-      color: const Color(0xFF3F4757),
-      child: CustomPaint(
-        painter: const _PitPainter(),
+      color: const Color(0xFF55504A),
+      child: Ink.image(
+        image: const AssetImage('assets/art/pit.webp'),
+        fit: BoxFit.cover,
+        colorFilter: const ColorFilter.mode(
+          Color(0x8C1B2226),
+          BlendMode.srcATop,
+        ),
         child: SafeArea(
           minimum: const EdgeInsets.all(10),
           child: Column(
@@ -220,14 +225,13 @@ class _QuarryScreenState extends ConsumerState<QuarryScreen> {
         color: chosen
             ? Tones.glaze
             : open
-            ? const Color(0xFF5D6678)
-            : const Color(0xFF4A5263),
+            ? const Color(0xFF3F5468)
+            : const Color(0xFF3B444C),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: BorderSide(
-            color: chosen ? Tones.wheat : const Color(0xFF7C8698),
-            width: chosen ? 3 : 1.5,
-          ),
+          borderRadius: BorderRadius.circular(16),
+          side: chosen
+              ? const BorderSide(color: Tones.wheat, width: 3)
+              : BorderSide.none,
         ),
         clipBehavior: Clip.antiAlias,
         child: PressInk(
@@ -237,7 +241,7 @@ class _QuarryScreenState extends ConsumerState<QuarryScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
             child: Row(
               children: [
-                SpriteView('rock_${richest.key}', size: 36, dimmed: !open),
+                SpriteView('rock_${richest.key}', size: 42, dimmed: !open),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Column(
@@ -260,7 +264,7 @@ class _QuarryScreenState extends ConsumerState<QuarryScreen> {
                           overflow: TextOverflow.ellipsis,
                           style: Lettering.small.copyWith(
                             fontSize: 14,
-                            color: const Color(0xFFDDE2EA),
+                            color: const Color(0xFFE3E8EA),
                           ),
                         ),
                     ],
@@ -278,8 +282,8 @@ class _QuarryScreenState extends ConsumerState<QuarryScreen> {
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
       color: Tones.glaze,
-      borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: Tones.deep, width: 2),
+      borderRadius: BorderRadius.circular(20),
+      boxShadow: Tones.lift,
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -337,39 +341,4 @@ class _QuarryScreenState extends ConsumerState<QuarryScreen> {
       ],
     ),
   );
-}
-
-/// The pit behind the face: beds of rock in bands.
-class _PitPainter extends CustomPainter {
-  const _PitPainter();
-
-  static const List<Color> _bands = [
-    Color(0xFF6B5A48),
-    Color(0xFF5C5751),
-    Color(0xFF4E5563),
-    Color(0xFF434B5C),
-    Color(0xFF394153),
-    Color(0xFF30384A),
-  ];
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final height = size.height / _bands.length;
-    for (final (index, color) in _bands.indexed) {
-      final top = index * height;
-      final path = Path()..moveTo(0, top);
-      for (var x = 0.0; x <= size.width + 60; x += 60) {
-        final wave = ((x ~/ 60) * 37 + index * 53) % 17 - 8.0;
-        path.lineTo(x, index == 0 ? 0 : top + wave);
-      }
-      path
-        ..lineTo(size.width, size.height)
-        ..lineTo(0, size.height)
-        ..close();
-      canvas.drawPath(path, Paint()..color = color);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_PitPainter old) => false;
 }

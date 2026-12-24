@@ -36,7 +36,7 @@ function cover(x0, x1, y0, y1, low, rise) {
     tones.push(...(Math.floor(u * 9 + 0.02) % 2 ? blue : cream).toArray());
     if (i < along && j < over) {
       const k = i * (over + 1) + j;
-      faces.push(k, k + 1, k + over + 1, k + 1, k + over + 2, k + over + 1);
+      faces.push(k, k + over + 1, k + 1, k + 1, k + over + 1, k + over + 2);
     }
   }
   const geometry = new T.BufferGeometry();

@@ -9,7 +9,7 @@ import { group, put, seeded } from './tile.mjs';
 import { ball, mesh, shadeOf, stance, swarm, tube } from './shapes.mjs';
 import { common, half, joined, noise3, orb, rough3, skin, slab } from './blob.mjs';
 import { barrel, stone } from './props.mjs';
-import { chalk, clay, plain, surface } from './surfaces.mjs';
+import { clay, plain, surface } from './surfaces.mjs';
 
 const v = (x, y, z) => new T.Vector3(x, y, z);
 const lay = (part, x, y, z, turn = [0, 0, 0]) => { part.position.set(x, y, z); part.rotation.set(...turn); return part; };

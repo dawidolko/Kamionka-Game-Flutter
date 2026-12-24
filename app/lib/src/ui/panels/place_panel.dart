@@ -172,14 +172,14 @@ class PlacePanel extends ConsumerWidget {
                     (view.now - entry.plantedAt) /
                     (entry.readyAt - entry.plantedAt),
                 label: t('field.growth'),
-                color: Tones.moss,
+                color: Tones.leaf,
               ),
               const SizedBox(height: 10),
               if (ready)
                 ClayButton(
                   label: t('field.harvest'),
                   sprite: 'ui_harvest',
-                  tone: ButtonTone.moss,
+                  tone: ButtonTone.leaf,
                   onPressed: () {
                     act((engine, now) => engine.harvest(entry.id, now));
                   },
@@ -256,7 +256,7 @@ class PlacePanel extends ConsumerWidget {
           ClayButton(
             label: t('field.sow'),
             semanticLabel: '${t('field.sow')}: $name',
-            tone: ButtonTone.moss,
+            tone: ButtonTone.leaf,
             onPressed: locked || view.state.coins < seed.cost
                 ? null
                 : () => hands.sow(seed.id, id: entry.id),
@@ -281,7 +281,7 @@ class PlacePanel extends ConsumerWidget {
           if (done > 0)
             ClayButton(
               label: t('work.collect'),
-              tone: ButtonTone.moss,
+              tone: ButtonTone.leaf,
               onPressed: () {
                 act((engine, now) => engine.collect(entry.id, now));
               },
@@ -309,7 +309,7 @@ class PlacePanel extends ConsumerWidget {
             child: ProgressLine(
               share: (view.now - job.start) / (job.end - job.start),
               label: t('item.$output'),
-              color: ready ? Tones.moss : Tones.copper,
+              color: ready ? Tones.leaf : Tones.copper,
             ),
           ),
           const SizedBox(width: 10),

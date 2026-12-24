@@ -23,7 +23,7 @@ class CardLayer extends StatelessWidget {
   Widget build(BuildContext context) => Stack(
     fit: StackFit.expand,
     children: [
-      const ModalBarrier(color: Color(0x99101B38), dismissible: false),
+      const ModalBarrier(color: Color(0x99142018), dismissible: false),
       SafeArea(
         minimum: const EdgeInsets.all(18),
         child: Center(
@@ -63,9 +63,9 @@ class _Card extends StatelessWidget {
     label: title,
     child: Container(
       decoration: BoxDecoration(
-        color: Tones.glaze,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Tones.deep, width: 3),
+        color: Tones.linen,
+        borderRadius: BorderRadius.circular(26),
+        boxShadow: Tones.lift,
       ),
       clipBehavior: Clip.antiAlias,
       child: SingleChildScrollView(
@@ -73,10 +73,9 @@ class _Card extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            ColoredBox(
-              color: Tones.cobalt,
+            Boards(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(18, 16, 18, 10),
+                padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
                 child: Column(
                   children: [
                     if (crest case final crest?) ...[
@@ -90,12 +89,6 @@ class _Card extends StatelessWidget {
                         style: Lettering.title.copyWith(fontSize: 28),
                         textAlign: TextAlign.center,
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    const SizedBox(
-                      height: 16,
-                      width: double.infinity,
-                      child: CustomPaint(painter: StampPainter()),
                     ),
                   ],
                 ),

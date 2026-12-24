@@ -169,7 +169,7 @@ class _PeoplePanelState extends ConsumerState<PeoplePanel> {
                       ? _friendship(neighbour.id, friend.level)
                       : t('people.stranger'),
                   style: Lettering.small.copyWith(
-                    color: left == 0 ? Tones.moss : Tones.quiet,
+                    color: left == 0 ? Tones.leaf : Tones.quiet,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -179,7 +179,7 @@ class _PeoplePanelState extends ConsumerState<PeoplePanel> {
           ClayButton(
             label: t('people.visit'),
             semanticLabel: '${t('people.visit')}: ${neighbour.name}',
-            tone: left == 0 ? ButtonTone.plain : ButtonTone.copper,
+            tone: left == 0 ? ButtonTone.plain : ButtonTone.leaf,
             onPressed: () => widget.hands.visit(neighbour.id),
           ),
         ],
@@ -301,7 +301,7 @@ class _PeoplePanelState extends ConsumerState<PeoplePanel> {
             ProgressLine(
               share: math.min(1, done / goal),
               label: t('guild.progress'),
-              color: ready || view.state.guildPaid ? Tones.moss : Tones.copper,
+              color: ready || view.state.guildPaid ? Tones.leaf : Tones.copper,
             ),
             const SizedBox(height: 4),
             Text(
@@ -328,7 +328,7 @@ class _PeoplePanelState extends ConsumerState<PeoplePanel> {
               const SizedBox(height: 8),
               ClayButton(
                 label: t('quests.take'),
-                tone: ButtonTone.moss,
+                tone: ButtonTone.leaf,
                 onPressed: () => ref
                     .read(gameProvider.notifier)
                     .act((engine, now) => engine.claimGuild(now)),
@@ -376,11 +376,8 @@ class _PeoplePanelState extends ConsumerState<PeoplePanel> {
       for (final (index, row) in table.indexed) ...[
         if (index == promote || index == table.length - demote)
           const Padding(
-            padding: EdgeInsets.symmetric(vertical: 4),
-            child: SizedBox(
-              height: 12,
-              child: CustomPaint(painter: StampPainter(color: Tones.cobalt)),
-            ),
+            padding: EdgeInsets.only(top: 4, bottom: 8),
+            child: Divider(height: 3, thickness: 3, color: Tones.cobalt),
           ),
         _rank(index + 1, row),
       ],
@@ -424,8 +421,8 @@ class _PeoplePanelState extends ConsumerState<PeoplePanel> {
         margin: const EdgeInsets.only(bottom: 4),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(
-          color: row.isPlayer ? const Color(0xFFFFF1C9) : Colors.white,
-          borderRadius: BorderRadius.circular(9),
+          color: row.isPlayer ? const Color(0xFFFFF3CC) : Colors.white,
+          borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: row.isPlayer ? Tones.copper : Tones.stoneware,
             width: row.isPlayer ? 2 : 1,
@@ -515,7 +512,7 @@ class _PeoplePanelState extends ConsumerState<PeoplePanel> {
             ),
             ClayButton(
               label: t('friends.sendBonus'),
-              tone: ButtonTone.moss,
+              tone: ButtonTone.leaf,
               onPressed: () => _copy(
                 linkFor(engine.bonusCodeFor(id, view.now)),
                 'friends.bonusCopied',

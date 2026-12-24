@@ -15,19 +15,19 @@ import 'iso.dart';
 import 'landscape.dart';
 import 'scene.dart';
 
-const Color _ink = Color(0xFF3B2A2E);
-const Color _glaze = Color(0xFFF7F8F3);
-const Color _cobalt = Color(0xFF25407A);
-const Color _copper = Color(0xFFC1652F);
+const Color _ink = Color(0xFF26313A);
+const Color _glaze = Color(0xFFFDFEFA);
+const Color _copper = Color(0xFFE08A2E);
+const Color _leaf = Color(0xFF76B53C);
 
 /// Buildings with a fire, and where their smoke starts: tile and height.
 const Map<String, (double, double, double)> _chimneys = {
-  'b_house1': (0.6, 0.8, 92),
-  'b_house2': (0.52, 0.7, 120),
-  'b_house3': (0.46, 0.52, 136),
-  'b_bakery': (1.38, 0.58, 100),
-  'b_kiln': (0.85, 0.85, 98),
-  'b_smithy': (0.55, 0.65, 98),
+  'b_house1': (0.6, 0.8, 100),
+  'b_house2': (0.52, 0.72, 124),
+  'b_house3': (0.46, 0.52, 134),
+  'b_bakery': (1.38, 0.5, 106),
+  'b_kiln': (0.85, 0.85, 96),
+  'b_smithy': (0.52, 0.55, 104),
 };
 
 /// Buildings that shine at night, and how far.
@@ -93,6 +93,9 @@ class FarmMap extends Component with HasGameReference<FarmGame> {
 
   final Paint _sprite = Paint()..filterQuality = FilterQuality.medium;
   final Paint _wild = Paint()..filterQuality = FilterQuality.medium;
+  final Paint _glow = Paint()
+    ..filterQuality = FilterQuality.medium
+    ..blendMode = BlendMode.plus;
   final Paint _faded = Paint()
     ..filterQuality = FilterQuality.medium
     ..color = const Color(0xCCFFFFFF);
@@ -105,6 +108,7 @@ class FarmMap extends Component with HasGameReference<FarmGame> {
   Picture? _ground;
   String _groundKey = '';
   double _time = 0;
+  bool _snowy = false;
 
   /// The sprite of a building at its level.
   static String spriteOf(Placed entry) {
@@ -173,6 +177,9 @@ class FarmMap extends Component with HasGameReference<FarmGame> {
     if (scene.hasCaravan) {
       standing.add(_Standing(caravanStop.depth + 1, null, caravanStop));
     }
+    for (final piece in landscape.fences(owned)) {
+      standing.add(_Standing(piece.depth, null, piece));
+    }
     standing.sort((a, b) => a.depth.compareTo(b.depth));
     _standing = standing;
     _flat = flat..sort((a, b) => (a.x + a.y).compareTo(b.x + b.y));
@@ -238,6 +245,7 @@ class FarmMap extends Component with HasGameReference<FarmGame> {
     final look = SeasonLook.all[game.moment.season]!;
     _wild.colorFilter = look.leaves;
 
+    _snowy = look.snowy && Art.shared.hasSnow;
     final key = '${game.moment.season}-${game.scene.plots.join(',')}';
     if (key != _groundKey) {
       _groundKey = key;
@@ -247,11 +255,14 @@ class FarmMap extends Component with HasGameReference<FarmGame> {
     canvas.drawPicture(_ground!);
 
     _paintQuarry(canvas);
-    for (final wild in _grass) {
-      _paintWild(canvas, wild, view);
-    }
     for (final entry in _flat) {
       _paintFlat(canvas, entry, view);
+    }
+    for (final thing in _standing) {
+      _paintShadow(canvas, thing, view);
+    }
+    for (final wild in _grass) {
+      _paintWild(canvas, wild, view);
     }
     _paintCloudShadows(canvas);
     final ghost = game.ghost;
@@ -277,14 +288,42 @@ class FarmMap extends Component with HasGameReference<FarmGame> {
         : level >= 3
         ? 1
         : 0;
-    Art.shared.quarries[stage].draw(canvas, Offset.zero, _sprite);
+    Art.shared
+        .quarry(stage, snowy: _snowy)
+        .draw(canvas, Offset.zero, _sprite);
   }
 
+  /// The foot of a tree, in the middle of its tile.
+  static const Offset _foot = Offset(0, tileHalfHeight);
+
   void _paintWild(Canvas canvas, Wild wild, Rect view) {
-    final frame = Art.shared.world[wild.sprite]!;
+    final frame = Art.shared.thing(wild.sprite, snowy: _snowy);
     final at = isoPoint(wild.x, wild.y);
     if (view.overlaps((at + frame.offset) & frame.size)) {
-      frame.draw(canvas, at, wild == caravanStop ? _sprite : _wild);
+      final grows =
+          !wild.sprite.startsWith('n_fence') && wild.sprite != 'a_wagon';
+      frame.drawScaled(canvas, at, grows ? _wild : _sprite, wild.size, _foot);
+    }
+  }
+
+  /// What a thing throws on the grass. Drawn before everything that stands, so
+  /// that no shadow lies on a wall.
+  void _paintShadow(Canvas canvas, _Standing thing, Rect view) {
+    final entry = thing.entry;
+    final wild = thing.wild;
+    final (String? name, Offset at, double size) = entry != null
+        ? (
+            entry.def == 'field' ? _cropSprite(entry) : spriteOf(entry),
+            _anchor(entry),
+            1.0,
+          )
+        : wild != null
+        ? (wild.sprite, isoPoint(wild.x, wild.y), wild.size)
+        : (thing.animal!.sprite, _placeOf(thing.animal!).$1, 1.0);
+    final frame = Art.shared.shadows[name];
+    if (frame != null &&
+        view.overlaps(((at + frame.offset) & frame.size).inflate(20))) {
+      frame.drawScaled(canvas, at, _sprite, size, _foot);
     }
   }
 
@@ -297,7 +336,7 @@ class FarmMap extends Component with HasGameReference<FarmGame> {
         : entry.watered
         ? 'f_soilWet'
         : 'f_soil';
-    final frame = Art.shared.world[name]!;
+    final frame = Art.shared.thing(name, snowy: _snowy);
     final at = _anchor(entry);
     if (view.overlaps((at + frame.offset) & frame.size)) {
       frame.draw(canvas, at, _sprite);
@@ -332,7 +371,7 @@ class FarmMap extends Component with HasGameReference<FarmGame> {
     if (entry.def == 'field') {
       final crop = _cropSprite(entry);
       if (crop != null) {
-        final frame = Art.shared.world[crop]!;
+        final frame = Art.shared.thing(crop, snowy: _snowy);
         if (view.overlaps((at + frame.offset) & frame.size)) {
           frame.draw(canvas, at, _sprite);
         }
@@ -340,7 +379,7 @@ class FarmMap extends Component with HasGameReference<FarmGame> {
       return;
     }
     final name = spriteOf(entry);
-    final frame = Art.shared.world[name]!;
+    final frame = Art.shared.thing(name, snowy: _snowy);
     if (!view.overlaps(((at + frame.offset) & frame.size).inflate(60))) {
       return;
     }
@@ -354,14 +393,20 @@ class FarmMap extends Component with HasGameReference<FarmGame> {
     }
   }
 
-  /// Walks, stops to pick at the grass, and turns back.
-  void _paintAnimal(Canvas canvas, _Animal animal, Rect view) {
+  /// Walks, stops to pick at the grass, and turns back. Gives the place and
+  /// the speed of the walk.
+  (Offset, double) _placeOf(_Animal animal) {
     final phase = _time * 0.16 + animal.seed * 1.7;
     final way = math.sin(phase) + math.sin(phase * 3) / 4;
     final speed = math.cos(phase) + math.cos(phase * 3) * 0.75;
     final at = animal.alongX
         ? isoPoint(animal.x + way * 0.72, animal.y)
         : isoPoint(animal.x, animal.y + way * 0.72);
+    return (at, speed);
+  }
+
+  void _paintAnimal(Canvas canvas, _Animal animal, Rect view) {
+    final (at, speed) = _placeOf(animal);
     if (!view.contains(at)) {
       return;
     }
@@ -396,11 +441,11 @@ class FarmMap extends Component with HasGameReference<FarmGame> {
 
   void _paintSails(Canvas canvas, Offset at, Placed entry) {
     final speed = _isWorking(entry) ? 0.9 : 0.12;
-    final hub = at + isoPoint(1, 1, 0) + const Offset(14, -100);
+    final hub = at + isoPoint(1, 1, 83);
     canvas
       ..save()
       ..translate(hub.dx, hub.dy)
-      ..scale(0.94, 1)
+      ..scale(1, 0.87)
       ..rotate(_time * speed);
     Art.shared.world['a_sails']!.draw(canvas, Offset.zero, _sprite);
     canvas.restore();
@@ -530,26 +575,33 @@ class FarmMap extends Component with HasGameReference<FarmGame> {
   /// Signs keep their size on the screen when the map is far away.
   double get _signScale => (1 / game.zoom).clamp(0.8, 1.9);
 
+  static final Paint _softShade = Paint()
+    ..color = const Color(0x59213026)
+    ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3);
+
   void _paintBubble(Canvas canvas, Offset at, String icon, int seed) {
     final bob = game.moment.calm ? 0.0 : math.sin(_time * 2.6 + seed) * 3;
     canvas
       ..save()
       ..translate(at.dx, at.dy + bob)
       ..scale(_signScale);
-    const radius = 19.0;
-    final drop = Path()
-      ..moveTo(-7, -radius - 4)
-      ..lineTo(0, 0)
-      ..lineTo(7, -radius - 4)
-      ..close();
-    const center = Offset(0, -radius - 12);
+    const radius = 22.0;
+    const center = Offset(0, -radius - 11);
+    final bubble = Path.combine(
+      PathOperation.union,
+      Path()..addOval(Rect.fromCircle(center: center, radius: radius)),
+      Path()..addPolygon(const [
+        Offset(-9, -radius + 7),
+        Offset(0, 0),
+        Offset(9, -radius + 7),
+      ], true),
+    );
     canvas
-      ..drawPath(drop, Paint()..color = _cobalt)
-      ..drawCircle(center, radius + 2.5, Paint()..color = _cobalt)
-      ..drawCircle(center, radius, Paint()..color = _glaze);
+      ..drawPath(bubble.shift(const Offset(0, 2.5)), _softShade)
+      ..drawPath(bubble, Paint()..color = _glaze);
     Art.shared.ui[icon]?.drawIn(
       canvas,
-      Rect.fromCenter(center: center, width: 28, height: 28),
+      Rect.fromCenter(center: center, width: 34, height: 34),
       _sprite,
     );
     canvas.restore();
@@ -560,16 +612,21 @@ class FarmMap extends Component with HasGameReference<FarmGame> {
       ..save()
       ..translate(at.dx, at.dy)
       ..scale(_signScale);
-    final shell = RRect.fromLTRBR(-25, -5, 25, 5, const Radius.circular(5));
+    final shell = RRect.fromLTRBR(-27, -6, 27, 6, const Radius.circular(6));
     canvas
-      ..drawRRect(shell, Paint()..color = _ink)
+      ..drawRRect(shell.shift(const Offset(0, 2)), _softShade)
+      ..drawRRect(shell, Paint()..color = _glaze)
+      ..drawRRect(
+        shell.deflate(2),
+        Paint()..color = _ink.withValues(alpha: 0.28),
+      )
       ..drawRRect(
         RRect.fromLTRBR(
-          -23,
-          -3,
-          -23 + 46 * share.clamp(0.06, 1),
-          3,
-          const Radius.circular(3),
+          -25,
+          -4,
+          -25 + 50 * share.clamp(0.1, 1),
+          4,
+          const Radius.circular(4),
         ),
         Paint()..color = color,
       )
@@ -612,7 +669,7 @@ class FarmMap extends Component with HasGameReference<FarmGame> {
           canvas,
           at + const Offset(0, 30),
           (now - entry.plantedAt) / whole,
-          const Color(0xFF9CCB4F),
+          _leaf,
         );
       }
     } else if (def.isWorkshop && entry.jobs.isNotEmpty) {
@@ -630,7 +687,7 @@ class FarmMap extends Component with HasGameReference<FarmGame> {
           canvas,
           at - const Offset(0, 78),
           (now - job.start) / (job.end - job.start),
-          const Color(0xFFF0BE4B),
+          _copper,
         );
       }
     } else if (def.id == 'board' && game.orderReady) {
@@ -655,32 +712,24 @@ class FarmMap extends Component with HasGameReference<FarmGame> {
       if (!view.contains(at)) {
         continue;
       }
-      final label = _text('$price', 17, _cobalt);
-      final width = label.width + 46;
+      final label = _text('$price', 18, _ink);
+      final width = label.width + 56;
+      final plate = RRect.fromRectAndRadius(
+        Rect.fromCenter(center: Offset.zero, width: width, height: 40),
+        const Radius.circular(20),
+      );
       canvas
         ..save()
         ..translate(at.dx, at.dy)
         ..scale(_signScale)
-        ..drawRRect(
-          RRect.fromRectAndRadius(
-            Rect.fromCenter(center: Offset.zero, width: width, height: 34),
-            const Radius.circular(8),
-          ),
-          Paint()..color = _cobalt,
-        )
-        ..drawRRect(
-          RRect.fromRectAndRadius(
-            Rect.fromCenter(center: Offset.zero, width: width - 5, height: 29),
-            const Radius.circular(6),
-          ),
-          Paint()..color = _glaze,
-        );
+        ..drawRRect(plate.shift(const Offset(0, 3)), _softShade)
+        ..drawRRect(plate, Paint()..color = _glaze);
       Art.shared.ui['ui_coin']!.drawIn(
         canvas,
-        Rect.fromLTWH(-width / 2 + 7, -11, 22, 22),
+        Rect.fromLTWH(-width / 2 + 8, -14, 28, 28),
         _sprite,
       );
-      label.paint(canvas, Offset(-width / 2 + 34, -label.height / 2));
+      label.paint(canvas, Offset(-width / 2 + 41, -label.height / 2));
       canvas.restore();
     }
   }
@@ -692,7 +741,7 @@ class FarmMap extends Component with HasGameReference<FarmGame> {
       final scale =
           _signScale * (floater.age < 0.15 ? 0.6 + floater.age * 2.7 : 1);
       final halo = _text(floater.text, 22, _glaze);
-      final label = _text(floater.text, 22, _cobalt);
+      final label = _text(floater.text, 22, _ink);
       canvas
         ..save()
         ..translate(at.dx, at.dy)
@@ -759,19 +808,25 @@ class FarmMap extends Component with HasGameReference<FarmGame> {
         ..blendMode = BlendMode.multiply
         ..color = Color.lerp(
           const Color(0xFFFFFFFF),
-          const Color(0xFF8796CC),
+          const Color(0xFF7484BE),
           night,
         )!,
     );
+    _glow.color = Color.fromRGBO(255, 255, 255, night);
     for (final entry in game.scene.placed) {
       final reach = _lights[entry.def];
       if (reach == null || entry.level == 0) {
         continue;
       }
+      final anchor = _anchor(entry);
+      final panes = Art.shared.lights[spriteOf(entry)];
+      if (panes != null &&
+          view.overlaps((anchor + panes.offset) & panes.size)) {
+        panes.draw(canvas, anchor, _glow);
+      }
       final size = _sizeOf(entry);
       final at =
-          _anchor(entry) +
-          Offset(0, size * tileHalfHeight - (size == 1 ? 52 : 14));
+          anchor + Offset(0, size * tileHalfHeight - (size == 1 ? 52 : 14));
       if (!view.inflate(reach).contains(at)) {
         continue;
       }
@@ -784,8 +839,8 @@ class FarmMap extends Component with HasGameReference<FarmGame> {
             at,
             reach,
             [
-              const Color(0xFFFFB65C).withValues(alpha: 0.5 * night),
-              const Color(0xFFFFA23C).withValues(alpha: 0.16 * night),
+              const Color(0xFFFFB65C).withValues(alpha: 0.34 * night),
+              const Color(0xFFFFA23C).withValues(alpha: 0.12 * night),
               const Color(0x00FFA23C),
             ],
             const [0, 0.45, 1],
