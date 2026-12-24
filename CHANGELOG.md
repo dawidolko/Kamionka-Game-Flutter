@@ -4,6 +4,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-25
+
 ### Changed
 
 - The whole game looks new. Buildings, crops, trees, animals, rocks, goods, signs and faces are small 3D models with photographed surfaces, soft sun and real shadows, instead of drawings with ink outlines.

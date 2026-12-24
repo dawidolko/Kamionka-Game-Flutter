@@ -1,6 +1,6 @@
 name: kamionka_rules
 description: Every rule of Kamionka in pure Dart, deterministic and free of Flutter.
-version: 0.1.0
+version: 0.2.0
 publish_to: none
 
 environment:

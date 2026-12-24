@@ -1,6 +1,6 @@
 name: kamionka_data
 description: Balance tables of Kamionka as JSON, bundled as assets and read by the rules package.
-version: 0.1.0
+version: 0.2.0
 publish_to: none
 
 environment:

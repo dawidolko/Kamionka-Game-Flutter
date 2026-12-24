@@ -1,6 +1,6 @@
 name: kamionka
 description: Kamionka, a farm-and-quarry game. Dig stone, build a village, help the neighbours.
-version: 0.1.0+1
+version: 0.2.0+2
 publish_to: none
 
 environment:
