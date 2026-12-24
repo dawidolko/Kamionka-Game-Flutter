@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://kamionka.dawidolko.pl/"><img src="docs/readme/banner.webp" alt="Kamionka banner: a farm with a house, barn and hives, and the quarry screen with rocks to dig" width="100%"></a>
+  <a href="https://kamionka.dawidolko.pl/"><img src="docs/readme/banner.webp" alt="A village of small models below a limestone quarry: houses, a mill, fields of crops, hives and a wagon" width="100%"></a>
 </p>
 
 # Kamionka
@@ -13,13 +13,13 @@
 
 **[Play in the browser](https://kamionka.dawidolko.pl/)** · [Game design](docs/game-design.md) · [Roadmap](docs/TODO.md) · [Changelog](CHANGELOG.md)
 
-[![Visiting a neighbour: her house, barn, hen house and hives, with signs over the places that need help](docs/readme/visit.webp)](https://kamionka.dawidolko.pl/)
+[![A grown farm: workshops, eight crops with signs over the ripe fields, and the quarry behind it](docs/readme/farm.webp)](https://kamionka.dawidolko.pl/)
 
-| A slide in the quarry | Placing a stonecutter | The weekly league |
+| In the quarry | Visiting a neighbour | The farm at night |
 | --- | --- | --- |
-| ![A face of rocks with the message Slide times two, 18 rocks](docs/readme/quarry.webp) | ![The farm with a stonecutter in hand and its price](docs/readme/build.webp) | ![A table of twelve farms with their renown](docs/readme/league.webp) |
+| ![A face of rocks with a powder keg and the haul of the trip](docs/readme/quarry.webp) | ![The farm of Hania with signs over the places that need help](docs/readme/visit.webp) | ![The same farm in the dark with lit windows and fires](docs/readme/night.webp) |
 
-*Screenshots of the live game.*
+*Screenshots of the game, on a computer and on a phone.*
 
 ## The game
 
