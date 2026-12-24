@@ -37,6 +37,11 @@ const store = async (kind, name, picture) => {
   await writeFile(`${cache}${kind}/${name}.json`, JSON.stringify(about));
 };
 
+/** Takes the faint rest off shadows, so that their pictures end in nothing. */
+const cleared = async (pictures) => Object.fromEntries(await Promise.all(Object.entries(pictures).map(async ([name, picture]) => [
+  name, { ...picture, pixels: await sharp(picture.pixels).ensureAlpha().linear([1, 1, 1, 255 / 246], [0, 0, 0, -9]).png().toBuffer() },
+])));
+
 /** Renders things of the map: the picture, its shadow at half the scale, its lights at a quarter. */
 async function renderWorld(studio, names) {
   for (const name of names) {
@@ -119,6 +124,6 @@ await studio.close();
 const world = all.filter((name) => WORLD.test(name));
 await pack(await stored('color', world), { width: 3072, name: 'world', folder, scale: SCALE });
 await pack(await stored('winter', world), { width: 3072, name: 'winter', folder, scale: SCALE, quality: 80 });
-await pack(await stored('shadow', world), { width: 2048, name: 'shadow', folder, scale: 1, quality: 60, alphaQuality: 70 });
+await pack(await cleared(await stored('shadow', world)), { width: 2048, name: 'shadow', folder, scale: 1, quality: 60, alphaQuality: 100 });
 await pack(await stored('glow', world), { width: 1024, name: 'glow', folder, scale: 1, quality: 80 });
 await pack(await stored('ui', all.filter((name) => SMALL.test(name))), { width: 1536, name: 'ui', folder, scale: SCALE, quality: 86 });
