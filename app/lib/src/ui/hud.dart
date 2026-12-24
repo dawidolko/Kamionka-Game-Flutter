@@ -354,13 +354,15 @@ class Dock extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 5),
-              Text(
-                item.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Lettering.figure.copyWith(
-                  color: Tones.glaze,
-                  fontSize: 14.5,
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  item.label,
+                  maxLines: 1,
+                  style: Lettering.figure.copyWith(
+                    color: Tones.glaze,
+                    fontSize: 14.5,
+                  ),
                 ),
               ),
             ],

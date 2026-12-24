@@ -176,6 +176,7 @@ class _PeoplePanelState extends ConsumerState<PeoplePanel> {
               ],
             ),
           ),
+          const SizedBox(width: 8),
           ClayButton(
             label: t('people.visit'),
             semanticLabel: '${t('people.visit')}: ${neighbour.name}',

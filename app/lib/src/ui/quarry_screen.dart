@@ -149,13 +149,19 @@ class _QuarryScreenState extends ConsumerState<QuarryScreen> {
       Expanded(
         child: Semantics(
           header: true,
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(
-              t('building.quarry'),
-              style: Lettering.title.copyWith(fontSize: 26),
-            ),
+          label: t('building.quarry'),
+          excludeSemantics: true,
+          child: LayoutBuilder(
+            builder: (context, box) => box.maxWidth < 56
+                ? const SizedBox(height: 30)
+                : FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      t('building.quarry'),
+                      style: Lettering.title.copyWith(fontSize: 26),
+                    ),
+                  ),
           ),
         ),
       ),
