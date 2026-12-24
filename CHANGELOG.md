@@ -4,9 +4,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-### Changed
+## [0.1.0] - 2026-12-24
 
-- The game has its own address, https://kamionka.dawidolko.pl/. The former one redirects to it, but a farm saved there stays there: the browser keeps saves per address.
+The first version: the whole game in the browser, early but playable.
 
 ### Added
 
@@ -37,6 +37,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- The game has its own address, https://kamionka.dawidolko.pl/. The former one redirects to it, but a farm saved there stays there: the browser keeps saves per address.
 - The market pays half after forty pieces of one thing a day.
 - Materials of upgrades grow by 1.45 a level instead of 1.9; slides pay a quarter extra per wave instead of a half; gems sell for half as much; the league asks for more.
 
