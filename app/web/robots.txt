@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://kamionka.dawidolko.pl/sitemap.xml

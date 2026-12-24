@@ -20,6 +20,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="The title screen: a quarry on a hill with a village, a mill and fields around it">
   <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Kamionka","url":"https://kamionka.dawidolko.pl/","image":"https://kamionka.dawidolko.pl/og.jpg","description":"Dig stone, build a farm, help the neighbours and climb the league. A free game in Polish and English, without ads or accounts.","applicationCategory":"Game","operatingSystem":"Any browser","gamePlatform":"Web browser","genre":["Farming","Management"],"inLanguage":["pl","en"],"isAccessibleForFree":true,"author":{"@type":"Person","name":"Dawid Olko","url":"https://dawidolko.pl/"}}</script>
   <link rel="canonical" href="https://kamionka.dawidolko.pl/">
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="apple-touch-icon" href="icons/apple-touch.png">
@@ -27,6 +28,8 @@
   <style>
     html, body { height: 100%; margin: 0; background: #172a54; }
     #loading { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 20px; color: #f4f6f1; font: 600 20px/1.4 Georgia, serif; text-align: center; padding: 24px; }
+    #loading h1 { margin: 0; font-size: 36px; line-height: 1.1; }
+    #loading p { margin: 0; }
     #loading img { width: 128px; height: 128px; }
     #loading div { width: 208px; height: 12px; background: radial-gradient(circle, #f4f6f1 3px, transparent 3.5px) 0 0 / 26px 12px; animation: stamps 1.2s linear infinite; }
     @keyframes stamps { to { background-position: 26px 0; } }
@@ -36,6 +39,7 @@
 <body>
   <main id="loading">
     <img src="icons/icon-192.png" alt="" width="128" height="128">
+    <h1>Kamionka</h1>
     <p id="loading-text">Otwieramy bramę zagrody…</p>
     <div></div>
     <noscript>Kamionka potrzebuje JavaScriptu. The game needs JavaScript.</noscript>
