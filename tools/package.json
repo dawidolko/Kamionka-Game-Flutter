@@ -1,7 +1,7 @@
 {
   "name": "kamionka-tools",
   "private": true,
-  "description": "Draws the sprites and synthesises the sounds of Kamionka",
+  "description": "Draws the sprites and cuts the sounds of Kamionka",
   "type": "module",
   "scripts": {
     "art": "node art/build.mjs",

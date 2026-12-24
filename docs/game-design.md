@@ -53,7 +53,7 @@ A season lasts a real week and is the same for everybody. It changes growth, har
 - No accounts, no trackers, no requests to other servers.
 - No fake people. Computer-run farms are named as such.
 - No timers that hurt, no streaks that break, no notifications.
-- Nothing from other games: name, art, texts, sound and numbers are our own.
+- Nothing from other games: name, art, texts and numbers are our own. Sound and music are recordings with a free licence, named in the game.
 
 ## Accessibility as a rule
 

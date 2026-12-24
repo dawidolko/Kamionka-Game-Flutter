@@ -7,7 +7,7 @@ A farm-and-quarry game in Dart and Flutter, web first, live at https://kamionka.
 - `packages/kamionka_rules` holds every rule in pure Dart. It never reads a clock and never uses `Random`: time is a parameter, chance is the `Rng` in the save.
 - Numbers live in `data/balance/*.json`, never in code.
 - English code, commits and docs. Every string a player sees goes through the language files, Polish and English with the same keys.
-- Name, art, sound and texts are the project's own. Copy nothing from other games.
+- Name, art and texts are the project's own. Copy nothing from other games. Sounds and music are real recordings under CC0, CC BY or in the public domain: each one is listed in `tools/sound/sources.json` and its author is named in the settings of the game.
 - No real money, ads, trackers or accounts.
 - One header comment per file that says what it is for.
 - `docs/TODO.md` and `CHANGELOG.md` tell the truth: tick a task only when a CI run proves it.

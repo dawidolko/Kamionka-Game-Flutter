@@ -4,7 +4,7 @@
 data/                     balance tables (JSON) as an asset package
 packages/kamionka_rules/  every rule of the game, pure Dart
 app/                      Flutter and Flame: map, quarry, panels, sound
-tools/                    Node scripts that draw the art and compute the sound
+tools/                    Node scripts that draw the art and cut the sound from recordings
 ```
 
 The arrows go one way: `app` knows `kamionka_rules` and `kamionka_data`; the rules know nothing about Flutter, files or the clock.
