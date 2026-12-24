@@ -21,8 +21,6 @@
 
 *Screenshots of the live game.*
 
----
-
 ## The game
 
 - **Quarry.** A strike breaks a rock with its whole group. The rocks above come down, and a big enough group formed by the fall slides by itself. Powder kegs clear what is around them. Five beds, from topsoil to a hall of crystals.
@@ -52,7 +50,7 @@ The neighbours, the league and the guilds are run by the computer, and the game 
 
 Name, art, sound, texts and numbers are the project's own. The fonts are Podkova and Alegreya Sans under the SIL Open Font License.
 
-## Getting started
+## Getting Started
 
 You need Flutter 3.50 or newer.
 
@@ -86,8 +84,10 @@ The game is free. You can support further work through [GitHub Sponsors](https:/
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE) © [Dawid Olko](https://dawidolko.pl).
 
 ## Author
 
-**Dawid Olko** · [Website](https://dawidolko.pl) · [GitHub](https://github.com/dawidolko)
+**Dawid Olko**, Fullstack / AI Developer
+
+[Website](https://dawidolko.pl) · [Portfolio](https://olkodawid.dawidolko.pl) · [CV](https://cv.dawidolko.pl) · [LinkedIn](https://www.linkedin.com/in/dawidolko/) · [GitHub](https://github.com/dawidolko)
