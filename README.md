@@ -45,10 +45,10 @@ The neighbours, the league and the guilds are run by the computer, and the game 
 | [`packages/kamionka_rules/`](packages/kamionka_rules) | All rules in pure Dart. Time is a parameter and chance is in the save, so every run can be repeated |
 | [`app/`](app) | Flutter and Flame: map, quarry, panels, sound, texts |
 | [`tools/art/`](tools/art) | Scripts that draw every sprite as SVG and pack the sheets |
-| [`tools/sound/`](tools/sound) | A script that computes every sound and tune |
+| [`tools/sound/`](tools/sound) | A script that cuts every sound out of real recordings, with their sources |
 | [`docs/`](docs) | [Design](docs/game-design.md), [economy](docs/economy.md), [art direction](docs/art-direction.md), [architecture](docs/architecture.md) |
 
-Name, art, sound, texts and numbers are the project's own. The fonts are Podkova and Alegreya Sans under the SIL Open Font License.
+Name, art, texts and numbers are the project's own. The music is [Village Consort](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1700007) and [Midnight Tale](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1900004) by Kevin MacLeod (incompetech.com), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The sounds are cut from recordings by Gravity Sound and the Work With Sounds project (CC BY 4.0) and by stephan (public domain); [`tools/sound/sources.json`](tools/sound/sources.json) lists each of them. The fonts are Podkova and Alegreya Sans under the SIL Open Font License.
 
 ## Getting Started
 
@@ -69,7 +69,7 @@ cd packages/kamionka_rules && dart test && dart run tool/simulate.dart 14 1
 cd ../../app && flutter test
 ```
 
-Art and sound are generated. To make them again you need Node 22 or newer and ffmpeg:
+Art is generated, and sound is cut from recordings that the script fetches once. To make them again you need Node 22 or newer and ffmpeg:
 
 ```bash
 cd tools

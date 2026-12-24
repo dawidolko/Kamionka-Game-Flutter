@@ -47,13 +47,19 @@ async function renderWorld(studio, names) {
   }
 }
 
+/** A shadow that dies away before it meets the edge of its picture. */
+async function faded(shadow, width, height) {
+  const by = Math.min(width, height);
+  const mask = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><defs><filter id="f"><feGaussianBlur stdDeviation="${by * 0.035}"/></filter></defs><rect x="${by * 0.08}" y="${by * 0.08}" width="${width - by * 0.16}" height="${height - by * 0.16}" rx="${by * 0.12}" filter="url(#f)"/></svg>`);
+  return sharp(shadow).composite([{ input: mask, blend: 'dest-in' }]).png().toBuffer();
+}
+
 /** Renders things that lie in the hand; faces get a round ground in the colour of their trade. */
 async function renderSmall(studio, names) {
   for (const name of names) {
     const { color, shadow, box, ground } = await studio.shoot(name);
     const side = box[2];
-    const soft = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${side}" height="${side}"><defs><filter id="f"><feGaussianBlur stdDeviation="${side * 0.035}"/></filter></defs><rect x="8%" y="8%" width="84%" height="84%" rx="${side * 0.12}" filter="url(#f)"/></svg>`);
-    let pixels = shadow ? await sharp(await sharp(shadow).composite([{ input: soft, blend: 'dest-in' }]).png().toBuffer()).composite([{ input: color }]).png().toBuffer() : color;
+    let pixels = shadow ? await sharp(await faded(shadow, side, side)).composite([{ input: color }]).png().toBuffer() : color;
     if (ground) {
       const disc = (fill) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${side}" height="${side}"><defs><radialGradient id="g" cx="0.35" cy="0.25" r="0.9"><stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><circle cx="50%" cy="50%" r="49.4%" fill="${fill}"/><circle cx="50%" cy="50%" r="49.4%" fill="url(#g)"/></svg>`);
       const scene = await sharp(disc(ground)).composite([{ input: color }]).png().toBuffer();
@@ -68,7 +74,7 @@ async function renderQuarry(studio, names) {
   const scale = 1.75;
   for (const name of names) {
     const { color, shadow, box } = await studio.shoot(name, { scale });
-    await store('quarry', name.slice(2), await trimmed(await sharp(shadow).composite([{ input: color }]).png().toBuffer(), box, scale, { faint: 7 }));
+    await store('quarry', name.slice(2), await trimmed(await sharp(await faded(shadow, Math.round(box[2] * scale), Math.round(box[3] * scale))).composite([{ input: color }]).png().toBuffer(), box, scale, { faint: 7 }));
     console.log(name);
   }
   const stages = {};

@@ -16,3 +16,4 @@ app/macos/
 app/linux/
 app/windows/
 tools/.cache/
+tools/sound/originals/

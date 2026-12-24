@@ -25,7 +25,7 @@ The road to a full game, in milestones. A box is ticked when the work is in `mai
 
 - [x] Flutter app with Flame, built and published to GitHub Pages by CI
 - [x] Sprites drawn by scripts in `tools/art`
-- [x] Sounds and music synthesised by scripts in `tools/sound`
+- [x] Sounds cut from real recordings and music played by people, by the script in `tools/sound`
 - [x] Isometric map: pan, zoom, tap, place, move
 - [x] Quarry screen with animated slides
 - [x] Sow, water and harvest from the map

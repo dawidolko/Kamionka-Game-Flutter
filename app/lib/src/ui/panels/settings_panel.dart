@@ -200,6 +200,8 @@ class _SettingsPanelState extends ConsumerState<SettingsPanel> {
         _heading('about.title'),
         Text(t('about.text'), style: Lettering.text),
         const SizedBox(height: 10),
+        Text(t('about.sound'), style: Lettering.small),
+        const SizedBox(height: 10),
         Wrap(
           spacing: 10,
           runSpacing: 6,
