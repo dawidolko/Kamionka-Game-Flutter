@@ -1,14 +1,32 @@
 ---
 name: art-render
-description: Draws or changes sprites of Kamionka with the SVG scripts and packs the sheets. Use for 'draw', 'new sprite', 'change the look of', 'rebuild the art'.
+description: Models, changes or renders pictures of Kamionka with the three.js scenes and packs the sheets. Use for 'draw', 'new sprite', 'change the look of', 'rebuild the art'.
 ---
 
-# Draw the art
+# Render the art
 
-- Rules of the style: `docs/art-direction.md`. No downloaded pictures, no image generators.
-- Sources: `tools/art/src/` - `iso.mjs` (projection, blocks, roofs, the paint filter), `materials.mjs` (stone, brick, planks, thatch), `buildings.mjs`, `nature.mjs`, `crops.mjs`, `quarry.mjs`, `rocks.mjs`, `icons.mjs`, `portraits.mjs`.
-- `cd tools && npm install`, then `npm run art` for the sheets, `npm run icon` for the mark of the game, `node art/scene.mjs` for the composed village.
-- A sprite is anchored on the back corner of its lowest tile. Draw it with `block`, `wallLeft`, `wallRight` and `roofX`, and the anchor is right by itself.
-- Same input, same output: use `seeded(n)`, never `Math.random()`.
-- Always look at the sheet afterwards: cut edges, holes between walls and roof, a missing shade on the right side.
-- Commit the script and its output together.
+- Rules of the style: `docs/art-direction.md`. The models are ours. Surfaces come only from Poly Haven or ambientCG under CC0: add the name to `tools/art/surfaces.json` and to `docs/credits.md`. No finished pictures or models of others, no image generators.
+- `cd tools && npm install && npm run surfaces` once. It needs a headless Chromium: `npx playwright-core install chromium-headless-shell`, or `KAMIONKA_BROWSER` with a path.
+
+## Where things are
+
+`tools/art/src/`:
+
+- `catalogue.mjs`: the name of every frame, its scene and the box it is cut from.
+- `houses`, `workshops`, `decor`, `nature`, `crops`, `animals`, `wagon`, `quarry`: the map. `rocks`, `goods`, `signs`, `faces`: the interface. `ground`, `textures`: what tiles. `views`: the title and the mark.
+- `tile` (places on the map), `shapes`, `blob`, `roofs`, `walls`, `plants`, `props`: parts to build with. `surfaces`: materials by name. `stage`: cameras and light.
+
+## Steps
+
+1. Write a function that returns `group(...)`. Place parts with `at(x, y, z)` in tiles and units of height; the anchor is the back corner of the lowest tile.
+2. Look at it alone: `node art/look.mjs /tmp/look.png 2 b_mill b_kiln`. `WINTER=1` lays snow.
+3. `npm run art b_mill` renders one picture and packs the sheets again, `npm run art b_` a whole group, `npm run art` everything.
+4. `npm run views` for the title and the sharing picture, `npm run icon` for the mark.
+5. A warning that a picture touches its box means that its box in `catalogue.mjs` is too small.
+
+## Rules
+
+- Same input, same output: `seeded(n)`, never `Math.random()`.
+- Look at the picture at double size and next to its neighbours: outline, holes between walls and roof, parts that float, shadows cut off.
+- All pictures together stay under 5 MB and no sheet is wider than 4096 pixels.
+- Commit the scene and its pictures together.

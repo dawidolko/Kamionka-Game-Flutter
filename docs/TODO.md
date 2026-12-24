@@ -24,7 +24,7 @@ The road to a full game, in milestones. A box is ticked when the work is in `mai
 ## M1 First playable web build
 
 - [x] Flutter app with Flame, built and published to GitHub Pages by CI
-- [x] Sprites drawn by scripts in `tools/art`
+- [x] Pictures rendered from 3D scenes by the scripts in `tools/art`
 - [x] Sounds cut from real recordings and music played by people, by the script in `tools/sound`
 - [x] Isometric map: pan, zoom, tap, place, move
 - [x] Quarry screen with animated slides
@@ -71,7 +71,8 @@ The road to a full game, in milestones. A box is ticked when the work is in `mai
 - [ ] More uses for agates and amethysts
 - [x] Animals that walk in the yard
 - [ ] People on the paths
-- [ ] Snow on the roofs in winter, blossom in spring
+- [x] Snow on the roofs in winter
+- [ ] Blossom in spring
 - [ ] Second crop slot of the year: greenhouse
 - [ ] Orchard: trees that bear fruit again
 - [ ] Fish pond in the flooded part of the quarry

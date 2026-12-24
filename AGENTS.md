@@ -7,7 +7,7 @@ A farm-and-quarry game in Dart and Flutter, web first, live at https://kamionka.
 - `packages/kamionka_rules` holds every rule in pure Dart. It never reads a clock and never uses `Random`: time is a parameter, chance is the `Rng` in the save.
 - Numbers live in `data/balance/*.json`, never in code.
 - English code, commits and docs. Every string a player sees goes through the language files, Polish and English with the same keys.
-- Name, art and texts are the project's own. Copy nothing from other games. Sounds and music are real recordings under CC0, CC BY or in the public domain: each one is listed in `tools/sound/sources.json` and its author is named in the settings of the game.
+- Name, texts, models and pictures are the project's own. Copy nothing from other games. The surfaces of the models are CC0 photographs from Poly Haven: each one is listed in `tools/art/surfaces.json` and `docs/credits.md`. Sounds and music are real recordings under CC0, CC BY or in the public domain: each one is listed in `tools/sound/sources.json` and its author is named in the settings of the game.
 - No real money, ads, trackers or accounts.
 - One header comment per file that says what it is for.
 - `docs/TODO.md` and `CHANGELOG.md` tell the truth: tick a task only when a CI run proves it.
@@ -19,7 +19,7 @@ A farm-and-quarry game in Dart and Flutter, web first, live at https://kamionka.
 - `flutter analyze --fatal-infos`
 - `cd packages/kamionka_rules && dart test`, and `dart run tool/simulate.dart 14 1` after a balance change
 - `cd app && flutter test`, `flutter run -d chrome`
-- `cd tools && npm run art`, `npm run icon`, `npm run sound`
+- `cd tools && npm run surfaces` once, then `npm run art`, `npm run views`, `npm run icon`, `npm run sound`
 
 No SDK at hand: push to the branch `work`, CI does all of it and leaves the formatter's patch as an artefact. A green push to `main` publishes the game.
 

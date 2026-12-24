@@ -44,11 +44,11 @@ The neighbours, the league and the guilds are run by the computer, and the game 
 | [`data/`](data) | Every number of the game as JSON |
 | [`packages/kamionka_rules/`](packages/kamionka_rules) | All rules in pure Dart. Time is a parameter and chance is in the save, so every run can be repeated |
 | [`app/`](app) | Flutter and Flame: map, quarry, panels, sound, texts |
-| [`tools/art/`](tools/art) | Scripts that draw every sprite as SVG and pack the sheets |
+| [`tools/art/`](tools/art) | Small 3D scenes in three.js that render every picture and pack the sheets |
 | [`tools/sound/`](tools/sound) | A script that cuts every sound out of real recordings, with their sources |
-| [`docs/`](docs) | [Design](docs/game-design.md), [economy](docs/economy.md), [art direction](docs/art-direction.md), [architecture](docs/architecture.md) |
+| [`docs/`](docs) | [Design](docs/game-design.md), [economy](docs/economy.md), [art direction](docs/art-direction.md), [architecture](docs/architecture.md), [credits](docs/credits.md) |
 
-Name, art, texts and numbers are the project's own. The music is [Village Consort](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1700007) and [Midnight Tale](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1900004) by Kevin MacLeod (incompetech.com), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The sounds are cut from recordings by Gravity Sound and the Work With Sounds project (CC BY 4.0) and by stephan (public domain); [`tools/sound/sources.json`](tools/sound/sources.json) lists each of them. The fonts are Podkova and Alegreya Sans under the SIL Open Font License.
+Name, models, texts and numbers are the project's own. The surfaces of the models are CC0 photographs from [Poly Haven](https://polyhaven.com/); [`docs/credits.md`](docs/credits.md) lists each of them. The music is [Village Consort](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1700007) and [Midnight Tale](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1900004) by Kevin MacLeod (incompetech.com), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The sounds are cut from recordings by Gravity Sound and the Work With Sounds project (CC BY 4.0) and by stephan (public domain); [`tools/sound/sources.json`](tools/sound/sources.json) lists each of them. The fonts are Podkova and Alegreya Sans under the SIL Open Font License.
 
 ## Getting Started
 
@@ -69,12 +69,15 @@ cd packages/kamionka_rules && dart test && dart run tool/simulate.dart 14 1
 cd ../../app && flutter test
 ```
 
-Art is generated, and sound is cut from recordings that the script fetches once. To make them again you need Node 22 or newer and ffmpeg:
+Pictures are rendered from 3D scenes, and sound is cut from recordings. The scripts fetch surfaces and recordings once. To make them again you need Node 22 or newer, a headless Chromium and ffmpeg:
 
 ```bash
 cd tools
 npm install
+npx playwright-core install chromium-headless-shell
+npm run surfaces
 npm run art
+npm run views
 npm run sound
 ```
 

@@ -6,12 +6,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- The whole game looks new. Buildings, crops, trees, animals, rocks, goods, signs and faces are small 3D models with photographed surfaces, soft sun and real shadows, instead of drawings with ink outlines.
+- The meadow, the road and the quarry have real surfaces, and the title screen shows the village.
+- Panels, buttons and the dock are painted boards, white cards and green buttons. What is ready, chosen or focused has a rim, nothing else has.
+- Autumn turns the trees and the grass and leaves stones alone.
 - A link to the game shows the title screen instead of the icon.
 - Every sound and both tunes are new. Strikes, falling rocks, hammers, coins, shovels, water and bells are cut from real recordings, common ones in several takes. The music is played by a consort of guitar and recorders by day and a guitar and lute by night. The computed sounds are gone.
 - Sounds are levelled by how loud they are heard, and everything goes quiet when the game is out of sight.
 
 ### Added
 
+- Winter lays snow on roofs, trees and the quarry.
+- Windows and fires shine at night.
+- Trees of more kinds and sizes, and a fence around the farm.
+- A list of everything the game borrows, in `docs/credits.md`.
 - The sound of the place: hens by day, a fire and crickets by night. It follows the volume of sounds.
 - The authors of the music and the recordings are named in the settings.
 

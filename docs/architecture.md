@@ -4,7 +4,7 @@
 data/                     balance tables (JSON) as an asset package
 packages/kamionka_rules/  every rule of the game, pure Dart
 app/                      Flutter and Flame: map, quarry, panels, sound
-tools/                    Node scripts that draw the art and cut the sound from recordings
+tools/                    Node scripts that render the art from 3D scenes and cut the sound from recordings
 ```
 
 The arrows go one way: `app` knows `kamionka_rules` and `kamionka_data`; the rules know nothing about Flutter, files or the clock.
@@ -22,6 +22,7 @@ The arrows go one way: `app` knows `kamionka_rules` and `kamionka_data`; the rul
 - `state/game.dart` holds the only `GameController`. It runs the clock, saves one second after a change, and sends notices to the screens. Panels call `act((engine, now) => ...)`.
 - The engine changes in place, so every change publishes a new `GameView` around it.
 - `world/` is the map as a Flame game. It reads a `FarmScene` and a `Moment` and draws; it never changes the state. The same map shows the player's farm and a visited one.
+- `art/atlas.dart` loads the sheets. Shadows and lit windows are sheets of their own, drawn below everything that stands and over the dark of the night. The winter sheets are fetched the first time winter comes.
 - `quarry/rock_face.dart` plays the `StrikeResult` of the engine step by step. The engine has already finished when the first rock starts to fall, so closing the tab in the middle loses nothing.
 - `ui/` holds the screens, `ui/panels/` one file per panel, `ui/glaze.dart` the shared parts.
 - `web/` has the page, a small bridge for browser functions, and a service worker that asks the network first.
