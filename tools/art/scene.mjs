@@ -1,67 +1,64 @@
 /**
- * Composes a village from the sprites for the README banner and the sharing
- * image: `node art/scene.mjs`. It is art, not a screenshot of the game.
+ * Puts the rendered pictures together the way the game does, without the game:
+ * `node art/scene.mjs out.png 1440 900 0.95`. For looking at the art; the game
+ * itself is drawn by app/lib/src/world.
  */
-import { mkdir, readFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { sharp } from './src/sharp.mjs';
-import { iso, seeded } from './src/iso.mjs';
+import sharp from 'sharp';
+import { seeded } from './src/random.mjs';
 
-const root = fileURLToPath(new URL('../../', import.meta.url));
-const art = `${root}app/assets/art/`;
-const world = JSON.parse(await readFile(`${art}world.json`, 'utf8'));
-const quarry = JSON.parse(await readFile(`${art}quarry.json`, 'utf8'));
+const cache = fileURLToPath(new URL('../.cache/pictures/', import.meta.url));
+const iso = (x, y) => [(x - y) * 48, (x + y) * 24];
+const [file, width = 1440, height = 900, zoom = 0.95, fx = 11, fy = 10.4] = process.argv.slice(2).map((v, i) => (i ? Number(v) : v));
 
 const things = [
-  ['b_house2', 10, 8], ['b_barn1', 13, 8], ['b_board', 8, 11], ['b_cutter', 8, 5], ['b_kiln', 10, 3], ['b_mill', 13, 4], ['b_coop', 16, 8], ['b_bakery', 16, 5], ['b_weaver', 5, 10], ['b_apiary', 5, 13],
-  ['b_goats', 16, 12], ['b_smithy', 13, 1], ['b_house1', 2, 12], ['b_fold', 8, 17], ['b_fountain', 11, 18], ['b_dairy', 18, 2],
-  ...[[11, 11, 'wheat_ripe'], [13, 11, 'sunflower_ripe'], [11, 13, 'lavender_ripe'], [13, 13, 'pumpkin_ripe'], [8, 14, 'cabbage_ripe'], [11, 15, 'flax_ripe'], [13, 15, 'wheat_ripe'], [15, 15, 'beet_ripe'], [5, 16, 'potato_ripe']].flatMap(([x, y, crop]) => [['f_soil', x, y], [`c_${crop}`, x, y]]),
-  ['b_linden', 8, 8], ['b_flowers', 12, 8], ['b_well', 12, 10], ['b_apple', 15, 10], ['b_apple', 15, 11], ['b_hay', 15, 9], ['b_scarecrow', 10, 13], ['b_lantern', 10, 10], ['b_bench', 9, 10], ['b_statue', 11, 6], ['b_dovecote', 15, 13],
-  ...Array.from({ length: 13 }, (_, i) => ['b_path', 8 + i, 10]).filter(([, x]) => ![9, 10, 12, 15, 16, 17].includes(x)),
-  ...Array.from({ length: 6 }, (_, i) => ['b_path', 10, 14 + i]),
+  ['b_house2', 10, 8], ['b_barn1', 13, 8], ['b_mill', 13, 5], ['b_linden', 9, 8], ['b_apple', 12, 8],
+  ...[[10, 11], [12, 11], [10, 13]].flatMap(([x, y]) => [['f_soil', x, y], ['c_wheat_ripe', x, y]]), ['f_soilWet', 12, 13], ['f_sprout', 12, 13],
+  ...[8, 10, 12, 14].flatMap((v) => [['n_fenceX', v, 16], ['n_fenceY', 16, v]]),
 ];
-const size = { b_fountain: 2 };
-const spanOf = (name) => (name.startsWith('b_') && !['b_linden', 'b_flowers', 'b_well', 'b_apple', 'b_hay', 'b_scarecrow', 'b_lantern', 'b_bench', 'b_statue', 'b_dovecote', 'b_path', 'b_wall'].includes(name) ? 2 : /^[fc]_/.test(name) ? 2 : (size[name] ?? 1));
-
+const span = (name) => (/^(b_(linden|apple|flowers|well)|n_)/.test(name) ? 1 : 2);
+const flat = (name) => /^(f_soil|n_grass|n_meadow|n_pebbles|b_path)/.test(name);
 const rng = seeded(12);
-const taken = (x, y) => things.some(([name, tx, ty]) => x > tx - 1.1 && x < tx + spanOf(name) + 0.2 && y > ty - 1.1 && y < ty + spanOf(name) + 0.2) || (x < 8.6 && y < 8.6);
-for (let i = 0; i < 700; i++) {
-  const [x, y] = [rng.range(-14, 34), rng.range(-14, 34)];
-  if (taken(x, y)) continue;
-  const inside = x > 1 && y > 1 && x < 20 && y < 20;
-  const kinds = inside ? ['n_grassA', 'n_grassB', 'n_meadow', 'n_pebbles', 'n_grassA'] : ['n_oak', 'n_birch', 'n_pine', 'n_pine', 'n_oak', 'n_bush', 'n_berryBush', 'n_grassA', 'n_meadow', 'n_boulder'];
-  things.push([rng.pick(kinds), x, y]);
+for (let i = 0; i < 900; i++) {
+  const [x, y] = [rng.range(-13, 33), rng.range(-13, 33)];
+  const inside = x > 7.4 && y > 7.4 && x < 16.2 && y < 16.2;
+  if (inside || (x < 7.5 && y < 7.5 && x > -4 && y > -4)) continue;
+  things.push([rng.pick(rng() < 0.6 ? ['n_oak', 'n_birch', 'n_pine', 'n_pine', 'n_oak', 'n_bush'] : ['n_grassA', 'n_grassB', 'n_meadow', 'n_boulder', 'n_bush']), x, y]);
 }
+for (let i = 0; i < 40; i++) things.push([rng.pick(['n_grassA', 'n_grassB', 'n_meadow']), rng.range(8, 15.5), rng.range(8, 15.5)]);
 
-export async function scene(width, height, focus, zoom, file) {
-  const scale = zoom * world.scale;
-  const [fx, fy] = iso(...focus);
-  const layers = [];
-  const place = async (input, w, h, ox, oy, x, y, from) => {
-    const [sx, sy] = iso(x, y);
-    const left = Math.round((sx + ox - fx) * scale + width / 2);
-    const top = Math.round((sy + oy - fy) * scale + height / 2);
-    const [pw, ph] = [Math.max(1, Math.round((w / from) * scale)), Math.max(1, Math.round((h / from) * scale))];
-    const [cutX, cutY] = [Math.max(0, -left), Math.max(0, -top)];
-    const [visW, visH] = [Math.min(pw - cutX, width - left - cutX), Math.min(ph - cutY, height - top - cutY)];
-    if (visW <= 0 || visH <= 0) return;
-    const picture = await sharp(input).resize(pw, ph).extract({ left: cutX, top: cutY, width: visW, height: visH }).png().toBuffer();
-    layers.push({ input: picture, left: left + cutX, top: top + cutY });
-  };
-  const [qw, qh, qx, qy] = quarry.stages.quarry3;
-  await place(`${art}quarry3.webp`, qw, qh, qx, qy, 0, 0, quarry.scale);
-  const order = (name, x, y) => (/^(f_|b_path)/.test(name) ? -1000 : 0) + x + y + spanOf(name);
-  for (const [name, x, y] of [...things].sort((a, b) => order(...a) - order(...b))) {
-    const [sx, sy, w, h, ox, oy] = world.frames[name];
-    const cut = await sharp(`${art}world.webp`).extract({ left: sx, top: sy, width: w, height: h }).png().toBuffer();
-    await place(cut, w, h, ox, oy, x, y, world.scale);
+const pictures = new Map();
+async function picture(kind, name, scale) {
+  const key = `${kind}/${name}`;
+  if (!pictures.has(key)) {
+    pictures.set(key, readFile(`${cache}${key}.png`).then(async (pixels) => {
+      const about = JSON.parse(await readFile(`${cache}${key}.json`, 'utf8'));
+      const [w, h] = [about.width, about.height].map((v) => Math.max(1, Math.round((v / scale) * zoom)));
+      return { pixels: await sharp(pixels).resize(w, h).png().toBuffer(), w, h, offset: about.offset };
+    }).catch(() => null));
   }
-  const blotches = Array.from({ length: 160 }, () => `<ellipse cx="${rng() * width}" cy="${rng() * height}" rx="${rng.range(40, 190)}" ry="${rng.range(18, 80)}" fill="${rng() < 0.5 ? '#b9cc74' : '#8fa653'}" opacity="0.22"/>`).join('');
-  const ground = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><defs><filter id="b"><feGaussianBlur stdDeviation="14"/></filter><linearGradient id="g" x2="0" y2="1"><stop stop-color="#9db45c"/><stop offset="1" stop-color="#a9c067"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/><g filter="url(#b)">${blotches}</g></svg>`;
-  await sharp(Buffer.from(ground)).composite(layers).toFile(file);
+  return pictures.get(key);
 }
+const [cx, cy] = iso(fx, fy);
+const layers = [];
+async function lay(kind, scale, [name, x, y]) {
+  const p = await picture(kind, name, scale);
+  if (!p) return;
+  const [sx, sy] = iso(x, y);
+  const [left, top] = [Math.round((sx + p.offset[0] - cx) * zoom + width / 2), Math.round((sy + p.offset[1] - cy) * zoom + height / 2)];
+  const [a, b] = [Math.max(0, -left), Math.max(0, -top)];
+  const [w, h] = [Math.min(p.w - a, width - left - a), Math.min(p.h - b, height - top - b)];
+  if (w <= 0 || h <= 0) return;
+  const input = a || b || w < p.w || h < p.h ? await sharp(p.pixels).extract({ left: a, top: b, width: w, height: h }).png().toBuffer() : p.pixels;
+  layers.push({ input, left: left + a, top: top + b });
+}
+const depth = ([name, x, y]) => x + y + (/fence/.test(name) ? 1 : span(name)) + (name.startsWith('c_') ? 0.01 : 0);
+const sorted = [...things].sort((a, b) => depth(a) - depth(b));
+for (const thing of sorted) if (/^f_soil/.test(thing[0])) await lay('color', 2, thing);
+for (const thing of sorted) await lay('shadow', 1, thing);
+for (const thing of sorted) if (flat(thing[0]) && !/^f_soil/.test(thing[0])) await lay('color', 2, thing);
+for (const thing of sorted) if (!flat(thing[0])) await lay('color', 2, thing);
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  await mkdir(`${root}docs/readme`, { recursive: true });
-  await scene(1600, 760, [10.2, 9.4], 0.62, `${root}docs/readme/village.webp`);
-}
+const tile = await sharp(`${cache}ground/g_meadow.png`).resize(Math.round(576 * zoom), Math.round(288 * zoom)).png().toBuffer();
+await sharp({ create: { width, height, channels: 4, background: '#8fae52' } }).composite([{ input: tile, tile: true }, ...layers]).png().toFile(file);

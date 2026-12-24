@@ -1,37 +1,128 @@
-/** The pieces of the rock face, 64 x 64 units, each with its own outline so they differ without colour. */
-import { INK, darken, ellipse, inked, lighten, line, path, poly } from './iso.mjs';
+/**
+ * The pieces of the rock face. Each has an outline and a surface of its own, so
+ * they can be told apart without colour: a triple lump, a heap of pebbles, a soft
+ * roll, a sharp blade, a cube with a fossil, a banded slab, a cluster of bubbles,
+ * a sliced disc, a crown of crystals and a keg.
+ */
+import * as T from 'three';
+import { group, put, seeded } from './tile.mjs';
+import { ball, mesh, shadeOf, stance, swarm, tube } from './shapes.mjs';
+import { common, half, joined, noise3, orb, rough3, skin, slab } from './blob.mjs';
+import { barrel, stone } from './props.mjs';
+import { chalk, clay, plain, surface } from './surfaces.mjs';
 
-const OUT = inked(2.2, 0.9);
-const facet = (d, fill, opacity = 1) => path(d, fill, `opacity="${opacity}"`);
+const v = (x, y, z) => new T.Vector3(x, y, z);
+const lay = (part, x, y, z, turn = [0, 0, 0]) => { part.position.set(x, y, z); part.rotation.set(...turn); return part; };
+const painted = (options) => plain('#ffffff', { rough: 0.8, colors: true, ...options });
 
-/** A chunk with a lit upper left, a dark lower right and a soft edge. */
-const chunk = (outline, base, facets) => path(outline, base, OUT) + facets + path(outline, 'none', OUT);
+function rubble() {
+  const rock = (tone) => surface('rock_boulder_dry', tone, { size: 44, depth: 1.1, hue: 0.3, bump: 1.4 });
+  return group(lay(stone(17, 11, rock('#a8a196'), { squash: 0.85, facets: 11 }), -9, 11, -2), lay(stone(14, 12, rock('#c0b8a8'), { squash: 0.8, facets: 11 }), 13, 9, 3), lay(stone(13, 13, rock('#b3aa9b'), { squash: 0.85, facets: 11 }), 2, 25, -3));
+}
 
-export const rocks = {
-  rubble: () => chunk('M8 22 q2 -14 17 -16 l16 1 q15 3 16 17 l1 14 q-3 18 -18 20 l-18 0 q-15 -2 -16 -18z', '#a59c8c',
-    facet('M10 22 q3 -12 15 -14 l14 1 q8 2 11 8 l-14 7 l-20 2z', '#cfc7b4') + facet('M10 24 l12 2 l-3 20 l-6 4 q-4 -6 -4 -14z', '#b9b0a0') + facet('M36 24 l16 -7 q4 6 4 12 l0 10 q-3 14 -14 17 l-9 -12z', '#857c72') + facet('M22 26 l14 -2 l-3 20 l-14 2z', '#aea593')) +
-    line([[21, 27], [18, 46], [24, 56]], 1.6, INK, 0.5) + line([[36, 24], [33, 44], [42, 56]], 1.6, INK, 0.5) + line([[21, 27], [36, 24], [51, 17]], 1.6, INK, 0.5) + ellipse(22, 14, 6, 2, '#f1ead6', 'opacity="0.8"'),
-  gravel: () => [[17, 17, 12, '#c9b48e'], [41, 15, 11, '#a8a294'], [31, 31, 12, '#ddcba6'], [50, 34, 10, '#b98f6a'], [13, 38, 10, '#98948c'], [30, 50, 11, '#b9a988'], [48, 52, 9, '#cfc6b2'], [13, 54, 7, '#c08d63']].map(([x, y, r, c]) => ellipse(x, y, r, r * 0.86, c, inked(2, 0.85)) + ellipse(x + r * 0.2, y + r * 0.25, r * 0.7, r * 0.5, darken(c, 0.25), 'opacity="0.55"') + ellipse(x - r * 0.25, y - r * 0.3, r * 0.5, r * 0.3, lighten(c, 0.6))).join(''),
-  clay: () => chunk('M6 36 q-2 -14 9 -19 q4 -11 18 -10 q12 -2 17 8 q11 5 9 19 q3 14 -9 19 q-8 7 -20 4 q-14 3 -19 -6 q-6 -5 -5 -15z', '#c0694a',
-    facet('M10 34 q0 -11 10 -15 q5 -9 15 -8 q8 0 12 6 q-14 2 -20 10 q-6 8 -17 7z', '#dd8f68') + facet('M57 34 q2 13 -9 18 q-8 6 -18 4 q14 -5 17 -14 q3 -8 10 -8z', '#964a37')) +
-    path('M15 40 q9 5 18 -1 M27 24 q9 4 17 -2 M36 49 q8 0 12 -6', 'none', `stroke="${INK}" stroke-width="1.800" stroke-linecap="round" opacity="0.45"`) + ellipse(24, 16, 6, 2.4, '#f6bd9a', 'opacity="0.9"'),
-  flint: () => chunk('M6 30 L18 8 L34 5 L52 14 L59 36 L46 57 L24 59 L9 47z', '#4b5264',
-    facet('M18 8 L34 5 L30 24 L14 32 L6 30z', '#8b95ab') + facet('M34 5 L52 14 L44 30 L30 24z', '#6c768d') + facet('M14 32 L30 24 L34 44 L24 59 L9 47z', '#5d667c') + facet('M44 30 L52 14 L59 36 L46 57 L34 44z', '#343a4b') + facet('M30 24 L44 30 L34 44z', '#a9b4c8')) +
-    line([[18, 8], [30, 24], [34, 44], [24, 59]], 1.5, INK, 0.55) + line([[30, 24], [44, 30], [34, 44]], 1.5, INK, 0.55) + line([[44, 30], [52, 14]], 1.5, INK, 0.55) + path('M15 22 L27 12', 'none', 'stroke="#e6edf7" stroke-width="2.400" stroke-linecap="round"'),
-  limestone: () => chunk('M6 14 q0 -6 6 -7 l38 -1 q8 0 8 7 l1 36 q0 8 -7 9 l-39 1 q-7 0 -7 -8z', '#e6d8b4',
-    facet('M8 15 q0 -6 6 -6 l36 -1 q6 0 6 5 l-6 6 l-36 1z', '#fbf3da') + facet('M50 19 l6 -6 l1 36 q0 7 -6 8 l-3 -8z', '#c3b18a') + facet('M10 50 l38 -2 l3 8 l-38 1 q-6 0 -6 -5z', '#cdbb93')) +
-    path('M31 45 q-13 -1 -13 -12 q1 -10 12 -10 q9 1 9 9 q-1 7 -8 7 q-6 -1 -5 -6 q1 -4 5 -3', 'none', `stroke="#9c855a" stroke-width="2.800" stroke-linecap="round"`) + path('M20 28 l3 2 M24 23.500 l2 3 M31 22 l0 4 M38 26 l-3 3 M40 33 l-4 0 M37 40 l-3 -3 M29 44 l0 -4 M21 39 l3 -2', 'none', 'stroke="#9c855a" stroke-width="1.500"'),
-  ironOre: () => chunk('M7 26 L16 9 L38 5 L56 17 L60 40 L46 57 L20 58 L6 44z', '#7a4638',
-    facet('M16 9 L38 5 L34 20 L12 30 L7 26z', '#b0705a') + facet('M38 5 L56 17 L50 32 L34 20z', '#90564a') + facet('M50 32 L56 17 L60 40 L46 57 L38 44z', '#54302c')) +
-    path('M9 35 L28 26 L47 35 L59 32 M8 45 L27 37 L42 47 L56 44', 'none', 'stroke="#3d3f4c" stroke-width="6" stroke-linejoin="round"') + path('M9 33 L28 24 L47 33 L58 30 M9 43 L27 35 L42 45 L54 42', 'none', 'stroke="#c9d0dc" stroke-width="2.600" stroke-linejoin="round" stroke-linecap="round"') + ellipse(22, 13, 5, 1.8, '#e3a68b', 'opacity="0.9"'),
-  copperOre: () => chunk('M9 18 q6 -13 22 -13 q19 -1 25 13 q6 12 2 24 q-5 16 -24 17 q-20 2 -26 -13 q-5 -14 1 -28z', '#3f8175',
-    facet('M12 20 q6 -11 19 -11 q12 -1 18 6 q-18 2 -24 14 q-8 4 -15 0z', '#76b8a4') + facet('M57 24 q4 10 0 19 q-6 12 -20 13 q14 -10 15 -22z', '#2a5a58')) +
-    [[22, 32, 8], [40, 24, 7], [38, 44, 9], [18, 47, 5]].map(([x, y, r]) => path(`M${x - r} ${y} l${r * 0.5} ${-r * 0.8} l${r} ${-r * 0.1} l${r * 0.6} ${r * 0.8} l${-r * 0.5} ${r * 0.8} l${-r * 1.1} ${r * 0.1}z`, '#d9793d', inked(1.6, 0.85)) + path(`M${x - r * 0.5} ${y - r * 0.4} l${r * 0.7} ${-r * 0.2}`, 'none', 'stroke="#ffd0a0" stroke-width="2.200" stroke-linecap="round"')).join(''),
-  agate: () => chunk('M7 32 q0 -20 17 -25 q22 -5 31 11 q8 17 -3 31 q-12 13 -30 9 q-15 -6 -15 -26z', '#8a6a5c', '') +
-    [[25, 23, '#f1d9b2'], [21, 19, '#d77a4a'], [17.5, 15.5, '#f8ecd0'], [14, 12, '#c2543f'], [10.5, 8.5, '#f6d49a'], [6.5, 5, '#fbf6ea']].map(([rx, ry, c]) => path(`M${32 - rx} 32 q${rx * 0.1} ${-ry * 1.1} ${rx} ${-ry} q${rx * 0.95} ${ry * 0.1} ${rx} ${ry} q${-rx * 0.05} ${ry * 1.05} ${-rx} ${ry} q${-rx * 0.95} ${-ry * 0.05} ${-rx} ${-ry}z`, c, inked(0.9, 0.4))).join('') + path('M17 24 q5 -8 14 -9', 'none', 'stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="0.8"'),
-  amethyst: () => chunk('M8 44 q-2 10 9 13 q15 5 32 0 q9 -4 7 -14 q-8 -9 -24 -9 q-17 1 -24 10z', '#6f6675', facet('M12 45 q8 -7 20 -7 q13 0 20 6 q-18 5 -40 1z', '#938a99')) +
-    [[18, 46, 8, 26, -18], [47, 46, 8, 24, 20], [32, 48, 11, 40, 0], [24, 50, 7, 20, -8], [42, 50, 7, 18, 10]].map(([x, y, w, h, r]) => `<g transform="translate(${x} ${y}) rotate(${r})">${poly([[-w / 2, 0], [-w / 2, -h * 0.72], [0, -h], [w / 2, -h * 0.72], [w / 2, 0]], '#8d5fc4', inked(1.8, 0.85))}${poly([[-w / 2 + 0.8, 0], [-w / 2 + 0.8, -h * 0.7], [0, -h * 0.96], [-0.4, 0]], '#c9a5ee')}${poly([[w * 0.18, 0], [w * 0.18, -h * 0.8], [w / 2 - 0.8, -h * 0.7], [w / 2 - 0.8, 0]], '#6a3f9e')}</g>`).join('') + path('M29 22 l0 14', 'none', 'stroke="#fff" stroke-width="2.200" stroke-linecap="round" opacity="0.85"'),
-  keg: () => path('M12 14 q20 -9 40 0 q8 18 0 37 q-20 9 -40 0 q-8 -18 0 -37z', '#b0673a', OUT) + facet('M14 16 q3 -2 7 -3 q-6 19 0 40 q-4 -1 -7 -3 q-7 -17 0 -34z', '#d99560') + facet('M50 16 q7 17 0 34 q-4 2 -8 3 q6 -20 0 -40 q5 1 8 3z', '#7b4329') +
-    path('M9.500 23 q22 8 45 0 M9.500 43 q22 8 45 0', 'none', `stroke="${INK}" stroke-width="7"`) + path('M9.500 22.500 q22 8 45 0 M9.500 42.500 q22 8 45 0', 'none', 'stroke="#8a92a3" stroke-width="4"') + ellipse(32, 12, 19, 5.5, '#8a4f30', inked(1.8, 0.85)) +
-    path('M33 12 q-1 -7 6 -8 q6 -1 7 -4', 'none', 'stroke="#e9d9b0" stroke-width="2.600" stroke-linecap="round"') + path('M46 0 l2 4 l4 1 l-4 2 l-1 4 l-3 -4 l-4 0 l3 -3z', '#ffcf4a', inked(1, 0.7)) + path('M32 27 q8 8 5 12 q-2 3 -5 3 q-4 0 -5 -4 q-1 -3 2 -5 q1 3 3 2 q2 -3 0 -8z', '#ffcf4a', inked(1.2, 0.8)),
+function gravel() {
+  const rng = seeded(8);
+  const tones = ['#d9c096', '#8f8b84', '#e9ddc0', '#b98560', '#6f6c69', '#c9b48e'];
+  const list = [[0, 0, 7], [6, 0, 6], [6, 1.05, 6.2], [6, 2.1, 6], [6, 3.14, 6.4], [6, 4.2, 6], [6, 5.24, 6.2], [3, 0.6, 6.4, 1], [3, 2.7, 6.6, 1], [3, 4.8, 6.2, 1], [0, 0, 6, 2]].map(([far, a, r, floor = 0], i) => ({
+    matrix: stance(v(Math.cos(a) * far * 2.5, r * 0.75 + floor * 9, Math.sin(a) * far * 2.1), v(rng.range(-0.5, 0.5), 1, rng.range(-0.4, 0.4)), [r * 1.15, r * 0.82, r], rng() * 6), color: shadeOf(rng, [tones[i % 6]], 0.05),
+  }));
+  return swarm(new T.IcosahedronGeometry(1, 4), surface('rock_boulder_dry', '#ffffff', { size: 60, depth: 0.5, hue: 0.1, bump: 0.4, rough: 0.55 }), list);
+}
+
+const claySurface = () => clay('#c26a45');
+function clayLump() {
+  const body = joined([orb(-9, 11, 0, 12), orb(9, 10, 2, 12), orb(1, 19, -2, 12), orb(16, 7, 6, 6), orb(-15, 6, 7, 6)], 11);
+  const pressed = (x, y, z) => -Math.min(-body(x, y, z), ...[[-7, 21, 11, 5], [6, 13, 15, 5.5], [10, 25, 6, 4.5]].map(([a, b, c, r]) => Math.hypot(x - a, y - b, z - c) - r + 1.4)) + rough3(x / 9, y / 9, z / 9, 6, 2) * 0.7;
+  return skin((x, y, z) => Math.max(pressed(x, y, z), -y), [-26, -1, -18], [27, 34, 20], 0.7, claySurface());
+}
+
+/** A blade struck from a dark core: many small flake scars on a pointed leaf, pale crust on one flank. */
+function flint() {
+  const blade = (seed, long, wide) => {
+    const rng = seeded(seed);
+    const scars = [];
+    for (let i = 0; i < 26; i++) {
+      const up = (Math.floor(i / 2) + 0.5) / 13;
+      const reach = wide * Math.sin(Math.min(1, up * 1.02) * 2.75 + 0.36) ** 0.8;
+      scars.push([(i % 2 ? 1 : -1) * reach * rng.range(0.5, 0.72), up * long, 7 + 14, 14 + rng.range(-0.6, 1)]);
+    }
+    const outline = (x, y) => Math.abs(x) - wide * Math.max(0, Math.sin(Math.min(Math.PI, (y / long) * 2.75 + 0.36))) ** 0.8;
+    const body = (x, y, z) => {
+      const edge = outline(x, y) + noise3(y / 4, x > 0 ? 3 : 9, seed, 2) * 1.1;
+      let d = Math.max(edge * 0.5 + Math.abs(z) * 0.86, Math.abs(z) - 7, -y, y - long);
+      for (const [a, b, c, r] of scars) d = Math.max(d, (r - Math.hypot(x - a, (y - b) * 1.3, z - c)) * 0.8);
+      return d;
+    };
+    const tint = (x, y, z) => new T.Color(outline(x, y) > -2.8 - noise3(x / 5, y / 5, 1, 4) * 2 && x < 0 ? '#d8cdb4' : '#4a4f59').multiplyScalar(1 + noise3(x / 5, y / 3, z / 5, 4) * 0.16);
+    return skin(body, [-wide - 3, -1, -9], [wide + 3, long + 1, 9], 0.5, painted({ rough: 0.18 }), tint);
+  };
+  return group(lay(blade(3, 46, 14.5), 3, -1, 0, [-0.12, 0.25, -0.2]), lay(blade(8, 27, 9), -12, -1, 9, [-0.2, 0.3, 0.36]));
+}
+
+function limestone() {
+  const cube = slab(0, 17, 0, 18, 17, 15, 3);
+  const coil = (x, y) => { const [a, r] = [Math.atan2(y - 17, x), Math.hypot(x, y - 17)]; const turns = Math.log(Math.max(r, 0.6) / 1.2) / 0.36 - a / 1; const near = Math.abs(((turns / 6.2832) % 1 + 1) % 1 - 0.5) * 2; return r > 11.5 ? 0 : near ** 2 * 2 + 0.35 * Math.sin(a * 18) * near; };
+  const body = (x, y, z) => cube(x, y, z) + rough3(x / 8, y / 8, z / 8, 3, 3) * 1.6 - (z > 8 ? coil(x, y) : 0);
+  const tint = (x, y, z) => new T.Color('#efe1bd').lerp(new T.Color('#b98e58'), z > 12 && Math.hypot(x, y - 17) < 11.5 ? 0.75 - coil(x, y) * 0.3 : 0);
+  return skin(body, [-22, -2, -18], [22, 38, 21], 0.55, surface('marble_rock_01', '#ffffff', { size: 60, depth: 0.7, hue: 0.1, bump: 0.7, colors: true }), tint);
+}
+
+function ironOre() {
+  const wave = (x, y, z) => y + noise3(x / 13, 1, z / 13, 6) * 2.6;
+  const band = (x, y, z) => ((wave(x, y, z) / 8.4) % 1 + 1) % 1;
+  const step = (t) => { const k = Math.min(1, Math.max(0, Math.min(t, 0.55 - t) / 0.1 + 0.5)); return k * k * (3 - 2 * k); };
+  const cut = common([[0, -1, 0, 0], [1, 0.12, 0.25, 22], [-1, 0.2, 0.2, 21], [0.1, 1, 0.1, 27], [0.1, 0.15, 1, 14], [0, 0.2, -1, 13], [0.7, 0.6, 0.5, 26], [-0.7, 0.7, 0.4, 27]].map((p) => half(...p)), 1.5);
+  const body = (x, y, z) => cut(x, y, z) + rough3(x / 7, y / 7, z / 7, 3, 3) * 1.4 + 1.1 * step(band(x, y, z));
+  const tint = (x, y, z) => new T.Color('#9c3c27').lerp(new T.Color('#4b4e57'), step(band(x, y, z))).multiplyScalar(1 + noise3(x / 4, y / 2, z / 4, 8) * 0.12);
+  return skin(body, [-27, -1, -17], [27, 32, 19], 0.6, surface('rock_face', '#ffffff', { size: 50, depth: 0.5, hue: 0, bump: 0.8, colors: true, rough: 0.55 }), tint);
+}
+
+function copperOre() {
+  const rng = seeded(4);
+  const bubbles = [[0, 13, 0, 15]];
+  for (let i = 0; i < 64; i++) { const up = 1 - (i + 0.5) / 46; const a = i * 2.4; const f = Math.sqrt(Math.max(0, 1 - up * up)); bubbles.push([Math.cos(a) * f * 16, 13 + up * 15, Math.sin(a) * f * 15, rng.range(3, 5)]); }
+  const balls = joined(bubbles.map((b) => orb(...b)), 0.8);
+  const tint = (x, y, z) => { const t = 0.5 + 0.5 * Math.sin((x + y * 1.7 + z) * 0.55 + noise3(x / 6, y / 6, z / 6, 3) * 4); return new T.Color('#1f8468').lerp(new T.Color('#66c9a4'), t * 0.75); };
+  const nuggets = [[8, 20, 14.5, 4], [-10, 10, 16, 3.6], [15, 8, 11, 3.4], [-6, 26, 9, 3]].map(([x, y, z, r], i) => lay(stone(r + 1.4, 30 + i, plain('#d9814a', { rough: 0.28, metal: 0.5 }), { step: 0.6 }), x, y, z));
+  return group(skin((x, y, z) => Math.max(balls(x, y, z), -y), [-25, -1, -24], [25, 36, 24], 0.55, surface('rock_boulder_dry', '#ffffff', { size: 40, depth: 0.7, hue: 0, bump: 0.3, rough: 0.4, colors: true }), tint), nuggets);
+}
+
+function agate() {
+  const rings = [[1, '#7a5a4a'], [0.9, '#f3dcb4'], [0.79, '#c9552f'], [0.69, '#fbeccb'], [0.6, '#e08a4e'], [0.5, '#fff6e4'], [0.41, '#b8472c'], [0.32, '#f6d9b2']];
+  const outline = (k, z) => Array.from({ length: 60 }, (_, i) => { const a = (i / 60) * 6.2832; const r = 20 * k * (1 + noise3(Math.cos(a) * 1.2, Math.sin(a) * 1.2, k * 0.8, 6) * 0.2 * (1.2 - k * 0.3)); return new T.Vector2(Math.cos(a) * r, Math.sin(a) * r * 0.95 + z); });
+  const slice = rings.map(([k, tone], i) => {
+    const disc = mesh(new T.ExtrudeGeometry(new T.Shape(outline(k, 0)), { depth: i ? 0.5 : 9, bevelEnabled: true, bevelSize: i ? 0.2 : 1.4, bevelThickness: i ? 0.15 : 1.4, bevelSegments: 2 }), i ? plain(tone, { rough: 0.16 }) : surface('rock_boulder_dry', '#8d6b58', { size: 40, depth: 0.9, hue: 0.2 }));
+    disc.position.z = i ? 10 + i * 0.12 : 0;
+    return disc;
+  });
+  const rng = seeded(4);
+  const crystals = Array.from({ length: 34 }, () => { const a = rng() * 6.28; const r = Math.sqrt(rng()) * 6; return { matrix: stance(v(Math.cos(a) * r, Math.sin(a) * r, 11), v(rng.range(-0.5, 0.5), rng.range(-0.5, 0.5), 1), [2.1, 4.4, 2.1], rng() * 6), color: shadeOf(rng, ['#ffffff', '#e9dff0', '#d9c8e6'], 0.05) }; });
+  const all = group(slice, swarm(new T.ConeGeometry(1, 1, 6), plain('#ffffff', { rough: 0.1 }), crystals));
+  all.position.set(0, 20.5, -4);
+  all.rotation.set(-0.28, 0.12, 0.2);
+  return group(all, lay(stone(7, 3, surface('rock_boulder_dry', '#8d6b58', { size: 40, depth: 0.9, hue: 0.2 })), -8, 3, -4), lay(stone(6, 5, surface('rock_boulder_dry', '#8d6b58', { size: 40, depth: 0.9, hue: 0.2 })), 9, 3, -3));
+}
+
+const crystal = (long, wide) => {
+  const geometry = new T.CylinderGeometry(wide, wide * 0.92, long, 6, 1).toNonIndexed();
+  const tip = new T.ConeGeometry(wide, wide * 1.7, 6).toNonIndexed();
+  geometry.translate(0, long / 2, 0);
+  tip.translate(0, long + wide * 0.85, 0);
+  geometry.computeVertexNormals();
+  tip.computeVertexNormals();
+  return [geometry, tip];
 };
+export function amethystCrown(size = 1) {
+  const glassy = (tone) => plain(tone, { rough: 0.12 });
+  const parts = [[0, 0, 0, 22, 6.6, 0, 0], [-10, 1, 2, 15, 5.4, 0.42, 0.1], [11, 0, 1, 14, 5.6, -0.46, 0.1], [-4, 2, 9, 10, 4.6, 0.2, 0.55], [7, 2, 9, 9, 4.2, -0.25, 0.6], [-12, 0, 7, 8, 3.8, 0.75, 0.45], [13, 0, 7, 7, 3.6, -0.75, 0.45]].flatMap(([x, y, z, long, wide, roll, pitch], i) => crystal(long, wide).map((geometry) => lay(mesh(geometry, glassy(['#8b53cf', '#a673e0', '#7a43bd', '#b88aec'][i % 4])), x, y + 5, z, [pitch, 0.3 + i, roll])));
+  return put(group(parts, lay(stone(20, 9, surface('rock_boulder_dry', '#857b86', { size: 40, depth: 1, hue: 0.1 }), { squash: 0.42 }), 0, 5, 2)), 0, 0, { size });
+}
+
+function keg() {
+  const cask = barrel(0, 0, { tall: 30, radius: 0.24 });
+  const fuse = tube([v(0, 33, 0), v(1, 39, 0), v(6, 42, 1), v(11, 41, 2), v(14, 44, 2)], 1.2, plain('#e9d9b0'));
+  const spark = Array.from({ length: 14 }, (_, i) => { const a = i * 2.4; const up = 1 - (i + 0.5) / 7; const f = Math.sqrt(Math.max(0, 1 - up * up)); return { matrix: stance(v(14.4, 45, 2), v(Math.cos(a) * f, up, Math.sin(a) * f), [1.1, i % 2 ? 6 : 4, 1.1]), color: new T.Color(i % 2 ? '#ffb52e' : '#ff7a2a') }; });
+  return group(cask, fuse, swarm(new T.ConeGeometry(1, 1, 5).translate(0, 0.5, 0), plain('#ffffff', { rough: 0.4 }), spark), lay(ball(2.2, plain('#ffe58a')), 14.4, 45, 2));
+}
+
+export const rocks = { rubble, gravel, clay: clayLump, flint, limestone, ironOre, copperOre, agate, amethyst: () => amethystCrown(), keg };

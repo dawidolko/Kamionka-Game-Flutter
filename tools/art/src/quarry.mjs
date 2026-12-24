@@ -1,172 +1,201 @@
-/** The quarry: a cut hillside on 8 x 8 tiles with terraces, a pond and a crane. */
-import { INK, block, cylinder, darken, ellipse, groundShadow, inked, iso, lighten, line, path, poly, roofX, seeded } from './iso.mjs';
-import { STONE, TIMBER, over, planks, shingles, stone, door, window } from './materials.mjs';
-import { barrel, crate, tuft } from './buildings.mjs';
+/**
+ * The quarry: a hillside on 8 x 8 tiles, cut into terraces, with a pond, a crane
+ * and a track. The rock is one solid with broken faces; its beds take their
+ * colours from the depth below the turf, in the order the game digs them.
+ */
+import * as T from 'three';
+import { LIFT, TILE, at, group, put, seeded } from './tile.mjs';
+import { beam, block, mesh, pole, shadeOf, stance, swarm, tube } from './shapes.mjs';
+import { noise3, rough3, skin } from './blob.mjs';
+import { blades, tuft } from './plants.mjs';
+import { barrel, crate, heap, stone, yard } from './props.mjs';
 import { nature } from './nature.mjs';
-
-/** Beds of rock by depth below the turf; the same order as the game digs them. */
-const BEDS = [
-  [9, '#7f9a45'],
-  [16, '#a77b52'],
-  [44, '#e0d3b2'],
-  [22, '#c99b6d'],
-  [40, '#cfc3a6'],
-  [60, '#a9a59d'],
-];
-
-/** Rough cut face: beds with cracks and blocks. `top` is the height above the floor. */
-const face = (seed, topZ, summit) => (w, h) => {
-  const rng = seeded(seed);
-  let art = '';
-  let y = topZ - summit;
-  BEDS.forEach(([depth, color], bed) => {
-    art += `<rect x="0" y="${y}" width="${w}" height="${depth + 1}" fill="${color}"/>`;
-    const course = bed < 2 ? 99 : 11;
-    for (let yy = y; yy < y + depth; yy += course) {
-      let x = rng.range(-10, 0);
-      while (x < w) {
-        const bw = rng.range(12, 32);
-        const bh = Math.min(course, y + depth - yy) * rng.range(0.75, 1);
-        const tone = rng() < 0.5 ? lighten(color, rng.range(0.05, 0.4)) : darken(color, rng.range(0.03, 0.2));
-        if (bed >= 2) art += `<path d="M${x + 1} ${yy + 1} l${bw - 2} ${rng.range(-1.2, 1.2)} l${rng.range(-2, 1)} ${bh - 2} l${3 - bw} ${rng.range(-1, 1)} z" fill="${tone}"/><path d="M${x + 2} ${yy + 2} h${bw - 6}" stroke="#fff8e2" stroke-width="1.200" opacity="0.5"/>`;
-        else if (bed === 1) art += `<ellipse cx="${x + bw / 2}" cy="${yy + rng.range(4, 12)}" rx="${rng.range(2, 6)}" ry="${rng.range(1.5, 3)}" fill="${tone}"/>`;
-        x += bw;
-      }
-    }
-    art += `<rect x="0" y="${y + depth - 0.5}" width="${w}" height="1.500" fill="${darken(color, 0.4)}" opacity="0.45"/>`;
-    y += depth;
-  });
-  for (let i = 0; i < w / 26; i++) {
-    const x = rng() * w;
-    const yy = rng.range(20, Math.max(21, h * 0.7));
-    art += `<path d="M${x} ${yy} l${rng.range(-5, 5)} ${rng.range(7, 14)} l${rng.range(-5, 5)} ${rng.range(5, 12)}" stroke="${INK}" stroke-width="1.100" fill="none" opacity="0.35"/>`;
-  }
-  return art;
-};
+import { chalk, iron, plain, surface, timber } from './surfaces.mjs';
 
 const SUMMIT = 176;
+/** Beds by depth below the turf: where they end, and their tone. */
+const BEDS = [[7, '#8fae4c'], [24, '#a97a4f'], [70, '#ece0c2'], [94, '#d3a274'], [136, '#ddd0b0'], [999, '#b9b4a9']];
+/** Terraces: how far from the back edges they reach, and how high they are. */
+const TERRACES = [[1.75, SUMMIT], [2.9, 124], [4, 74]];
+const LOWEST = [4.7, 32];
 
-/** One terrace, broken into uneven pieces along its length. */
-function terrace(a, b, z, top, seed) {
-  const rng = seeded(seed);
-  const pieces = [];
-  const cut = (from, to) => {
-    const marks = [from];
-    while (marks.at(-1) < to - 1.5) marks.push(marks.at(-1) + rng.range(0.9, 1.6));
-    marks.push(to);
-    return marks.slice(1).map((end, i) => [marks[i], end]);
-  };
-  for (const [from, to] of cut(a, 8)) pieces.push({ x0: from, x1: to, y0: a, y1: b + rng.range(-0.2, 0.22) });
-  for (const [from, to] of cut(b - 0.2, 8)) pieces.push({ x0: a, x1: b + rng.range(-0.2, 0.22), y0: from, y1: to });
-  return pieces.map((p, i) => ({ ...p, z: z + rng.range(-7, 7), top, seed: seed * 31 + i }));
+/** How far a block of rock at this place of a wall stands out. */
+function chunk(along, high, seed) {
+  const row = Math.floor(high / 17);
+  const shift = noise3(row * 3.7, seed, 1, 5) * 20;
+  const column = Math.floor((along + shift) / 27);
+  const [u, v] = [((along + shift) / 27) - column, high / 17 - row];
+  const seam = Math.min(u, 1 - u) < 0.07 || Math.min(v, 1 - v) < 0.1 ? -2.4 : 0;
+  return noise3(column * 5.3 + 0.5, row * 7.1 + 0.5, seed, 9) * 7 + seam;
 }
 
-function drawPiece({ x0, y0, x1, y1, z, top, seed }) {
-  const rng = seeded(seed);
-  let art = block(x0, y0, x1, y1, 0, z, { left: face(seed, z, SUMMIT), right: face(seed + 1, z, SUMMIT), top, ink: 0, shadeRight: 0.32 });
-  const front = [iso(x0, y1, z), iso(x1, y1, z), iso(x1, y0, z)];
-  art += line(front, 2, INK, 0.7) + line([iso(x1, y1, z), iso(x1, y1, 0)], 1.6, INK, 0.55) + line(front.map(([x, y]) => [x, y - 1.6]), 1.6, lighten(top, 0.5), 0.8);
-  for (let i = 0; i < 7; i++) {
-    const [px, py] = iso(rng.range(x0 + 0.1, x1 - 0.05), rng.range(y0 + 0.1, y1 - 0.05), z);
-    art += ellipse(px, py, rng.range(3, 9), rng.range(1.5, 4), rng() < 0.5 ? lighten(top, 0.25) : darken(top, 0.12), 'opacity="0.55"');
-  }
-  return art;
-}
+const ease = (t) => { const k = Math.min(1, Math.max(0, t)); return k * k * (3 - 2 * k); };
 
-const at = (drawing, x, y, z = 0, s = 1) => {
-  const [px, py] = iso(x, y, z);
-  return `<g transform="translate(${px} ${py}) scale(${s})">${drawing}</g>`;
+/** Height of a terrace at a place: it falls to the ground at both ends of the hill and behind it. */
+const heightAt = (full, x, z) => {
+  const [u, v] = [x / TILE, z / TILE];
+  const far = Math.max(u, v) + noise3(u * 1.3, v * 1.3, 3, 4) * 0.35;
+  const back = Math.min(u, v) + 0.95;
+  return (full * ease((7.95 - far) / 1.35) ** 0.8 * ease(back / 0.9) ** 0.5 + noise3(u * 2.1, v * 2.1, 1, 2) * 5 + noise3(u * 7, v * 7, 1, 3) * 1.6) * LIFT;
 };
 
-function crane(x, y, z) {
-  const [cx, cy] = iso(x, y, z);
-  const pole = (a, b, w = 6) => line([a, b], w + 1.6, INK, 0.75) + line([a, b], w, TIMBER, 1) + line([[a[0] - 1, a[1]], [b[0] - 1, b[1]]], 1.4, lighten(TIMBER, 0.45), 0.8);
-  return ellipse(cx, cy, 34, 15, '#2c3320', 'opacity="0.25" filter="url(#soft)"') +
-    pole([cx - 26, cy + 3], [cx, cy - 96], 5) + pole([cx + 26, cy + 5], [cx, cy - 96], 5) + pole([cx, cy + 14], [cx, cy - 112], 7) +
-    pole([cx - 34, cy - 74], [cx + 78, cy - 142], 6) + line([[cx, cy - 112], [cx + 78, cy - 142]], 1.6) + line([[cx, cy - 112], [cx - 34, cy - 74]], 1.6) +
-    ellipse(cx + 76, cy - 140, 6, 6, '#6b7280', inked(1.4)) + line([[cx + 78, cy - 136], [cx + 78, cy - 72]], 1.8) +
-    path(`M${cx + 62} ${cy - 66} l16 -8 l16 8 v18 l-16 9 l-16 -9z`, lighten(STONE, 0.4), inked(1.5)) + path(`M${cx + 62} ${cy - 66} l16 8 l16 -8 M${cx + 78} ${cy - 58} v19`, 'none', inked(1.2, 0.6)) + path(`M${cx + 78} ${cy - 58} l16 -8 v18 l-16 9z`, '#2b2450', 'opacity="0.2"') +
-    cylinder(x + 0.05, y + 0.28, 0.12, z + 4, z + 20, { skin: planks('#a06a40', 3, 4), top: '#c99a62', ink: 1.2 });
+function rock(terraces) {
+  const body = (x, y, z) => {
+    let nearest = 1e6;
+    for (const [i, [reach, full]] of terraces.entries()) {
+      const top = y - heightAt(full, x, z);
+      const edge = reach * TILE;
+      if (top > nearest || Math.min(x, z) - edge > nearest + 12) continue;
+      const wave = noise3(x / 60, y / 90, z / 60, i) * 13;
+      const lean = y * 0.05;
+      const [left, right] = [z - edge - wave - chunk(x, y, i * 2 + 1) + lean, x - edge - wave - chunk(z, y, i * 2 + 2) + lean];
+      nearest = Math.min(nearest, Math.max(Math.min(left, right), top));
+    }
+    return nearest;
+  };
+  const beds = BEDS.map(([depth, tone]) => [depth, new T.Color(tone)]);
+  const turf = new T.Color('#7f9f45');
+  const dust = new T.Color('#dccfae');
+  const tint = (x, y, z, n) => {
+    const depth = SUMMIT - y / LIFT + noise3(x / 40, y / 30, z / 40, 7) * 7;
+    const tone = beds.find(([end]) => depth < end)[1].clone();
+    const end = ease((Math.max(x, z) / TILE - 6.7 + noise3(x / 30, y / 30, z / 30, 8) * 0.5) / 0.7);
+    if (n.y > 0.55) tone.lerp(depth > 20 ? dust : turf, 0.75).lerp(turf, end);
+    else tone.multiplyScalar(0.9 + noise3(Math.floor(x / 27), Math.floor(y / 19), Math.floor(z / 27), 6) * 0.14);
+    return tone;
+  };
+  const material = surface('marble_cliff_03', '#ffffff', { size: 120, depth: 0.75, hue: 0.15, bump: 1.4, colors: true });
+  return skin(body, [-80, -6, -80], [8.1 * TILE, SUMMIT * LIFT + 14, 8.1 * TILE], 2.9, material, tint);
 }
 
-function ladder(x, y0, y1, z0, z1) {
-  const rail = (dy) => line([iso(x + 0.35, y0 + dy, z0), iso(x, y1 + dy, z1)], 3.4, INK, 0.7) + line([iso(x + 0.35, y0 + dy, z0), iso(x, y1 + dy, z1)], 2.2, '#c99a62', 1);
-  let art = rail(0) + rail(0.24);
-  for (let i = 1; i < 9; i++) {
-    const t = i / 9;
-    art += line([iso(x + 0.35 * (1 - t), y0, z0 + (z1 - z0) * t), iso(x + 0.35 * (1 - t), y0 + 0.24, z0 + (z1 - z0) * t)], 2.2, '#c99a62', 1);
+/** Grass on the turf and tufts along the ledges. */
+function growth(terraces) {
+  const rng = seeded(5);
+  const spots = [];
+  for (let i = 0; i < 26000; i++) {
+    const [x, y] = [rng.range(-0.9, 7.95), rng.range(-0.9, 7.95)];
+    const near = Math.min(x, y);
+    const terrace = terraces.find(([reach]) => near < reach - 0.18);
+    if (!terrace) continue;
+    const slope = Math.max(x, y) > 6.9;
+    if (terrace[1] !== SUMMIT && (!slope || rng() < 0.4) && rng() > 0.03) continue;
+    spots.push(new T.Vector3(x * TILE, heightAt(terrace[1], x * TILE, y * TILE) - 1, y * TILE));
   }
-  return art;
+  return blades(spots, rng, { tall: 6.5, lean: 0.8, wide: 0.24 });
+}
+
+function crane(x, y) {
+  const wood = timber('#8f6240');
+  const top = at(x, y, 108);
+  const [tip, tail] = [at(x + 0.95, y - 0.72, 140), at(x - 0.42, y + 0.32, 78)];
+  const hook = tip.clone().add(new T.Vector3(0, -72 * LIFT, 0));
+  const load = block(-0.17, -0.17, 0.17, 0.17, -20, 0, chalk('#e8dcc0'), 1.2);
+  load.position.add(hook);
+  const wheel = mesh(new T.TorusGeometry(5, 1.4, 8, 24).rotateY(Math.PI * 0.8), iron());
+  wheel.position.copy(tip);
+  const winch = pole(at(x - 0.16, y + 0.42, 16), at(x + 0.2, y + 0.42, 16), 4.4, timber('#a97b4e'), 4.4, 16);
+  return [
+    ...[[-0.52, 0.22], [0.42, 0.42], [0.1, -0.55]].map(([dx, dy]) => pole(at(x + dx, y + dy, -1), top.clone().add(new T.Vector3(0, 3, 0)), 3.4, wood, 2.6, 12)),
+    pole(at(x, y, -1), at(x, y, 122), 4, wood, 3.2, 14), pole(tail, tip, 3.6, wood, 2.6, 12),
+    tube([at(x, y, 121), at(x, y, 121).lerp(tip, 0.5), tip], 0.7, plain('#6d5a44')), tube([at(x, y, 121), at(x, y, 121).lerp(tail, 0.5), tail], 0.7, plain('#6d5a44')),
+    wheel, tube([tip, tip.clone().lerp(hook, 0.5), hook], 0.7, plain('#6d5a44')), load,
+    [[-0.17, 0], [0.17, 0], [0, -0.17], [0, 0.17]].map(([dx, dy]) => tube([hook.clone().add(new T.Vector3(0, 9, 0)), hook.clone().add(new T.Vector3(dx * TILE * 0.6, 4, dy * TILE * 0.6)), hook.clone().add(new T.Vector3(dx * TILE, -1, dy * TILE))], 0.6, plain('#6d5a44'))),
+    winch, pole(at(x - 0.2, y + 0.42, 0), at(x - 0.16, y + 0.42, 20), 1.8, wood), pole(at(x + 0.24, y + 0.42, 0), at(x + 0.2, y + 0.42, 20), 1.8, wood),
+  ];
+}
+
+function ladder(x, y, z0, z1) {
+  const wood = timber('#c0925c');
+  const [foot, head] = [(dy) => at(x + 0.3, y + dy, z0), (dy) => at(x - 0.02, y + dy, z1 + 8)];
+  const steps = Math.round((z1 - z0) / 8);
+  return [0, 0.26].map((dy) => pole(foot(dy), head(dy), 1.5, wood, 1.3, 8)).concat(Array.from({ length: steps }, (_, i) => { const t = (i + 0.7) / (steps + 0.4); return pole(foot(-0.02).lerp(head(-0.02), t), foot(0.28).lerp(head(0.28), t), 1.1, wood, 1.1, 8); }));
 }
 
 function track(points) {
-  let art = '';
-  for (let i = 1; i < points.length; i++) {
-    const [[ax, ay], [bx, by]] = [points[i - 1], points[i]];
-    const len = Math.hypot(bx - ax, by - ay);
-    const [nx, ny] = [(-(by - ay) / len) * 0.17, ((bx - ax) / len) * 0.17];
-    for (let t = 0; t <= len; t += 0.3) {
-      const [x, y] = [ax + ((bx - ax) * t) / len, ay + ((by - ay) * t) / len];
-      art += line([iso(x - nx * 1.6, y - ny * 1.6), iso(x + nx * 1.6, y + ny * 1.6)], 4, darken(TIMBER, 0.2), 0.95);
-    }
-    for (const s of [-1, 1]) art += line([iso(ax + nx * s, ay + ny * s, 2), iso(bx + nx * s, by + ny * s, 2)], 2.2, '#717a8a', 1);
+  const curve = new T.CatmullRomCurve3(points.map(([x, y]) => at(x, y)));
+  const rows = Math.round(curve.getLength() / 15);
+  const parts = [];
+  const rails = [[], []];
+  for (let i = 0; i <= rows; i++) {
+    const spot = curve.getPointAt(i / rows);
+    const way = curve.getTangentAt(i / rows);
+    const side = new T.Vector3(-way.z, 0, way.x);
+    parts.push(beam(spot.clone().addScaledVector(side, -15).setY(1), spot.clone().addScaledVector(side, 15).setY(1), 5, 2.6, timber('#7a5638')));
+    rails.forEach((rail, k) => rail.push(spot.clone().addScaledVector(side, k ? 9.5 : -9.5).setY(3.4)));
   }
-  return art;
+  return [...parts, ...rails.map((rail) => tube(rail, 1.1, iron('#7c838d')))];
 }
 
-function cart(x, y) {
-  return groundShadow(x, y, x + 0.75, y + 0.55, 0.14, 0.3) + [[0.15, 0.55], [0.6, 0.55]].map(([dx, dy]) => { const [cx, cy] = iso(x + dx, y + dy, 5); return ellipse(cx, cy, 5, 6, '#4b505e', inked(1.3)) + ellipse(cx, cy, 1.6, 2, '#a9b0be'); }).join('') +
-    block(x, y, x + 0.75, y + 0.55, 8, 27, { left: over(planks('#97603f', 5, 8), (w) => `<rect y="3" width="${w}" height="3" fill="#5a606e"/><rect y="14" width="${w}" height="3" fill="#5a606e"/>`), top: '#5a4034' }) +
-    [[0.2, 0.18, 7], [0.5, 0.2, 8], [0.35, 0.36, 8], [0.6, 0.4, 6]].map(([dx, dy, r]) => { const [cx, cy] = iso(x + dx, y + dy, 30); return ellipse(cx, cy, r, r * 0.72, lighten(STONE, 0.3), inked(1.2)) + ellipse(cx - 2, cy - 2, r * 0.45, r * 0.25, '#fff8e2'); }).join('');
-}
-
-function heap(x, y, color, seed, n = 14, spread = 0.5) {
-  const rng = seeded(seed);
-  const [cx, cy] = iso(x, y);
-  const stones = Array.from({ length: n }, () => {
-    const t = rng();
-    return [rng.range(-1, 1) * spread * 44 * (1 - t * 0.8), -t * spread * 42 + rng.range(-2, 5) * (1 - t), rng.range(5, 9)];
-  }).sort((a, b) => a[1] - b[1]);
-  return ellipse(cx + 5, cy + 3, spread * 58, spread * 24, '#2c3320', 'opacity="0.28" filter="url(#soft)"') + stones.map(([dx, dy, r]) => ellipse(cx + dx, cy + dy, r, r * 0.76, rng() < 0.5 ? color : lighten(color, 0.2), inked(1.2)) + ellipse(cx + dx - r * 0.25, cy + dy - r * 0.28, r * 0.45, r * 0.24, lighten(color, 0.6), 'opacity="0.8"')).join('');
-}
-
-/** `stage` 1 to 3 opens the pit further and brings better tools. */
-export function quarry(stage = 1) {
-  const floor = '#d8c9a3';
-  const edge = [];
-  const rng = seeded(77);
-  for (let i = 0; i <= 26; i++) edge.push([0.1 + (i / 26) * 7.8, 7.85 + rng.range(-0.18, 0.12)]);
-  for (let i = 0; i <= 26; i++) edge.push([7.85 + rng.range(-0.18, 0.12), 7.9 - (i / 26) * 7.8]);
-  let art = poly([iso(0, 0), ...edge.map(([x, y]) => iso(x, y))], floor) + poly([iso(0, 0), ...edge.map(([x, y]) => iso(x - 0.35, y - 0.35))], lighten(floor, 0.22), 'opacity="0.6"');
-  for (let i = 0; i < 90; i++) {
-    const [px, py] = iso(rng.range(3.4, 7.6), rng.range(3.4, 7.6));
-    art += ellipse(px, py, rng.range(2, 8), rng.range(1, 3.4), rng() < 0.5 ? lighten(floor, 0.4) : darken(floor, 0.16), 'opacity="0.55"');
+function cart(x, y, turn) {
+  const wood = timber('#9a6843');
+  const parts = [block(-0.36, -0.2, 0.36, 0.2, 9, 12, wood, 0.6)];
+  for (const side of [-1, 1]) parts.push(beam(at(-0.4, side * 0.25, 20), at(0.4, side * 0.25, 20), 1.8, 17, wood, { side: new T.Vector3(0, 0, 1) }), beam(at(side * 0.4, -0.25, 20), at(side * 0.4, 0.25, 20), 1.8, 17, wood, { side: new T.Vector3(1, 0, 0) }));
+  for (const [dx, dy] of [[-0.2, -0.24], [0.2, -0.24], [-0.2, 0.24], [0.2, 0.24]]) {
+    const wheel = mesh(new T.CylinderGeometry(6.4, 6.4, 2.6, 24).rotateX(Math.PI / 2), iron('#5b616a'));
+    wheel.position.copy(at(dx, dy, 6));
+    parts.push(wheel);
   }
-
-  const steps = [
-    terrace(0, 1.75, SUMMIT, '#8fa950', 3),
-    terrace(1.7, 2.9, 124, '#dccfa9', 5),
-    terrace(2.8, 4.0, 74, '#d3c5a0', 8),
-    ...(stage > 1 ? [terrace(3.9, 4.7, 32, '#cbbd99', 13)] : []),
-  ];
-  for (const pieces of steps) art += pieces.sort((p, q) => p.x0 + p.y0 - q.x0 - q.y0).map(drawPiece).join('');
-
-  for (const [kind, x, y, s] of [['pine', 0.15, 0.1, 1], ['oak', 1.4, 0.05, 0.9], ['pine', 0.1, 1.6, 0.95], ['birch', 2.6, 0.2, 1], ['bush', 3.5, 0.7, 1.1], ['pine', 4.4, 0.1, 1], ['pine', 5.1, 0.35, 0.85], ['oak', 6.3, 0.05, 0.9], ['bush', 0.7, 3.2, 1.1], ['birch', 0.2, 4.1, 1], ['pine', 0.35, 5.2, 0.95], ['pine', 0.1, 6.4, 1], ['bush', 7, 0.7, 1]]) art += at(nature[kind](), x, y, SUMMIT, s);
-  for (const [x, y, z] of [[2.2, 5, 124], [5.6, 2.3, 124], [3.3, 6.2, 74], [6.6, 3.4, 74], [2.1, 3.3, 124]]) art += tuft(x, y, z, 1.4);
-
-  const wide = stage > 1 ? 4.85 : 4.15;
-  art += ladder(wide + 0.02, 6.35, 6.35, 0, stage > 1 ? 32 : 74);
-  if (stage > 1) art += ladder(4.02, 5.6, 5.6, 30, 74);
-
-  const [px, py] = iso(6.75, 5.15);
-  art += ellipse(px, py + 2, 60, 27, darken(floor, 0.3)) + ellipse(px, py, 56, 25, '#4f9ba3', inked(1.4, 0.6)) + ellipse(px - 6, py + 4, 40, 15, '#7cc3c4', 'opacity="0.8"') + path(`M${px - 34} ${py - 4} q10 -6 22 -3 M${px + 4} ${py + 9} q14 4 26 -4`, 'none', 'stroke="#e4f6f3" stroke-width="2" stroke-linecap="round" opacity="0.85"');
-  art += track([[4.7, 5.35], [5.35, 6.3], [6.2, 7.2], [7.1, 7.95]]) + cart(5.35, 6.05);
-  art += heap(4.75, 7.2, '#d9cdb0', 5, 18, 0.62) + heap(7.4, 6.55, stage > 1 ? '#c98452' : '#bfb6a2', 8, 12, 0.45);
-  if (stage > 2) art += heap(7.35, 3.6, '#5f9e8c', 9, 12, 0.42) + heap(4.95, 6.35, '#a58bc9', 10, 9, 0.3);
-  art += crane(5.35, 4.95, 0);
-  art += barrel(4.05, 7.72) + crate(7.35, 7.35, 0, 0.3, 13, '#c98f4e') + barrel(7.2, 7.75, 0, 0.1, 15);
-  return art;
+  for (const side of [-1, 1]) parts.push(beam(at(-0.41, side * 0.27, 26), at(0.41, side * 0.27, 26), 1, 2.6, iron(), { side: new T.Vector3(0, 0, 1) }));
+  const rng = seeded(8);
+  for (let i = 0; i < 16; i++) {
+    const part = stone(rng.range(6, 8.5), 60 + i, chalk('#e6dabd'), { step: 1.1 });
+    part.position.copy(at(rng.range(-0.24, 0.24), rng.range(-0.12, 0.12), 25 + (i > 10 ? 9 : 0)));
+    parts.push(part);
+  }
+  return put(group(parts), x, y, { z: 3, turn });
 }
 
-/** The quarry master's hut, used in the interface and in the README. */
-export const hut = () => groundShadow(0.2, 0.2, 1.4, 1.2) + block(0.2, 0.2, 1.4, 1.2, 0, 32, { left: over(stone(STONE, 4), (w, h) => door(w * 0.4, 15, 24, '#3f5f94', h)), right: over(stone(STONE, 5), (w) => window(w * 0.4, 9, 11, 12)) }) + roofX(0.2, 0.2, 1.4, 1.2, 32, 30, { cover: shingles('#5f9e8c', 4), gable: planks(TIMBER, 3) });
+function pond(x, y) {
+  const rng = seeded(4);
+  const shore = Array.from({ length: 40 }, (_, i) => {
+    const a = (i / 40) * 6.2832;
+    const r = 39 * (1 + noise3(Math.cos(a) * 1.4, Math.sin(a) * 1.4, 2, 3) * 0.16);
+    return [Math.cos(a) * r, Math.sin(a) * r * 0.92];
+  });
+  const flat = (size, tone, high, options) => {
+    const part = mesh(new T.ShapeGeometry(new T.Shape(shore.map(([a, b]) => new T.Vector2(a * size, b * size)))).rotateX(-Math.PI / 2), plain(tone, options));
+    part.position.copy(at(x, y, high));
+    part.castShadow = false;
+    return part;
+  };
+  const rocks = shore.filter((_, i) => i % 2 === 0).map(([a, b], i) => {
+    const part = stone(rng.range(3.4, 6.4), 80 + i, chalk(rng.pick(['#e2d6b8', '#cfc4a8', '#bdb6a4'])), { step: 1 });
+    part.position.copy(at(x, y, 0.5)).add(new T.Vector3(a * 1.04, 0, -b * 1.04));
+    return part;
+  });
+  const reeds = [[-0.45, -0.3], [-0.32, -0.42], [0.5, -0.25]].map(([dx, dy], i) => tuft(x + dx, y + dy, seeded(20 + i), { count: 26, tall: 20, radius: 6, wide: 0.1, tones: ['#7d9a42', '#8fae4c', '#6e8c3a'] }));
+  return [flat(1.04, '#8d8362', 0.5), flat(1, '#3f8f96', 0.9, { rough: 0.15 }), flat(0.8, '#4ba3a6', 1.2, { rough: 0.15 }), flat(0.5, '#5fb5b2', 1.5, { rough: 0.15 }), ...rocks, ...reeds];
+}
+
+const TREES = [['pine', 0, -0.1, 1], ['oak', 1.05, -0.1, 0.92], ['pine', -0.2, 1.25, 0.95], ['birch', 2.3, 0, 1], ['bush', 3.2, 0.55, 1.1], ['pine', 3.9, -0.1, 1], ['pine', 4.6, 0.3, 0.8], ['oak', 5.5, -0.1, 0.85], ['bush', 0.5, 2.7, 1.1], ['birch', 0, 2.4, 0.95], ['pine', 0.1, 3.6, 1], ['oak', -0.1, 4.6, 0.9], ['berryBush', 0.6, 5.2, 1.1], ['pine', 0.3, 5.7, 0.8]];
+
+/** `stage` 1 to 3 opens the pit further and brings richer finds. */
+export function quarry(stage) {
+  const rng = seeded(17);
+  const terraces = stage > 1 ? [...TERRACES, LOWEST] : TERRACES;
+  const [wide] = terraces.at(-1);
+  const rubble = Array.from({ length: 460 }, () => {
+    const near = rng() < 0.6;
+    const along = rng.range(wide, 7.4);
+    const off = near ? wide + rng() ** 2 * 0.8 : rng.range(wide, 7.5);
+    const [x, y] = rng() < 0.5 ? [along, off] : [off, along];
+    const size = near ? rng.range(1.4, 6) : rng.range(0.8, 2.8);
+    if (Math.hypot(x - 6.75, y - 5.15) < 0.75) return null;
+    return { matrix: stance(at(x, y, size * 0.2), new T.Vector3(rng.range(-0.5, 0.5), 1, rng.range(-0.5, 0.5)), [size, size * rng.range(0.6, 0.9), size * rng.range(0.7, 1.1)], rng() * 6), color: shadeOf(rng, ['#e2d6b8', '#cfc4a8', '#d6b48c', '#bdb6a4'], 0.1) };
+  }).filter(Boolean);
+  const top = (x, y) => heightAt(SUMMIT, (x + 0.5) * TILE, (y + 0.5) * TILE) / LIFT - 2;
+  const lowest = terraces.at(-1)[1];
+  return group(
+    yard(3, { slug: 'gravel_floor', tone: '#d9caa4', x: 5.55, y: 5.55, size: 5.6, stones: 200, grass: 420 }),
+    rock(terraces), growth(terraces),
+    swarm(new T.IcosahedronGeometry(1, 1), surface('rock_boulder_dry', '#ffffff', { size: 30, depth: 0.7, hue: 0 }), rubble),
+    TREES.map(([kind, x, y, size]) => put(nature[kind](), x, y, { z: top(x, y), size })),
+    ladder(wide + 0.02, 6, 0, lowest), stage > 1 && ladder(4.02, 5.4, 32, 74), ladder(2.92, 4.6, 74, 124),
+    pond(6.75, 5.15),
+    track([[wide + 0.1, 5.2], [5.35, 6.1], [6.1, 7], [6.9, 7.9]]), cart(5.55, 6.35, -0.79),
+    heap(4.95, 7.3, { count: 44, wide: 0.6, radius: 8, material: chalk('#e6dabd'), seed: 5 }),
+    heap(7.35, 6.6, { count: 30, wide: 0.46, radius: 7.4, material: stage > 1 ? surface('rock_boulder_dry', '#c07a4a', { size: 40, depth: 0.9, hue: 0.2 }) : chalk('#bdb6a4'), seed: 8 }),
+    stage > 2 && [heap(6.35, 5.95, { count: 18, wide: 0.36, radius: 7, material: surface('rock_boulder_dry', '#4f9c86', { size: 40, depth: 0.9, hue: 0.2 }), seed: 9 }), heap(5.9, 7.9, { count: 18, wide: 0.3, radius: 6.4, material: plain('#a07fd0', { rough: 0.25 }), seed: 10 })],
+    crane(5.45, 5.0), barrel(4.55, 7.85), crate(7.75, 7.25, 0.34, 15), barrel(7.95, 6.7, { tall: 16 }),
+  );
+}

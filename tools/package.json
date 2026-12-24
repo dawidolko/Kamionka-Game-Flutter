@@ -1,14 +1,17 @@
 {
   "name": "kamionka-tools",
   "private": true,
-  "description": "Draws the sprites and synthesises the sounds of Kamionka",
+  "description": "Renders the pictures and cuts the sounds of Kamionka",
   "type": "module",
   "scripts": {
+    "surfaces": "node art/fetch.mjs",
     "art": "node art/build.mjs",
     "icon": "node art/app-icon.mjs",
     "sound": "node sound/build.mjs"
   },
   "devDependencies": {
-    "sharp": "^0.34.0"
+    "playwright-core": "^1.66.1",
+    "sharp": "^0.34.5",
+    "three": "^0.188.0"
   }
 }

@@ -1,110 +1,101 @@
 /**
- * Draws every sprite and packs it: `npm run art` in tools/.
+ * Renders the art and packs it: `npm run art` in tools/. With names after it,
+ * such as `npm run art -- b_mill n_oak face_`, only those are rendered again; the
+ * rest comes from tools/.cache/pictures. A name with _ at its end stands for all
+ * that begin with it.
  *
- * Writes to app/assets/art: world.webp and ui.webp with a JSON of frames each,
- * and one picture per stage of the quarry. A frame is
- * [x, y, width, height, offsetX, offsetY]: pixels in the sheet, then the place
- * of its top left corner from the anchor in map units.
+ * Writes to app/assets/art. A frame is [x, y, width, height, offsetX, offsetY]:
+ * pixels in the sheet, then the place of its top left corner from the anchor in
+ * map units.
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { sharp } from './src/sharp.mjs';
-import { sheet } from './src/iso.mjs';
-import { buildings, goat, hen, millSails, sheep } from './src/buildings.mjs';
-import { crops, field } from './src/crops.mjs';
-import { decor, nature } from './src/nature.mjs';
-import { wagon } from './src/wagon.mjs';
-import { icons } from './src/icons.mjs';
-import { rocks } from './src/rocks.mjs';
-import { portrait } from './src/portraits.mjs';
-import { quarry } from './src/quarry.mjs';
+import sharp from 'sharp';
+import { openStudio } from './lib/browser.mjs';
+import { pack, trimmed } from './lib/sheet.mjs';
 
-const root = fileURLToPath(new URL('../../', import.meta.url));
-const out = `${root}app/assets/art/`;
+const cache = fileURLToPath(new URL('../.cache/pictures/', import.meta.url));
+const folder = fileURLToPath(new URL('../../app/assets/art/', import.meta.url));
+const SCALE = 2;
 
-/** Renders a drawing and cuts the empty margin away. */
-export async function render(body, box, scale, options) {
-  const { data, info } = await sharp(Buffer.from(sheet(body, box, scale, options))).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-  let [left, top, right, bottom] = [info.width, info.height, 0, 0];
-  for (let y = 0; y < info.height; y++) {
-    for (let x = 0; x < info.width; x++) {
-      if (data[(y * info.width + x) * 4 + 3] > 6) {
-        left = Math.min(left, x);
-        right = Math.max(right, x);
-        top = Math.min(top, y);
-        bottom = Math.max(bottom, y);
-      }
-    }
+const load = (file) => readFile(file).catch(() => null);
+/** Pictures of the last run by name. */
+const stored = async (kind, names) => {
+  const list = {};
+  for (const name of names) {
+    const [pixels, about] = await Promise.all([load(`${cache}${kind}/${name}.png`), load(`${cache}${kind}/${name}.json`)]);
+    if (pixels) list[name] = { pixels, ...JSON.parse(about) };
   }
-  const [width, height] = [right - left + 1, bottom - top + 1];
-  const pixels = await sharp(data, { raw: info }).extract({ left, top, width, height }).png().toBuffer();
-  return { pixels, width, height, offset: [box[0] + left / scale, box[1] + top / scale] };
-}
+  return list;
+};
+const store = async (kind, name, picture) => {
+  if (!picture) return;
+  const { pixels, ...about } = picture;
+  await writeFile(`${cache}${kind}/${name}.png`, pixels);
+  await writeFile(`${cache}${kind}/${name}.json`, JSON.stringify(about));
+};
 
-/** Fits a picture into a square cell. */
-async function fitted(body, box, size, options) {
-  const picture = await render(body, box, (size * 1.6) / box[2], options);
-  const pixels = await sharp(picture.pixels).resize(size, size, { fit: 'contain', background: '#0000' }).png().toBuffer();
-  return { pixels, width: size, height: size, offset: [0, 0] };
-}
-
-/** Packs pictures into rows, tallest first, with a gap against bleeding. */
-async function pack(pictures, width, name, quality = 90) {
-  const gap = 3;
-  const order = Object.entries(pictures).sort((a, b) => b[1].height - a[1].height || a[0].localeCompare(b[0]));
-  const frames = {};
-  const layers = [];
-  let [x, y, row] = [gap, gap, 0];
-  for (const [id, picture] of order) {
-    if (x + picture.width + gap > width) {
-      x = gap;
-      y += row + gap;
-      row = 0;
-    }
-    frames[id] = [x, y, picture.width, picture.height, ...picture.offset.map((v) => Math.round(v * 100) / 100)];
-    layers.push({ input: picture.pixels, left: x, top: y });
-    x += picture.width + gap;
-    row = Math.max(row, picture.height);
+/** Renders things of the map: the picture, its shadow at half the scale, its lights at a quarter. */
+async function renderWorld(studio, names) {
+  for (const name of names) {
+    const { color, shadow, glow, box } = await studio.shoot(name, { scale: SCALE });
+    await store('color', name, await trimmed(color, box, SCALE));
+    const [width, height] = [box[2], box[3]];
+    if (shadow) await store('shadow', name, await trimmed(await sharp(shadow).resize(width, height).png().toBuffer(), box, 1, { faint: 7 }));
+    if (glow) await store('glow', name, await trimmed(await sharp(glow).flatten({ background: '#000' }).resize(width, height).blur(0.8).png().toBuffer(), box, 1, { by: 'light' }));
+    console.log(name);
   }
-  const height = y + row + gap;
-  await sharp({ create: { width, height, channels: 4, background: '#0000' } }).composite(layers).webp({ quality, alphaQuality: 95, effort: 5 }).toFile(`${out}${name}.webp`);
-  const sorted = Object.fromEntries(Object.entries(frames).sort(([a], [b]) => a.localeCompare(b)));
-  await writeFile(`${out}${name}.json`, `${JSON.stringify({ width, height, scale: pictures[order[0][0]].scale ?? 2, frames: sorted }).replaceAll('],', '],\n')}\n`);
-  console.log(`${name}: ${order.length} sprites, ${width} x ${height}`);
 }
 
-const each = async (drawings, prefix, box, scale) => Object.fromEntries(await Promise.all(Object.entries(drawings).map(async ([id, draw]) => [`${prefix}${id}`, await render(draw(), box, scale)])));
+/** Renders things that lie in the hand; faces get a round ground in the colour of their trade. */
+async function renderSmall(studio, names) {
+  for (const name of names) {
+    const { color, shadow, box, ground } = await studio.shoot(name);
+    const side = box[2];
+    const soft = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${side}" height="${side}"><defs><filter id="f"><feGaussianBlur stdDeviation="${side * 0.035}"/></filter></defs><rect x="8%" y="8%" width="84%" height="84%" rx="${side * 0.12}" filter="url(#f)"/></svg>`);
+    let pixels = shadow ? await sharp(await sharp(shadow).composite([{ input: soft, blend: 'dest-in' }]).png().toBuffer()).composite([{ input: color }]).png().toBuffer() : color;
+    if (ground) {
+      const disc = (fill) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${side}" height="${side}"><defs><radialGradient id="g" cx="0.35" cy="0.25" r="0.9"><stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><circle cx="50%" cy="50%" r="49.4%" fill="${fill}"/><circle cx="50%" cy="50%" r="49.4%" fill="url(#g)"/></svg>`);
+      const scene = await sharp(disc(ground)).composite([{ input: color }]).png().toBuffer();
+      pixels = await sharp(scene).composite([{ input: disc('#fff'), blend: 'dest-in' }]).png().toBuffer();
+    }
+    await store('ui', name, { pixels, width: side, height: side, offset: [0, 0] });
+  }
+}
 
-export async function buildAll() {
-  await mkdir(out, { recursive: true });
-  const neighbours = JSON.parse(await readFile(`${root}data/balance/neighbours.json`, 'utf8')).neighbours;
-  const world = {
-    ...(await each(buildings, 'b_', [-125, -160, 250, 280], 2)),
-    ...(await each(decor, 'b_', [-110, -110, 220, 220], 2)),
-    ...(await each({ soil: field.soil, soilWet: field.soilWet, sprout: field.sprout }, 'f_', [-110, -60, 220, 180], 2)),
-    ...(await each(crops, 'c_', [-110, -60, 220, 180], 2)),
-    ...(await each(nature, 'n_', [-80, -120, 160, 180], 2)),
-    ...(await each({ sails: millSails, hen: () => hen(0, 0), henBrown: () => hen(0, 0, '#c9743f'), goat: () => goat(0, 0), sheep: () => sheep(0, 0) }, 'a_', [-70, -70, 140, 140], 2)),
-  };
-  world.a_wagon = await render(wagon(), [-130, -120, 260, 240], 2);
-  await pack(world, 3072, 'world');
-
-  const flat = { wobble: 1.2, grain: 0.04 };
-  const ui = {};
-  await Promise.all([
-    ...Object.entries(icons).map(async ([id, draw]) => { ui[id] = await fitted(draw(), [-8, -12, 80, 88], 104, flat); }),
-    ...Object.entries(rocks).map(async ([id, draw]) => { ui[`rock_${id}`] = await fitted(draw(), [-2, -2, 68, 68], 128, flat); }),
-    ...neighbours.map(async (neighbour, index) => { ui[`face_${neighbour.id}`] = await fitted(portrait(neighbour, index), [-2, -2, 100, 100], 144, flat); }),
-  ]);
-  await pack(ui, 1536, 'ui');
-
+/** The quarry is one large picture for each stage, with its own shadow in it. */
+async function renderQuarry(studio, names) {
+  const scale = 1.75;
+  for (const name of names) {
+    const { color, shadow, box } = await studio.shoot(name, { scale });
+    await store('quarry', name.slice(2), await trimmed(await sharp(shadow).composite([{ input: color }]).png().toBuffer(), box, scale, { faint: 7 }));
+    console.log(name);
+  }
   const stages = {};
-  for (const stage of [1, 2, 3]) {
-    const picture = await render(quarry(stage), [-400, -300, 800, 700], 1.75);
-    await sharp(picture.pixels).webp({ quality: 88, alphaQuality: 95, effort: 5 }).toFile(`${out}quarry${stage}.webp`);
-    stages[`quarry${stage}`] = [picture.width, picture.height, ...picture.offset];
+  for (const [name, { pixels, width, height, offset }] of Object.entries(await stored('quarry', ['quarry1', 'quarry2', 'quarry3']))) {
+    const { size } = await sharp(pixels).webp({ quality: 80, alphaQuality: 80, effort: 6, smartSubsample: true }).toFile(`${folder}${name}.webp`);
+    stages[name] = [width, height, ...offset.map((v) => Math.round(v * 100) / 100)];
+    console.log(`${name}: ${width} x ${height}, ${Math.round(size / 1024)} KB`);
   }
-  await writeFile(`${out}quarry.json`, `${JSON.stringify({ scale: 1.75, stages })}\n`);
+  await writeFile(`${folder}quarry.json`, `${JSON.stringify({ scale, stages })}\n`);
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) await buildAll();
+const wanted = process.argv.slice(2);
+for (const kind of ['color', 'shadow', 'glow', 'ground', 'ui', 'quarry']) await mkdir(`${cache}${kind}`, { recursive: true });
+await mkdir(folder, { recursive: true });
+const studio = await openStudio();
+const all = await studio.names();
+const chosen = (test) => all.filter((name) => test.test(name) && (!wanted.length || wanted.some((id) => name === id || (id.endsWith('_') && name.startsWith(id)))));
+const WORLD = /^[abcfn]_/;
+const SMALL = /^(item|ui|rock|face)_/;
+await renderWorld(studio, chosen(WORLD));
+await renderSmall(studio, chosen(SMALL));
+await renderQuarry(studio, chosen(/^q_/));
+for (const name of chosen(/^g_/)) await writeFile(`${cache}ground/${name}.png`, (await studio.shoot(name, { scale: SCALE })).color);
+await studio.close();
+
+const world = all.filter((name) => WORLD.test(name));
+await pack(await stored('color', world), { width: 3072, name: 'world', folder, scale: SCALE });
+await pack(await stored('shadow', world), { width: 2048, name: 'shadow', folder, scale: 1, quality: 60, alphaQuality: 70 });
+await pack(await stored('glow', world), { width: 1024, name: 'glow', folder, scale: 1, quality: 80 });
+await pack(await stored('ui', all.filter((name) => SMALL.test(name))), { width: 1536, name: 'ui', folder, scale: SCALE, quality: 86 });
