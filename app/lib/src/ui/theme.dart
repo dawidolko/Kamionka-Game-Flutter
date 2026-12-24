@@ -18,6 +18,9 @@ abstract final class Tones {
   static const Color rim = Color(0xFFBCC9B2);
   static const Color quiet = Color(0xFF4C5A5C);
 
+  /// Ground of the one thing that is chosen in a list.
+  static const Color sky = Color(0xFFE6F0F8);
+
   /// Rings, bars and marks; never text.
   static const Color copper = Color(0xFFC4681F);
   static const Color leaf = Color(0xFF3D7A28);
@@ -91,6 +94,8 @@ ThemeData buildTheme() {
     surface: Tones.glaze,
     onSurface: Tones.ink,
     error: Tones.alarm,
+    outline: Tones.quiet,
+    surfaceContainerHighest: Tones.stoneware,
   );
   return ThemeData(
     colorScheme: scheme,

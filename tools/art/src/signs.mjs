@@ -41,6 +41,14 @@ function heart() {
   return angled(0.2, lay(group(plate(outline, 6, surface('clay_plaster', '#b5643a', { size: 40, depth: 0.6, hue: 0.1, bump: 0.4 }), 2.4), tube(icing, 1.1, plain('#fff6e4', { rough: 0.4 }), true), dots.slice(1), lay(ball(2.2, plain('#d8433a', { rough: 0.35 })), 0, 4, 5), petals), 0, 24, 0));
 }
 
+/** A wooden cog of the mill, for the settings. */
+function cog() {
+  const outline = Array.from({ length: 10 }, (_, i) => [[-0.19, 16.5], [-0.13, 24], [0.13, 24], [0.19, 16.5]].map(([turn, reach]) => { const a = (i / 10) * Math.PI * 2 + turn; return [Math.sin(a) * reach, Math.cos(a) * reach]; })).flat().reverse();
+  const disc = (radius, deep, z, material) => lay(mesh(new T.CylinderGeometry(radius, radius, deep, 40).rotateX(Math.PI / 2), material), 0, 0, z);
+  const nails = Array.from({ length: 5 }, (_, i) => { const a = (i / 5) * Math.PI * 2; return lay(ball(1.5, steel()), Math.sin(a) * 12.4, Math.cos(a) * 12.4, 5); });
+  return angled(0.42, lay(group(plate(outline, 8, timber('#c08a55'), 1.2), disc(8.4, 13, 0, timber('#8f6038')), disc(4, 16, 0, steel()), nails), 0, 25, 0));
+}
+
 function flame() {
   const tongue = (scale, tone, z) => {
     const body = joined([egg(0, 13, 0, 13, 13, 9), limb([0, 20, 0], [4, 33, 0], 8, 3), limb([4, 33, 0], [1, 43, 0], 3, 0.6), limb([-7, 16, 0], [-12, 28, 0], 6, 0.8), limb([8, 14, 0], [13, 24, 0], 5, 0.8)], 5);
@@ -153,7 +161,7 @@ function horseshoe() {
 
 const animal = (make, turn) => () => put(make(), 0, 0, { turn });
 export const signs = {
-  coin, energy: flame, cheer: heart, charm: blossom, xp: () => angled(0.2, lay(star(23, gold()), 0, 21, 0, [-0.12, 0, 0.06])), renown: horseshoe,
+  coin, settings: cog, energy: flame, cheer: heart, charm: blossom, xp: () => angled(0.2, lay(star(23, gold()), 0, 21, 0, [-0.12, 0, 0.06])), renown: horseshoe,
   quarry: pickaxe, build: hammer, store: () => put(houses.barn1(), 0, 0, {}), orders: scroll, league: cup, quests: pennant,
   people: () => group(lay(bust('jagna'), 13, 3, -10, [0, -0.2, 0], 0.86), lay(bust('tymek'), -8, 0, 4, [0, 0.15, 0], 1)),
   water: wateringCan, harvest: sickle, gift: giftBox, polish: brushAndSpark, time: clock,

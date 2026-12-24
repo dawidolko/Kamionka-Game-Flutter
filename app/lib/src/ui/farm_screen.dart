@@ -1288,7 +1288,7 @@ class _FarmScreenState extends ConsumerState<FarmScreen> implements FarmHands {
       ),
       PanelKind.settings => (
         t('settings.title'),
-        'item_flint',
+        'ui_settings',
         SettingsPanel(view: view, t: t, hands: this),
       ),
       PanelKind.place => (

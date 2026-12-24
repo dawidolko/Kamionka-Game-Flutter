@@ -115,54 +115,54 @@ class _ClayButtonState extends State<ClayButton> {
                 ),
               ),
               child: InkWell(
-              onTap: widget.onPressed,
-              onHighlightChanged: (held) => setState(() => _held = held),
-              onFocusChange: (focused) =>
-                  setState(() => _focused = focused && keyboardInUse),
-              child: Semantics(
-                label: widget.semanticLabel,
-                excludeSemantics: widget.semanticLabel != null,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    minHeight: 46,
-                    minWidth: 48,
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 7,
+                onTap: widget.onPressed,
+                onHighlightChanged: (held) => setState(() => _held = held),
+                onFocusChange: (focused) =>
+                    setState(() => _focused = focused && keyboardInUse),
+                child: Semantics(
+                  label: widget.semanticLabel,
+                  excludeSemantics: widget.semanticLabel != null,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minHeight: 46,
+                      minWidth: 48,
                     ),
-                    child: Row(
-                      mainAxisSize: widget.expand
-                          ? MainAxisSize.max
-                          : MainAxisSize.min,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        if (widget.sprite case final sprite?) ...[
-                          SpriteView(sprite, size: 26),
-                          const SizedBox(width: 8),
-                        ],
-                        if (widget.icon case final icon?)
-                          Icon(icon, size: 22, color: text),
-                        if (widget.icon != null && widget.label.isNotEmpty)
-                          const SizedBox(width: 8),
-                        if (widget.label.isNotEmpty)
-                          Flexible(
-                            child: Text(
-                              widget.label,
-                              textAlign: TextAlign.center,
-                              style: Lettering.figure.copyWith(
-                                color: text,
-                                fontSize: 17,
-                                fontWeight: FontWeight.w600,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 7,
+                      ),
+                      child: Row(
+                        mainAxisSize: widget.expand
+                            ? MainAxisSize.max
+                            : MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          if (widget.sprite case final sprite?) ...[
+                            SpriteView(sprite, size: 26),
+                            const SizedBox(width: 8),
+                          ],
+                          if (widget.icon case final icon?)
+                            Icon(icon, size: 22, color: text),
+                          if (widget.icon != null && widget.label.isNotEmpty)
+                            const SizedBox(width: 8),
+                          if (widget.label.isNotEmpty)
+                            Flexible(
+                              child: Text(
+                                widget.label,
+                                textAlign: TextAlign.center,
+                                style: Lettering.figure.copyWith(
+                                  color: text,
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                             ),
-                          ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
               ),
             ),
           ),
@@ -411,9 +411,9 @@ class Shelf extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       decoration: BoxDecoration(
-        color: highlight ? const Color(0xFFFFF6D6) : Tones.glaze,
+        color: highlight ? const Color(0xFFF0F9DF) : Tones.glaze,
         borderRadius: BorderRadius.circular(16),
-        border: highlight ? Border.all(color: Tones.copper, width: 2) : null,
+        border: highlight ? Border.all(color: Tones.leaf, width: 2) : null,
         boxShadow: const [
           BoxShadow(
             color: Color(0x24304024),

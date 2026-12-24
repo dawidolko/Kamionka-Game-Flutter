@@ -421,10 +421,10 @@ class _PeoplePanelState extends ConsumerState<PeoplePanel> {
         margin: const EdgeInsets.only(bottom: 4),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(
-          color: row.isPlayer ? const Color(0xFFFFF3CC) : Colors.white,
+          color: row.isPlayer ? Tones.sky : Tones.glaze,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: row.isPlayer ? Tones.copper : Tones.stoneware,
+            color: row.isPlayer ? Tones.cobalt : Tones.stoneware,
             width: row.isPlayer ? 2 : 1,
           ),
         ),

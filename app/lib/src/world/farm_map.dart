@@ -109,6 +109,7 @@ class FarmMap extends Component with HasGameReference<FarmGame> {
   String _groundKey = '';
   double _time = 0;
   bool _snowy = false;
+  SeasonLook _look = SeasonLook.all['spring']!;
 
   /// The sprite of a building at its level.
   static String spriteOf(Placed entry) {
@@ -243,8 +244,7 @@ class FarmMap extends Component with HasGameReference<FarmGame> {
   void render(Canvas canvas) {
     final view = game.camera.visibleWorldRect.inflate(20);
     final look = SeasonLook.all[game.moment.season]!;
-    _wild.colorFilter = look.leaves;
-
+    _look = look;
     _snowy = look.snowy && Art.shared.hasSnow;
     final key = '${game.moment.season}-${game.scene.plots.join(',')}';
     if (key != _groundKey) {
@@ -288,9 +288,8 @@ class FarmMap extends Component with HasGameReference<FarmGame> {
         : level >= 3
         ? 1
         : 0;
-    Art.shared
-        .quarry(stage, snowy: _snowy)
-        .draw(canvas, Offset.zero, _sprite);
+    _wild.colorFilter = _look.grass;
+    Art.shared.quarry(stage, snowy: _snowy).draw(canvas, Offset.zero, _wild);
   }
 
   /// The foot of a tree, in the middle of its tile.
@@ -300,9 +299,8 @@ class FarmMap extends Component with HasGameReference<FarmGame> {
     final frame = Art.shared.thing(wild.sprite, snowy: _snowy);
     final at = isoPoint(wild.x, wild.y);
     if (view.overlaps((at + frame.offset) & frame.size)) {
-      final grows =
-          !wild.sprite.startsWith('n_fence') && wild.sprite != 'a_wagon';
-      frame.drawScaled(canvas, at, grows ? _wild : _sprite, wild.size, _foot);
+      _wild.colorFilter = _look.tintOf(wild.sprite);
+      frame.drawScaled(canvas, at, _wild, wild.size, _foot);
     }
   }
 
@@ -469,18 +467,13 @@ class FarmMap extends Component with HasGameReference<FarmGame> {
   }
 
   void _paintCloudShadows(Canvas canvas) {
-    final paint = Paint()
-      ..color = const Color(0x14202A4A)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 40);
     for (var i = 0; i < 3; i++) {
       final x = ((_time * 14 + i * 1500) % 4400) - 2200;
-      canvas.drawOval(
-        Rect.fromCenter(
-          center: Offset(x, i * 420.0 + 100),
-          width: 620,
-          height: 230,
-        ),
-        paint,
+      paintSoft(
+        canvas,
+        Offset(x, i * 420.0 + 100),
+        const Size(820, 380),
+        const Color(0x22202A4A),
       );
     }
   }

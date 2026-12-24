@@ -102,16 +102,24 @@ class _StorePanelState extends ConsumerState<StorePanel> {
         ),
         if (chosen != null && view.state.count(chosen) > 0) _sale(chosen),
         if (items.isEmpty) Text(t('store.empty'), style: Lettering.text),
-        Wrap(
-          spacing: 10,
-          runSpacing: 10,
-          children: [for (final item in items) _cell(item)],
+        LayoutBuilder(
+          builder: (context, box) {
+            final columns = math.max(2, (box.maxWidth + 10) ~/ 102);
+            final width = (box.maxWidth + 10) / columns - 10;
+            return Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                for (final item in items) _cell(item, width.floorToDouble()),
+              ],
+            );
+          },
         ),
       ],
     );
   }
 
-  Widget _cell(ItemDef item) {
+  Widget _cell(ItemDef item, double width) {
     final chosen = item.id == _chosen;
     final name = t('item.${item.id}');
     final count = view.state.count(item.id);
@@ -120,11 +128,11 @@ class _StorePanelState extends ConsumerState<StorePanel> {
       button: true,
       selected: chosen,
       child: Material(
-        color: chosen ? const Color(0xFFFFF3CC) : Colors.white,
+        color: chosen ? Tones.sky : Tones.glaze,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
           side: BorderSide(
-            color: chosen ? Tones.copper : Tones.rim,
+            color: chosen ? Tones.cobalt : Tones.rim,
             width: chosen ? 2.5 : 1.2,
           ),
         ),
@@ -133,7 +141,7 @@ class _StorePanelState extends ConsumerState<StorePanel> {
           onTap: () => _choose(item.id),
           label: '$name: $count',
           child: SizedBox(
-            width: 92,
+            width: width,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(4, 8, 4, 8),
               child: Column(

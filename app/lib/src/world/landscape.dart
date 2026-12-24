@@ -14,7 +14,7 @@ class SeasonLook {
   const SeasonLook({
     this.snowy = false,
     this.grass,
-    this.leaves,
+    this.leaves = const {},
     this.light = const Color(0xFFE4F08A),
     this.dark = const Color(0xFF3F6A2A),
   });
@@ -25,47 +25,52 @@ class SeasonLook {
   /// Tint of the meadow, null for the rendered colours.
   final ColorFilter? grass;
 
-  /// Tint of trees and wild grass, null for the rendered colours.
-  final ColorFilter? leaves;
+  /// Tint of trees and bushes, by the start of the name of the sprite.
+  final Map<String, ColorFilter> leaves;
 
   /// Large soft patches that keep the meadow from looking tiled.
   final Color light;
   final Color dark;
 
-  static const Map<String, SeasonLook> all = {
-    'spring': SeasonLook(),
+  ColorFilter? tintOf(String sprite) {
+    if (sprite.startsWith('n_grass') || sprite == 'n_meadow') {
+      return grass;
+    }
+    for (final MapEntry(:key, :value) in leaves.entries) {
+      if (sprite.startsWith(key)) {
+        return value;
+      }
+    }
+    return null;
+  }
+
+  /// Turns greens by how green they are, so that stone and bark keep their
+  /// colour: [red] is added to the red and [less] taken from the green.
+  static ColorFilter _turned(double red, double less) => ColorFilter.matrix([
+    ...[1, red, -red, 0, 0],
+    ...[0, 1 - less, less, 0, 0],
+    ...[0, 0, 1, 0, 0],
+    ...[0, 0, 0, 1, 0],
+  ]);
+
+  static final Map<String, SeasonLook> all = {
+    'spring': const SeasonLook(),
     'summer': SeasonLook(
-      grass: ColorFilter.matrix([
-        ...[1.04, 0.07, 0, 0, 0],
-        ...[0, 0.99, 0, 0, 0],
-        ...[0, 0, 0.9, 0, 0],
-        ...[0, 0, 0, 1, 0],
-      ]),
-      leaves: ColorFilter.matrix([
-        ...[1.02, 0.03, 0, 0, 0],
-        ...[0, 0.96, 0, 0, 0],
-        ...[0, 0, 0.92, 0, 0],
-        ...[0, 0, 0, 1, 0],
-      ]),
-      light: Color(0xFFF3EC8C),
+      grass: _turned(0.13, 0.05),
+      light: const Color(0xFFF3EC8C),
     ),
     'autumn': SeasonLook(
-      grass: ColorFilter.matrix([
-        ...[0.98, 0.18, 0, 0, 0],
-        ...[0.08, 0.82, 0, 0, 0],
-        ...[0, 0.04, 0.82, 0, 0],
-        ...[0, 0, 0, 1, 0],
-      ]),
-      leaves: ColorFilter.matrix([
-        ...[1, 0.5, 0, 0, 4],
-        ...[0.12, 0.68, 0, 0, 0],
-        ...[0, 0, 0.76, 0, 0],
-        ...[0, 0, 0, 1, 0],
-      ]),
-      light: Color(0xFFF2D27A),
-      dark: Color(0xFF7A5A26),
+      grass: _turned(0.3, 0.1),
+      leaves: {
+        'n_oak2': _turned(0.72, 0.12),
+        'n_oak': _turned(1.05, 0.34),
+        'n_birch': _turned(0.6, 0.06),
+        'n_bush': _turned(0.95, 0.42),
+      },
+      light: const Color(0xFFF2D27A),
+      dark: const Color(0xFF7A5A26),
     ),
-    'winter': SeasonLook(
+    'winter': const SeasonLook(
       snowy: true,
       light: Color(0xFFFFFFFF),
       dark: Color(0xFF9DB4CC),
@@ -73,9 +78,39 @@ class SeasonLook {
   };
 }
 
+/// A round patch of [color] that fades to nothing at its edge.
+void paintSoft(Canvas canvas, Offset center, Size size, Color color) => canvas
+  ..save()
+  ..translate(center.dx, center.dy)
+  ..scale(size.width / 2, size.height / 2)
+  ..drawCircle(
+    Offset.zero,
+    1,
+    Paint()
+      ..shader = Gradient.radial(
+        Offset.zero,
+        1,
+        [
+          color,
+          color.withValues(alpha: color.a * 0.72),
+          color.withValues(alpha: color.a * 0.24),
+          color.withValues(alpha: 0),
+        ],
+        const [0, 0.35, 0.7, 1],
+      ),
+  )
+  ..restore();
+
 /// Something that grows wild.
 class Wild {
-  const Wild(this.sprite, this.x, this.y, this.plot, {this.size = 1});
+  const Wild(
+    this.sprite,
+    this.x,
+    this.y,
+    this.plot, {
+    this.size = 1,
+    this.rank = 1,
+  });
 
   final String sprite;
   final double x;
@@ -87,7 +122,11 @@ class Wild {
   /// Trees of one kind are not all of one height.
   final double size;
 
-  double get depth => x + y + 1;
+  /// How far in front of its corner it stands: a fence behind the farm comes
+  /// before the houses, a fence in front of it after them.
+  final double rank;
+
+  double get depth => x + y + rank;
 
   /// Grass lies under everything that stands.
   bool get isFlat =>
@@ -119,7 +158,10 @@ class Landscape {
       ...['n_pine', 'n_oak', 'n_birch2', 'n_pine2'],
     ];
     const undergrowth = ['n_bush', 'n_berryBush', 'n_boulder', 'n_stump'];
-    const grass = ['n_grassA', 'n_grassB', 'n_meadow', 'n_grassA', 'n_pebbles'];
+    const grass = [
+      ...['n_grassA', 'n_grassB', 'n_meadow', 'n_grassA', 'n_grassB'],
+      ...['n_meadow', 'n_grassA', 'n_pebbles'],
+    ];
 
     bool inQuarry(double x, double y) =>
         x < data.plotSize && y < data.plotSize && x > -6 && y > -6;
@@ -192,33 +234,26 @@ class Landscape {
         ..colorFilter = look.grass,
     );
 
-    final soft = Paint();
     void patch(double spread, double strength) {
       final center = Offset(
         area.left + rng.next() * area.width,
         area.top + rng.next() * area.height,
       );
-      final wide = spread * (0.6 + rng.next());
-      soft
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, spread / 7)
-        ..color = (rng.chance(0.5) ? look.light : look.dark).withValues(
-          alpha: strength * (0.6 + rng.next() * 0.8),
-        );
-      canvas.drawOval(
-        Rect.fromCenter(
-          center: center,
-          width: wide,
-          height: wide * (0.35 + rng.next() * 0.2),
-        ),
-        soft,
+      final wide = spread * (0.8 + rng.next());
+      final color = rng.chance(0.5) ? look.light : look.dark;
+      paintSoft(
+        canvas,
+        center,
+        Size(wide, wide * (0.4 + rng.next() * 0.2)),
+        color.withValues(alpha: strength * (0.6 + rng.next() * 0.8)),
       );
     }
 
     for (var i = 0; i < 90; i++) {
-      patch(620, 0.09);
+      patch(760, 0.16);
     }
     for (var i = 0; i < 210; i++) {
-      patch(190, 0.08);
+      patch(250, 0.13);
     }
 
     _paintRoad(canvas, size, look);
@@ -241,26 +276,31 @@ class Landscape {
         for (var v = -9.0; v < outer; v += 0.6) isoPoint(v, outer + sway()),
         for (var v = outer; v > -9; v -= 0.6) isoPoint(outer + sway(), v),
       ], true);
-    final earth = groundPaint(Ground.road)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6);
-    if (look.snowy) {
-      earth.color = const Color(0x99FFFFFF);
+    final opacity = look.snowy ? 0.6 : 1.0;
+    final edge = groundPaint(Ground.road)
+      ..style = PaintingStyle.stroke
+      ..strokeJoin = StrokeJoin.round
+      ..color = Color.fromRGBO(255, 255, 255, opacity * 0.22);
+    for (final width in const [20.0, 14.0, 9.0, 4.0]) {
+      canvas.drawPath(road, edge..strokeWidth = width);
     }
-    canvas.drawPath(road, earth);
+    canvas.drawPath(
+      road,
+      groundPaint(Ground.road)..color = Color.fromRGBO(255, 255, 255, opacity),
+    );
     final rut = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 7
       ..strokeJoin = StrokeJoin.round
-      ..color = const Color(0x2E5B4526)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5);
+      ..color = const Color(0x145B4526);
     for (final at in [size + 0.74, size + 1.18]) {
-      canvas.drawPath(
-        Path()..addPolygon([
+      final track = Path()
+        ..addPolygon([
           for (var v = -9.0; v < at; v += 0.8) isoPoint(at + sway() / 5, v),
           for (var v = at; v > -9; v -= 0.8) isoPoint(v, at + sway() / 5),
-        ], false),
-        rut,
-      );
+        ], false);
+      for (final width in const [10.0, 7.0, 4.0]) {
+        canvas.drawPath(track, rut..strokeWidth = width);
+      }
     }
   }
 
@@ -273,9 +313,7 @@ class Landscape {
       tileRect(x, y, side, side),
       Paint()..color = look.light.withValues(alpha: 0.1),
     );
-    final stripe = Paint()
-      ..color = look.light.withValues(alpha: 0.1)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2);
+    final stripe = Paint()..color = look.light.withValues(alpha: 0.09);
     for (var i = 0; i < side; i += 2) {
       canvas.drawPath(tileRect(x + i, y, 1, side), stripe);
     }
@@ -292,12 +330,13 @@ class Landscape {
         row < per &&
         plots.contains(row * per + column);
     final pieces = <Wild>[];
-    void edge(int x, int y, {required bool alongX}) {
+    void edge(int x, int y, {required bool alongX, bool inFront = false}) {
+      final rank = inFront ? 1.1 : 0.5;
       for (var i = 0; i < side; i += 2) {
         pieces.add(
           alongX
-              ? Wild('n_fenceX', x + i + 0.0, y + 0.0, -1)
-              : Wild('n_fenceY', x + 0.0, y + i + 0.0, -1),
+              ? Wild('n_fenceX', x + i + 0.0, y + 0.0, -1, rank: rank)
+              : Wild('n_fenceY', x + 0.0, y + i + 0.0, -1, rank: rank),
         );
       }
     }
@@ -318,10 +357,10 @@ class Landscape {
           edge(x, y, alongX: false);
         }
         if (!owned(column + 1, row)) {
-          edge(x + side, y, alongX: false);
+          edge(x + side, y, alongX: false, inFront: true);
         }
         if (!owned(column, row + 1)) {
-          edge(x, y + side, alongX: true);
+          edge(x, y + side, alongX: true, inFront: true);
         }
       }
     }

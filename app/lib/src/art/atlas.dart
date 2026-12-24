@@ -89,11 +89,13 @@ class Art {
     final grounds = [
       for (final ground in Ground.values) _image(bundle, ground.name),
     ];
-    shared = Art._(bundle, await world, await icons, await quarries, {
-      for (final ground in Ground.values) ground: await grounds[ground.index],
-    })
-      ..shadows = await shadows
-      ..lights = await lights;
+    shared =
+        Art._(bundle, await world, await icons, await quarries, {
+            for (final ground in Ground.values)
+              ground: await grounds[ground.index],
+          })
+          ..shadows = await shadows
+          ..lights = await lights;
   }
 
   /// Fetches the pictures under snow, the first time winter comes. True when
