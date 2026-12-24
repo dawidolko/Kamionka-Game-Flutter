@@ -1,3 +1,7 @@
+<p align="center">
+  <a href="https://kamionka.dawidolko.pl/"><img src="docs/readme/banner.webp" alt="Kamionka banner: a farm with a house, barn and hives, and the quarry screen with rocks to dig" width="100%"></a>
+</p>
+
 # Kamionka
 
 > A village by a quarry: dig stone, build a farm, help the neighbours
