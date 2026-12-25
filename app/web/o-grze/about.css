@@ -1,0 +1,38 @@
+/*
+ * The look of the two pages about the game: the blue of the quarry sky for the page, paper for the text, and the
+ * lettering of the game itself, loaded from its own assets.
+ */
+@font-face { font-family: Podkova; src: url("../assets/assets/fonts/Podkova-Bold.ttf"); font-display: swap; }
+@font-face { font-family: "Alegreya Sans"; src: url("../assets/assets/fonts/AlegreyaSans-Regular.ttf"); font-display: swap; }
+:root { color-scheme: light; --sky: #1a3a5c; --paper: #f4f6f1; --ink: #1d2a24; --play: #a34c1d; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--sky); color: var(--paper); font: 400 1.1875rem/1.6 "Alegreya Sans", system-ui, sans-serif; }
+h1, h2, .home, .play { font-family: Podkova, Georgia, serif; font-weight: 700; line-height: 1.15; text-wrap: balance; }
+h1 { margin: 0; font-size: clamp(2rem, 1.5rem + 2.4vw, 3.25rem); }
+h2 { margin: 0 0 .5rem; font-size: 1.625rem; }
+p { margin: 0; }
+a { color: inherit; text-underline-offset: .2em; }
+a:focus-visible, summary:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; border-radius: 4px; }
+img { max-width: 100%; height: auto; }
+header, main, footer { width: min(66rem, 100% - 2.5rem); margin-inline: auto; }
+header { display: flex; align-items: center; justify-content: space-between; min-height: 4.5rem; }
+.home { display: flex; align-items: center; gap: .75rem; font-size: 1.375rem; text-decoration: none; }
+main { display: grid; gap: 2.75rem; padding: 1rem 0 3.5rem; }
+main > * { min-width: 0; }
+main > img, .row img { display: block; width: 100%; border-radius: 14px; }
+.intro { display: grid; gap: 1rem; justify-items: start; max-width: 44rem; }
+.play { justify-self: start; padding: .8rem 1.5rem; border-radius: 12px; background: var(--play); color: #fff; font-size: 1.1875rem; text-decoration: none; }
+.play:hover { background: #8a3f17; }
+.three { display: grid; gap: 2.25rem 1.75rem; }
+.row { display: grid; gap: 1rem; align-content: start; }
+.row img { aspect-ratio: 1; object-fit: cover; object-position: 50% 30%; }
+ul { margin: 0; padding-left: 1.25rem; display: grid; gap: .5rem; max-width: 46rem; }
+details { max-width: 46rem; border-radius: 12px; background: var(--paper); color: var(--ink); }
+details + details { margin-top: .5rem; }
+summary { padding: .85rem 1.1rem; font-weight: 700; cursor: pointer; }
+details p { padding: 0 1.1rem 1rem; }
+footer { padding-bottom: 2.5rem; }
+@media (min-width: 48rem) {
+  .three { grid-template-columns: repeat(3, 1fr); }
+  .row img { aspect-ratio: 4 / 5; }
+}

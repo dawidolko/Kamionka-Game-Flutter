@@ -30,6 +30,8 @@
     #loading { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 20px; color: #f4f6f1; font: 600 20px/1.4 Georgia, serif; text-align: center; padding: 24px; }
     #loading h1 { margin: 0; font-size: 36px; line-height: 1.1; }
     #loading p { margin: 0; }
+    #loading .about { display: flex; gap: 24px; justify-content: center; font-size: 16px; }
+    #loading a { color: inherit; padding: 8px 0; }
     #loading img { width: 128px; height: 128px; }
     #loading div { width: 208px; height: 12px; background: radial-gradient(circle, #f4f6f1 3px, transparent 3.5px) 0 0 / 26px 12px; animation: stamps 1.2s linear infinite; }
     @keyframes stamps { to { background-position: 26px 0; } }
@@ -42,6 +44,7 @@
     <h1>Kamionka</h1>
     <p id="loading-text">Otwieramy bramę zagrody…</p>
     <div></div>
+    <p class="about"><a href="o-grze/">O grze</a> <a href="en/about/" lang="en">About the game</a></p>
     <noscript>Kamionka potrzebuje JavaScriptu. The game needs JavaScript.</noscript>
   </main>
   <script src="bridge.js"></script>
