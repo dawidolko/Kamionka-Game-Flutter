@@ -8,6 +8,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Two pages about the game, [in Polish](https://kamionka.dawidolko.pl/o-grze/) and [in English](https://kamionka.dawidolko.pl/en/about/), with pictures and common questions. The loading screen links to them.
 
+### Changed
+
+- Shared links have a new picture: the page itself above a band with the logo, the name and the address.
+
 ## [0.2.0] - 2026-12-25
 
 ### Changed

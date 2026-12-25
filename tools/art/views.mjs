@@ -1,7 +1,9 @@
 /**
  * Renders the whole scenes: `npm run views`. The title of the game in a wide and
- * a tall cut (app/assets/art), the card for links (app/web/og.jpg) and the
- * banner of the README. The sky is painted here, behind the rendered valley.
+ * a tall cut (app/assets/art) and the banner of the README. The sky is painted here, behind the rendered valley.
+ *
+ * The picture of shared links (app/web/og.jpg) is not drawn here: standard/share in
+ * github.com/dawidolko/dawidolko photographs the site and adds the band.
  */
 import { mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -21,7 +23,6 @@ const wanted = process.argv.slice(2);
 const targets = {
   wide: [['app/assets/art/title-wide.webp', (picture) => picture.webp({ quality: 74, effort: 6 })]],
   tall: [['app/assets/art/title-tall.webp', (picture) => picture.webp({ quality: 74, effort: 6 })]],
-  card: [['app/web/og.jpg', (picture) => picture.jpeg({ quality: 84, mozjpeg: true })]],
 };
 await mkdir(`${root}docs/readme`, { recursive: true });
 const studio = await openStudio();
