@@ -1,4 +1,5 @@
-/// What the player chose in the settings.
+/* What the player chose in the settings.
+   rockMarks: Signs on the rocks, for people who do not tell the colours apart. */
 library;
 
 import 'dart:convert';
@@ -33,14 +34,12 @@ class Settings {
     alwaysDay: json['alwaysDay'] == true,
   );
 
-  /// `pl` or `en`.
   final String language;
   final double sound;
   final double music;
   final bool reducedMotion;
   final double textScale;
 
-  /// Signs on the rocks, for people who do not tell the colours apart.
   final bool rockMarks;
   final bool leftHanded;
   final bool alwaysDay;
@@ -106,7 +105,6 @@ class SettingsController extends Notifier<Settings> {
     return _fresh();
   }
 
-  /// First start: the language and the motion setting of the device.
   Settings _fresh() {
     final device = PlatformDispatcher.instance;
     return Settings(

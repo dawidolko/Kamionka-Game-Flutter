@@ -1,13 +1,14 @@
 part of '../engine.dart';
 
-/// Work in the quarry.
+/* Work in the quarry.
+   layerOpen: True when the bed with this index can be worked.
+   strike: Strikes a cell of the face for one point of energy. [onResult] receives the waves so the interface
+   can play them. */
 extension QuarryRules on GameEngine {
-  /// True when the bed with this index can be worked.
   bool layerOpen(int index) =>
       quarryLevel >= data.layers[index].quarryLevel &&
       state.stat('rocks') >= data.layers[index].dug;
 
-  /// Number of open beds.
   int get openLayers {
     var open = 0;
     for (var i = 0; i < data.layers.length; i++) {
@@ -36,8 +37,6 @@ extension QuarryRules on GameEngine {
       (quarryLevel - 1) * (data.board['yieldPercentPerQuarryLevel'] as int) +
       calendar.seasonAt(now).quarryBonusPercent;
 
-  /// Strikes a cell of the face for one point of energy. [onResult] receives
-  /// the waves so the interface can play them.
   Outcome strike(int cell, int now, {void Function(StrikeResult)? onResult}) {
     if (cell < 0 || cell >= state.face.cells.length) {
       return const Outcome.refused(Problem.notFound);

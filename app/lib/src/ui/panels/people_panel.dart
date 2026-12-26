@@ -1,5 +1,4 @@
-/// The people around the farm: neighbours to visit, the league, friends with
-/// their postcards, and the guest book.
+/* The people around the farm: neighbours to visit, the league, friends with their postcards, and the guest book. */
 library;
 
 import 'dart:math' as math;
@@ -37,7 +36,6 @@ class _PeoplePanelState extends ConsumerState<PeoplePanel> {
   final TextEditingController _code = TextEditingController();
   int _tab = 0;
 
-  /// The list of guilds is open although the player has one.
   bool _choosing = false;
 
   Strings get t => widget.t;
@@ -75,8 +73,6 @@ class _PeoplePanelState extends ConsumerState<PeoplePanel> {
       },
     ],
   );
-
-  // Neighbours.
 
   Widget _cheer() => Shelf(
     child: Row(
@@ -195,8 +191,6 @@ class _PeoplePanelState extends ConsumerState<PeoplePanel> {
       if (next != null) t('people.nextGift', {'n': next}),
     ].join(', ');
   }
-
-  // Guilds.
 
   List<Widget> _guild() {
     final mine = engine.guild;
@@ -353,8 +347,6 @@ class _PeoplePanelState extends ConsumerState<PeoplePanel> {
       ),
     ];
   }
-
-  // Rankings.
 
   List<Widget> _league() {
     final table = engine.leagueTable(view.now);
@@ -542,8 +534,6 @@ class _PeoplePanelState extends ConsumerState<PeoplePanel> {
       _code.clear();
     }
   }
-
-  // Guests.
 
   List<Widget> _guests() => [
     _cheer(),

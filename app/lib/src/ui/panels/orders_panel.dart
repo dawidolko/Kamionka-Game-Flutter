@@ -1,4 +1,4 @@
-/// The board where villagers ask for goods, and the caravan with materials.
+/* The board where villagers ask for goods, and the caravan with materials. */
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -25,7 +25,6 @@ class OrdersPanel extends ConsumerStatefulWidget {
   final Strings t;
   final FarmHands hands;
 
-  /// Opens on the page of the caravan.
   final bool atCaravan;
 
   @override

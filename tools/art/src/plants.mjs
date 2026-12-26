@@ -1,4 +1,7 @@
-/** Leaves, grass, flowers and trees: swarms of small blades, each in its own place. */
+/** Leaves, grass, flowers and trees: swarms of small blades, each in its own place.
+   bladeShape: A blade of grass that bends to the front. It is lit like the ground, which keeps a meadow calm.
+   crown: A crown made of clumps: balls [x, height, y, radius] in world units around `foot`. Leaves sit on the
+   balls and look outwards, so the light models them; the top is lighter than the bottom. */
 import * as T from 'three';
 import { at, group } from './tile.mjs';
 import { ball, mesh, pole, shadeOf, stance, swarm } from './shapes.mjs';
@@ -6,7 +9,6 @@ import { bark, plain } from './surfaces.mjs';
 
 export const GREENS = ['#7fa045', '#6f9240', '#8dad50', '#648639', '#97b558'];
 
-/** A leaf folded along its middle: base at the origin, tip up. */
 export function leafShape(wide = 1, fold = 0.2) {
   const rim = [[0, 0], [0.36, 0.22], [0.5, 0.5], [0.34, 0.8], [0, 1]];
   const points = [];
@@ -20,7 +22,6 @@ export function leafShape(wide = 1, fold = 0.2) {
   return geometry;
 }
 
-/** A blade of grass that bends to the front. It is lit like the ground, which keeps a meadow calm. */
 export function bladeShape(wide = 0.16, bend = 0.35) {
   const steps = 4;
   const points = [];
@@ -46,7 +47,6 @@ const direction = (rng) => {
   return new T.Vector3(Math.cos(a) * r, z, Math.sin(a) * r);
 };
 
-/** Blades that stand on the ground. `places` are points of the world. */
 export function blades(places, rng, { tones = GREENS, tall = 7, wide = 0.2, lean = 0.35, bend = 0.4, spread = 0.18 } = {}) {
   return swarm(bladeShape(wide, bend), leafy(), places.map((place) => {
     const a = rng() * Math.PI * 2;
@@ -55,7 +55,6 @@ export function blades(places, rng, { tones = GREENS, tall = 7, wide = 0.2, lean
   }));
 }
 
-/** A tuft of grass around a tile spot. */
 export function tuft(x, y, rng, { count = 26, radius = 3, z = 0, ...rest } = {}) {
   const places = Array.from({ length: count }, () => {
     const a = rng() * Math.PI * 2;
@@ -65,7 +64,6 @@ export function tuft(x, y, rng, { count = 26, radius = 3, z = 0, ...rest } = {})
   return blades(places, rng, rest);
 }
 
-/** Flowers on stems: `tone` for the petals, `heart` for the middle. */
 export function flowers(x, y, rng, tone, { count = 5, radius = 4, tall = 9, size = 2.1, heart = '#f0c04a', z = 0, petals = 6 } = {}) {
   const parts = [tuft(x, y, rng, { count: count * 5, radius, tall: tall * 0.7, z })];
   const [stems, cups, hearts] = [[], [], []];
@@ -90,11 +88,6 @@ export function flowers(x, y, rng, tone, { count = 5, radius = 4, tall = 9, size
   return parts;
 }
 
-/**
- * A crown made of clumps: balls [x, height, y, radius] in world units around
- * `foot`. Leaves sit on the balls and look outwards, so the light models them;
- * the top is lighter than the bottom.
- */
 export function crown(foot, clumps, rng, { tones, size = 3.1, density = 1, wide = 0.7, fruit, dark = 0.55 } = {}) {
   const [leaves, fruits, cores] = [[], [], []];
   const low = Math.min(...clumps.map(([, h, , r]) => h - r));
@@ -126,7 +119,6 @@ export function crown(foot, clumps, rng, { tones, size = 3.1, density = 1, wide 
   return parts;
 }
 
-/** Clumps spread over an egg-shaped crown. */
 export function clumps(rng, { height, wide, tall, size, count }) {
   const list = [[0, height, 0, Math.min(wide, tall) * 0.72]];
   for (let i = 0; i < count; i++) {
@@ -139,7 +131,6 @@ export function clumps(rng, { height, wide, tall, size, count }) {
   return list;
 }
 
-/** A trunk with a flare at the ground and a few limbs into the crown. */
 export function trunk(foot, tall, radius, material, rng, limbs = 4) {
   const up = (h, dx = 0, dy = 0) => foot.clone().add(new T.Vector3(dx, h, dy));
   const parts = [mesh(new T.LatheGeometry([[radius * 1.75, -0.5], [radius * 1.25, tall * 0.07], [radius, tall * 0.2], [radius * 0.85, tall * 0.7], [radius * 0.7, tall]].map(([r, h]) => new T.Vector2(r, h)), 14), material)];
@@ -151,7 +142,6 @@ export function trunk(foot, tall, radius, material, rng, limbs = 4) {
   return parts;
 }
 
-/** A fir: whorls of drooping boughs, each a fan of needles. */
 export function fir(foot, tall, wide, rng, tones = ['#55793a', '#4a6d34', '#628544', '#415f30', '#6f8f4a']) {
   const needles = [];
   const whorls = Math.round(tall / 5.4);

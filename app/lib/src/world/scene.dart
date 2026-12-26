@@ -1,9 +1,11 @@
-/// What the map shows: a farm, the moment, and the player's intention.
+/* What the map shows: a farm, the moment, and the player's intention.
+   openSpots: Things a visitor can still help with today.
+   plotPrice: Price of the next plot in coins, null when none is for sale.
+   calm: True when the player asked for less motion. */
 library;
 
 import 'package:kamionka_rules/kamionka_rules.dart';
 
-/// The farm on the map, the player's own or a visited one.
 class FarmScene {
   const FarmScene({
     required this.placed,
@@ -20,17 +22,13 @@ class FarmScene {
   final int quarryLevel;
   final bool isOwn;
 
-  /// Things a visitor can still help with today.
   final Set<int> openSpots;
 
-  /// Price of the next plot in coins, null when none is for sale.
   final int? plotPrice;
 
-  /// The wagon of the caravan stands on the road.
   final bool hasCaravan;
 }
 
-/// The look of the moment.
 class Moment {
   const Moment({
     required this.now,
@@ -44,14 +42,11 @@ class Moment {
   final String season;
   final String weather;
 
-  /// Hour of the day on this device, with fractions.
   final double hour;
 
-  /// True when the player asked for less motion.
   final bool calm;
 }
 
-/// A building the player is about to put down.
 class Ghost {
   Ghost({required this.def, required this.x, required this.y, this.moving});
 
@@ -59,11 +54,9 @@ class Ghost {
   int x;
   int y;
 
-  /// Id of the building that moves, null for a new one.
   final int? moving;
 }
 
-/// What a tap on the map hit.
 sealed class MapHit {
   const MapHit();
 }
@@ -82,7 +75,6 @@ class HitCaravan extends MapHit {
   const HitCaravan();
 }
 
-/// Land. [owned] tells whether it belongs to the farm.
 class HitLand extends MapHit {
   const HitLand(this.x, this.y, this.plot, {required this.owned});
 

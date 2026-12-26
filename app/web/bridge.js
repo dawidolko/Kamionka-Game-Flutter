@@ -2,6 +2,9 @@
  * What the game asks of the browser, see app/lib/src/web/browser_web.dart:
  * links, postcards and the language in the address, installing, saving a file. It also starts the service worker, asks the
  * browser to keep the save, and takes the loading screen away.
+ * The newest tab owns the save, so two tabs never overwrite each other.
+ * saved: The language of the loading screen: from the address, then from the settings, then from the browser.
+ * spoken: Flutter writes the language of the browser over the one the player chose, so it is put back.
  */
 (() => {
   let prompt = null;
@@ -10,7 +13,6 @@
   const asked = new URLSearchParams(location.search).get('lang') ?? '';
   if (code || asked) history.replaceState(null, '', location.pathname);
 
-  // The newest tab owns the save, so two tabs never overwrite each other.
   if ('BroadcastChannel' in window) {
     const tabs = new BroadcastChannel('kamionka');
     tabs.onmessage = () => {
@@ -19,7 +21,6 @@
     tabs.postMessage('opened');
   }
 
-  // The language of the loading screen: from the address, then from the settings, then from the browser.
   const saved = () => {
     try {
       return JSON.parse(JSON.parse(localStorage.getItem('flutter.kamionka.settings'))).language;
@@ -33,7 +34,6 @@
     document.getElementById('loading-text').textContent = 'Opening the gate of the farm…';
   }
 
-  // Flutter writes the language of the browser over the one the player chose, so it is put back.
   let spoken = '';
   new MutationObserver(() => {
     if (spoken && document.documentElement.lang !== spoken) document.documentElement.lang = spoken;

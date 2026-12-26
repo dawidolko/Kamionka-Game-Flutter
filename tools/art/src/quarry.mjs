@@ -2,6 +2,7 @@
  * The quarry: a hillside on 8 x 8 tiles, cut into terraces, with a pond, a crane
  * and a track. The rock is one solid with broken faces; its beds take their
  * colours from the depth below the turf, in the order the game digs them.
+ * heightAt: Height of a terrace at a place: it falls to the ground at both ends of the hill and behind it.
  */
 import * as T from 'three';
 import { LIFT, TILE, at, group, put, seeded } from './tile.mjs';
@@ -13,13 +14,10 @@ import { nature } from './nature.mjs';
 import { chalk, iron, plain, surface, timber } from './surfaces.mjs';
 
 const SUMMIT = 176;
-/** Beds by depth below the turf: where they end, and their tone. */
 const BEDS = [[7, '#8fae4c'], [24, '#a97a4f'], [70, '#ece0c2'], [94, '#d3a274'], [136, '#ddd0b0'], [999, '#b9b4a9']];
-/** Terraces: how far from the back edges they reach, and how high they are. */
 const TERRACES = [[1.75, SUMMIT], [2.9, 124], [4, 74]];
 const LOWEST = [4.7, 32];
 
-/** How far a block of rock at this place of a wall stands out. */
 function chunk(along, high, seed) {
   const row = Math.floor(high / 17);
   const shift = noise3(row * 3.7, seed, 1, 5) * 20;
@@ -31,7 +29,6 @@ function chunk(along, high, seed) {
 
 const ease = (t) => { const k = Math.min(1, Math.max(0, t)); return k * k * (3 - 2 * k); };
 
-/** Height of a terrace at a place: it falls to the ground at both ends of the hill and behind it. */
 const heightAt = (full, x, z) => {
   const [u, v] = [x / TILE, z / TILE];
   const far = Math.max(u, v) + noise3(u * 1.3, v * 1.3, 3, 4) * 0.35;
@@ -68,7 +65,6 @@ function rock(terraces) {
   return skin(body, [-80, -6, -80], [8.1 * TILE, SUMMIT * LIFT + 14, 8.1 * TILE], 2.9, material, tint);
 }
 
-/** Grass on the turf and tufts along the ledges. */
 function growth(terraces) {
   const rng = seeded(5);
   const spots = [];
@@ -169,7 +165,6 @@ function pond(x, y) {
 
 const TREES = [['pine', 0, -0.1, 1], ['oak', 1.05, -0.1, 0.92], ['pine', -0.2, 1.25, 0.95], ['birch', 2.3, 0, 1], ['bush', 3.2, 0.55, 1.1], ['pine', 3.9, -0.1, 1], ['pine', 4.6, 0.3, 0.8], ['oak', 5.5, -0.1, 0.85], ['bush', 0.5, 2.7, 1.1], ['birch', 0, 2.4, 0.95], ['pine', 0.1, 3.6, 1], ['oak', -0.1, 4.6, 0.9], ['berryBush', 0.6, 5.2, 1.1], ['pine', 0.3, 5.7, 0.8]];
 
-/** `stage` 1 to 3 opens the pit further and brings richer finds. */
 export function quarry(stage) {
   const rng = seeded(17);
   const terraces = stage > 1 ? [...TERRACES, LOWEST] : TERRACES;

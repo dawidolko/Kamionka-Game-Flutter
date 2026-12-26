@@ -1,4 +1,6 @@
-/** Goods as small models that lie in the hand: what the fields, the animals and the workshops give. */
+/** Goods as small models that lie in the hand: what the fields, the animals and the workshops give.
+   angled: Something turned a little, so that two of its sides are seen.
+   broadLeaf: One broad leaf from its foot along y, bent backwards, with waves along its rim and a pale rib. */
 import * as T from 'three';
 import { group, put, seeded } from './tile.mjs';
 import { ball, mesh, pole, roundedBox, shadeOf, stance, swarm, tube, turned } from './shapes.mjs';
@@ -11,7 +13,6 @@ import { clay, cloth, plain, surface, timber } from './surfaces.mjs';
 export const v = (x, y, z) => new T.Vector3(x, y, z);
 export const lay = (part, x, y, z, turn = [0, 0, 0], size = 1) => { part.position.set(x, y, z); part.rotation.set(...turn); part.scale.multiplyScalar(size); return part; };
 export const painted = (options) => plain('#ffffff', { rough: 0.8, colors: true, ...options });
-/** Something turned a little, so that two of its sides are seen. */
 export const angled = (turn, ...parts) => { const all = group(parts); all.rotation.y = turn; return all; };
 
 const bar = (tone, metal) => {
@@ -69,7 +70,6 @@ const straws = (seed, count, wide, tones, high = 5) => {
   }));
 };
 
-/** One broad leaf from its foot along y, bent backwards, with waves along its rim and a pale rib. */
 function broadLeaf(long, wide, { bend = 0.5, curl = 0.25, waves = 5, tone = '#6f9440', rib = '#c9d9a0', cup = 0 } = {}) {
   const [rows, across] = [18, 12];
   const [spots, tones, faces] = [[], [], []];
@@ -92,7 +92,6 @@ function broadLeaf(long, wide, { bend = 0.5, curl = 0.25, waves = 5, tone = '#6f
   geometry.computeVertexNormals();
   return mesh(geometry, plain('#ffffff', { rough: 0.6, both: true, colors: true }));
 }
-/** Leaves around a middle; each leans out by `lean`. */
 const whorl = (count, radius, high, lean, make, from = 0) => Array.from({ length: count }, (_, i) => {
   const holder = new T.Group();
   const leaf = make(i);
@@ -251,7 +250,6 @@ const goods = {
   blanket,
 };
 
-/** A bound bunch of small open flowers. */
 function bunch(tones, petals, size) {
   const rng = seeded(9);
   const [stems, cups, hearts] = [[], [], []];

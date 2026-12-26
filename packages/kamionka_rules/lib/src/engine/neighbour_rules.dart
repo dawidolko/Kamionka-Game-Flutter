@@ -1,12 +1,17 @@
 part of '../engine.dart';
 
-/// Visits in both directions and the bonuses they leave.
+/* Visits in both directions and the bonuses they leave.
+   helpsLeft: Helps still possible at [id] today.
+   help: Helps neighbour [id] at [spot]. Helping costs no energy. A neighbour who got all the help of the day
+   often thanks at once.
+   _receiveBonus: A visitor leaves a bonus: cheer for a day, some energy, and a watered field, a polished yard
+   (coins) or a gift.
+   redeemBonus: Uses a bonus sent by a friend: one per friend and day, good for a week. */
 extension NeighbourRules on GameEngine {
   Friendship friendshipWith(String id) => state.friends[id] ?? Friendship();
 
   int get helpsPerVisit => data.whole('visits', 'helpsPerNeighbour');
 
-  /// Helps still possible at [id] today.
   int helpsLeft(String id, int now) {
     final friend = friendshipWith(id);
     return friend.helpDay == calendar.dayOf(now)
@@ -19,8 +24,6 @@ extension NeighbourRules on GameEngine {
     return friend.helpDay == calendar.dayOf(now) && friend.spots.contains(spot);
   }
 
-  /// Helps neighbour [id] at [spot]. Helping costs no energy. A neighbour who
-  /// got all the help of the day often thanks at once.
   Outcome help(String id, int spot, int now) {
     if (!data.neighbours.containsKey(id) && postcardOf(id) == null) {
       return const Outcome.refused(Problem.notFound);
@@ -67,7 +70,6 @@ extension NeighbourRules on GameEngine {
       row as Json,
   ];
 
-  /// The level of friendship that brings the next present, or null.
   int? nextFriendshipGift(String id) {
     final level = friendshipWith(id).level;
     for (final gift in _friendshipGifts) {
@@ -78,7 +80,6 @@ extension NeighbourRules on GameEngine {
     return null;
   }
 
-  /// A present on the days worth remembering.
   void _celebrate(String id, int level) {
     for (final gift in _friendshipGifts) {
       if (gift['level'] == level) {
@@ -89,7 +90,6 @@ extension NeighbourRules on GameEngine {
     }
   }
 
-  /// Chance that a neighbour comes by within one hour.
   double returnChance(String id) => math.min(
     data.number('visits', 'returnChanceMax').toDouble(),
     data.number('visits', 'returnChanceBase').toDouble() +
@@ -113,8 +113,6 @@ extension NeighbourRules on GameEngine {
     state.bonuses.removeWhere((bonus) => bonus.at + life <= now);
   }
 
-  /// A visitor leaves a bonus: cheer for a day, some energy, and a watered
-  /// field, a polished yard (coins) or a gift.
   void _receiveBonus(String from, int at) {
     final growing = state.placed
         .where((e) => e.crop != null && !e.watered && e.readyAt > at)
@@ -148,7 +146,6 @@ extension NeighbourRules on GameEngine {
     }
   }
 
-  /// The farm of a real friend, or null.
   Postcard? postcardOf(String id) {
     for (final json in state.postcards) {
       if ('friend:${json['id']}' == id) {
@@ -158,7 +155,6 @@ extension NeighbourRules on GameEngine {
     return null;
   }
 
-  /// This farm as a postcard to send to a friend.
   Postcard get ownPostcard => Postcard(
     id: state.farmId,
     name: state.farmName,
@@ -179,7 +175,6 @@ extension NeighbourRules on GameEngine {
     ],
   );
 
-  /// Adds or refreshes the farm of a friend from the text they sent.
   Outcome addPostcard(String text) {
     final card = Postcard.tryDecode(text, data);
     if (card == null) {
@@ -200,7 +195,6 @@ extension NeighbourRules on GameEngine {
     return _done();
   }
 
-  /// A bonus for a real friend as text.
   String bonusCodeFor(String friendId, int now) => BonusCode(
     fromId: state.farmId,
     fromName: state.farmName,
@@ -208,7 +202,6 @@ extension NeighbourRules on GameEngine {
     day: calendar.dayOf(now),
   ).encode();
 
-  /// Uses a bonus sent by a friend: one per friend and day, good for a week.
   Outcome redeemBonus(String text, int now) {
     final code = BonusCode.tryDecode(text);
     if (code == null) {

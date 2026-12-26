@@ -1,7 +1,6 @@
-/// What an action did, so the interface can show it and play a sound.
+/* What an action did, so the interface can show it and play a sound. */
 library;
 
-/// Kinds of [GameEvent].
 enum GameEventType {
   coins,
   items,
@@ -25,7 +24,6 @@ enum GameEventType {
   overflowSold,
 }
 
-/// One result of an action. [id] names the thing, [amount] says how many.
 class GameEvent {
   const GameEvent(
     this.type, {
@@ -41,14 +39,11 @@ class GameEvent {
   final int amount;
   final Map<String, int> items;
 
-  /// The building the event belongs to.
   final int? target;
 
-  /// The visitor behind a bonus.
   final String from;
 }
 
-/// Reasons why an action was refused. The interface has a text for each.
 enum Problem {
   notFound,
   noCoins,
@@ -67,7 +62,6 @@ enum Problem {
   ownCode,
 }
 
-/// The answer to an action.
 class Outcome {
   const Outcome.ok([this.events = const []]) : problem = null;
   const Outcome.refused(Problem this.problem) : events = const [];

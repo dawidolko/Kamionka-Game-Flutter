@@ -1,5 +1,11 @@
-/// The rock face as a board: shows groups, takes strikes by touch, mouse or
-/// keys, and plays the waves of breaking and falling.
+/* The rock face as a board: shows groups, takes strikes by touch, mouse or keys, and plays the waves of breaking
+   and falling.
+   marks: Signs on the rocks for telling them apart without colours.
+   Function: Cells that would break together with one cell.
+   _cells: The face as drawn; it lags behind the engine while a strike plays.
+   reset: Shows the face of the engine at once.
+   play: Plays [result] starting from the cells [before] the strike.
+   _outline: A line around the cells that would break together. */
 library;
 
 import 'dart:math' as math;
@@ -27,12 +33,10 @@ class RockFace extends StatefulWidget {
 
   final QuarryFace face;
 
-  /// Signs on the rocks for telling them apart without colours.
   final bool marks;
   final bool calm;
   final Strings t;
 
-  /// Cells that would break together with one cell.
   final Set<int> Function(int cell) group;
   final ValueChanged<int> onStrike;
   final void Function(String name) onSound;
@@ -49,7 +53,6 @@ class RockFaceState extends State<RockFace>
   late final Ticker _ticker = createTicker(_onFrame);
   final FocusNode _focus = FocusNode(debugLabel: 'rock face');
 
-  /// The face as drawn; it lags behind the engine while a strike plays.
   late List<String> _cells = List.of(widget.face.cells);
   List<StrikeStep> _steps = [];
   int _step = 0;
@@ -76,14 +79,12 @@ class RockFaceState extends State<RockFace>
     super.dispose();
   }
 
-  /// Shows the face of the engine at once.
   void reset() => setState(() {
     _steps = [];
     _chips.clear();
     _cells = List.of(widget.face.cells);
   });
 
-  /// Plays [result] starting from the cells [before] the strike.
   void play(List<String> before, StrikeResult result) {
     widget.onSound('strike');
     if (widget.calm) {
@@ -309,7 +310,6 @@ class RockFaceState extends State<RockFace>
     );
   }
 
-  /// One node per cell for screen readers, over the picture.
   Widget _cellsForReaders(double size) => Stack(
     children: [
       for (var i = 0; i < widget.face.cells.length; i++)
@@ -329,7 +329,6 @@ class RockFaceState extends State<RockFace>
   );
 }
 
-/// A splinter in flight, in cells.
 class _Chip {
   _Chip(this.at, this.speed, this.color);
 
@@ -365,7 +364,6 @@ class _FacePainter extends CustomPainter {
   final List<String> cells;
   final StrikeStep? step;
 
-  /// Progress of the breaking and of the falling, 0 to 1.
   final double broken;
   final double fallen;
   final List<_Chip> chips;
@@ -530,7 +528,6 @@ class _FacePainter extends CustomPainter {
     _outline(canvas, side, group);
   }
 
-  /// A line around the cells that would break together.
   void _outline(Canvas canvas, double side, Set<int> cells) {
     final path = Path();
     for (final cell in cells) {

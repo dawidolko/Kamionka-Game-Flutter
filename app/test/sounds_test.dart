@@ -1,4 +1,4 @@
-/// Every sound the game asks for has its file, and takes follow each other.
+/* Every sound the game asks for has its file, and takes follow each other. */
 library;
 
 import 'dart:io';

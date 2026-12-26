@@ -1,5 +1,5 @@
-/// Plays the first minutes through the real interface, on a phone and on a
-/// desktop screen, in both languages.
+/* Plays the first minutes through the real interface, on a phone and on a desktop screen, in both languages.
+   roundButton: `find.byTooltip` knows only the tooltips inside Flutter itself. */
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -26,7 +26,6 @@ Map<String, Object> settings(String language, {double textScale = 1}) => {
       '"reducedMotion": true}',
 };
 
-/// `find.byTooltip` knows only the tooltips inside Flutter itself.
 Finder roundButton(String label) => find.byWidgetPredicate(
   (widget) => widget is RoundButton && widget.label == label,
 );
@@ -156,7 +155,6 @@ void main() {
       await tester.pump();
       seen.add(FocusManager.instance.primaryFocus);
     }
-    // Settings, zoom, the task and six buttons of the dock, and the map.
     expect(seen.length, greaterThanOrEqualTo(10));
     expect(tester.takeException(), isNull);
   });

@@ -1,4 +1,4 @@
-/// The barn: what lies there, how full it is, and selling.
+/* The barn: what lies there, how full it is, and selling. */
 library;
 
 import 'dart:math' as math;

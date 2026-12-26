@@ -1,4 +1,4 @@
-/// Texts of the interface from `assets/lang/`, in Polish and English.
+/* Texts of the interface from `assets/lang/`, in Polish and English. */
 library;
 
 import 'dart:convert';
@@ -12,7 +12,6 @@ final allStringsProvider = Provider<Map<String, Strings>>(
   (ref) => throw UnimplementedError('Set in boot()'),
 );
 
-/// Texts in the chosen language.
 final stringsProvider = Provider<Strings>((ref) {
   final language = ref.watch(settingsProvider.select((s) => s.language));
   return ref.watch(allStringsProvider)[language]!;
@@ -39,7 +38,6 @@ class Strings {
   final String language;
   final Map<String, String> texts;
 
-  /// The text for [key], with `{name}` replaced from [values].
   String call(String key, [Map<String, Object> values = const {}]) {
     var text = texts[key] ?? key;
     for (final entry in values.entries) {
@@ -48,7 +46,6 @@ class Strings {
     return text;
   }
 
-  /// The form of [key] that fits [count]: `.one`, `.few` or `.many`.
   String plural(String key, int count) =>
       call('$key.${pluralForm(language, count)}', {'n': count});
 
@@ -65,7 +62,6 @@ class Strings {
     return few ? 'few' : 'many';
   }
 
-  /// A length of time in short, such as `2 h 5 min`.
   String time(int milliseconds) {
     final seconds = (milliseconds / 1000).ceil().clamp(0, 1 << 31);
     if (seconds < 60) {
@@ -88,7 +84,6 @@ class Strings {
     return rest == 0 ? '$hours h' : '$hours h $rest min';
   }
 
-  /// A whole number with gaps, such as `12 400`.
   String number(int value) {
     final digits = value.abs().toString();
     final out = StringBuffer(value < 0 ? '−' : '');

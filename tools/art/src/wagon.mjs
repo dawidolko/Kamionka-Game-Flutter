@@ -8,7 +8,6 @@ import { boards, chalk, iron, surface, timber } from './surfaces.mjs';
 
 const WOOD = '#8a5a3a';
 
-/** A spoked wheel with an iron tyre; its axle runs along y. */
 function wheel(x, y, radius) {
   const wood = timber('#9c6a42');
   const parts = [mesh(new T.TorusGeometry(radius, 1.9, 8, 40), wood), mesh(new T.CylinderGeometry(radius + 2.3, radius + 2.3, 3, 40, 1, true).rotateX(Math.PI / 2), surface('oak_veneer_01', '#5b5f66', { size: 50, depth: 0.4, hue: 0, rough: 0.5, metal: 0.5, both: true })), mesh(new T.CylinderGeometry(3.6, 3.6, 7, 16).rotateX(Math.PI / 2), wood), mesh(new T.CylinderGeometry(1.7, 1.7, 9, 12).rotateX(Math.PI / 2), iron())];
@@ -21,7 +20,6 @@ function wheel(x, y, radius) {
   return all;
 }
 
-/** Cloth over hoops: it sags between them and is striped in cream and blue. */
 function cover(x0, x1, y0, y1, low, rise) {
   const [along, over, hoops] = [84, 40, 4];
   const [spots, tones, faces] = [[], [], []];

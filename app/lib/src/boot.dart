@@ -1,4 +1,4 @@
-/// Loads balance tables, texts, art and the save before the first frame.
+/* Loads balance tables, texts, art and the save before the first frame. */
 library;
 
 import 'package:flutter/services.dart';

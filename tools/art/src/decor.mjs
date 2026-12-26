@@ -1,4 +1,5 @@
-/** Things a player can buy to make the village pretty. */
+/** Things a player can buy to make the village pretty.
+   jets: Water that falls from a rim in thin arcs. */
 import * as T from 'three';
 import { LIFT, TILE, at, group, put, seeded } from './tile.mjs';
 import { ball, beam, block, drum, mesh, pole, roundedBox, shadeOf, stance, swarm, tube, turned } from './shapes.mjs';
@@ -15,7 +16,6 @@ const v = (x, y, z) => new T.Vector3(x, y, z);
 const flag = (tone) => surface('rock_boulder_dry', tone, { size: 60, depth: 0.8, hue: 0.1, bump: 0.9 });
 const water = () => plain('#4f94a3', { rough: 0.08, metal: 0.15, bare: true });
 
-/** A ring of stones around a middle. */
 function ringOf(x, y, radius, count, size, z, seed) {
   const rng = seeded(seed);
   return Array.from({ length: count }, (_, i) => {
@@ -26,7 +26,6 @@ function ringOf(x, y, radius, count, size, z, seed) {
   });
 }
 
-/** Water that falls from a rim in thin arcs. */
 const jets = (middle, count, from, reach, high, low) => Array.from({ length: count }, (_, i) => {
   const a = (i / count) * 6.2832 + 0.3;
   const spot = (r, h) => middle.clone().add(v(Math.cos(a) * r, h, Math.sin(a) * r));

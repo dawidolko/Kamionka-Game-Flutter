@@ -1,4 +1,4 @@
-/// PL and EN side by side, always in sight: at the gate and over the farm.
+/* PL and EN side by side, always in sight: at the gate and over the farm. */
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -12,7 +12,6 @@ import 'theme.dart';
 class LanguageSwitch extends ConsumerWidget {
   const LanguageSwitch({this.axis = Axis.horizontal, super.key});
 
-  /// Each language under its own name, for screen readers and as a tooltip.
   static const Map<String, String> names = {'pl': 'Polski', 'en': 'English'};
 
   final Axis axis;

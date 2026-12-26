@@ -1,14 +1,18 @@
-/// The saved game: plain data with JSON in and out. Rules live in the engine.
+/* The saved game: plain data with JSON in and out. Rules live in the engine.
+   level: Finished level; 0 while the first construction runs.
+   buildEnd: When the running construction ends, 0 when nothing is being built.
+   nextOrderAt: When the next order arrives, 0 when the board is full.
+   soldToday: Pieces of every item the market has bought on [marketDay].
+   guildLevel: The level of the farm when the week of the guild began.
+   guildStart: Value of the counter of the guild when the week began. */
 library;
 
 import 'dart:convert';
 
 import 'definitions.dart';
 
-/// Version of the save format. Raise it with a step in [migrateSave].
 const int saveVersion = 1;
 
-/// Brings an older save to the current format.
 Json migrateSave(Json json) {
   final version = json['version'] as int? ?? 0;
   if (version > saveVersion) {
@@ -17,7 +21,6 @@ Json migrateSave(Json json) {
   return {...json, 'version': saveVersion};
 }
 
-/// A job that a workshop works on. Jobs of one workshop run one by one.
 class Job {
   Job({required this.recipe, required this.start, required this.end});
 
@@ -33,7 +36,6 @@ class Job {
   Json toJson() => {'recipe': recipe, 'start': start, 'end': end};
 }
 
-/// A building, field or decoration that stands on the map.
 class Placed {
   Placed({
     required this.id,
@@ -73,11 +75,9 @@ class Placed {
   int x;
   int y;
 
-  /// Finished level; 0 while the first construction runs.
   int level;
   int buildStart;
 
-  /// When the running construction ends, 0 when nothing is being built.
   int buildEnd;
   String? crop;
   int plantedAt;
@@ -103,7 +103,6 @@ class Placed {
   };
 }
 
-/// What a villager asks for on the order board.
 class Order {
   Order({
     required this.id,
@@ -135,7 +134,6 @@ class Order {
   };
 }
 
-/// A bonus left by a visitor.
 class Bonus {
   Bonus({required this.from, required this.kind, required this.at});
 
@@ -146,14 +144,12 @@ class Bonus {
 
   final String from;
 
-  /// `watered`, `polished` or `gift`.
   final String kind;
   final int at;
 
   Json toJson() => {'from': from, 'kind': kind, 'at': at};
 }
 
-/// What the player shares with one neighbour.
 class Friendship {
   Friendship({
     this.level = 0,
@@ -172,7 +168,6 @@ class Friendship {
   int helpDay;
   int helps;
 
-  /// Spots already helped today.
   List<int> spots;
 
   Json toJson() => {
@@ -183,7 +178,6 @@ class Friendship {
   };
 }
 
-/// The rock face in front of the player.
 class QuarryFace {
   QuarryFace({
     this.layer = 0,
@@ -202,7 +196,6 @@ class QuarryFace {
   int width;
   int height;
 
-  /// Row by row from the top.
   List<String> cells;
 
   Json toJson() => {
@@ -213,7 +206,6 @@ class QuarryFace {
   };
 }
 
-/// The whole saved game.
 class GameState {
   GameState({
     required this.farmName,
@@ -329,24 +321,20 @@ class GameState {
     );
   }
 
-  /// Reads a save from its text form.
   factory GameState.decode(String text) =>
       GameState.fromJson(jsonDecode(text) as Json);
 
   String farmName;
   final String farmId;
 
-  /// State of the random generator.
   int rng;
   final int createdAt;
   int lastTick;
   int coins;
   int energy;
 
-  /// Moment up to which energy has been counted.
   int energyAt;
 
-  /// Experience gathered towards the next level.
   int xp;
   int level;
   int nextId;
@@ -354,7 +342,6 @@ class GameState {
   int leagueTier;
   int leaguePoints;
 
-  /// When the next order arrives, 0 when the board is full.
   int nextOrderAt;
   final Map<String, int> items;
   final List<Placed> placed;
@@ -364,49 +351,35 @@ class GameState {
   final Map<String, int> stats;
   final List<String> questsDone;
 
-  /// Bonuses that still work.
   final List<Bonus> bonuses;
   final Map<String, Friendship> friends;
 
-  /// Visitors of the last days, newest first.
   final List<Bonus> log;
 
-  /// Farms of real friends, read from their postcards.
   final List<Json> postcards;
   final List<String> usedCodes;
 
-  /// Steps taken of every badge.
   final Map<String, int> badges;
 
-  /// The day of [soldToday].
   int marketDay;
 
-  /// Pieces of every item the market has bought on [marketDay].
   final Map<String, int> soldToday;
 
-  /// Number of the caravan that stands on the road now.
   int caravanVisit;
 
-  /// The level it loaded its wagon for.
   int caravanFor;
 
-  /// Bundles already bought from it.
   final List<int> caravanBought;
 
-  /// Past weeks of the league, newest first: week, tier, rank and points.
   final List<Json> leagueLog;
 
-  /// The guild of the player, empty for none.
   String guild;
   int guildWeek;
 
-  /// The level of the farm when the week of the guild began.
   int guildLevel;
 
-  /// Value of the counter of the guild when the week began.
   int guildStart;
 
-  /// The reward of this week has been taken.
   bool guildPaid;
 
   int count(String item) => items[item] ?? 0;
@@ -422,7 +395,6 @@ class GameState {
     return null;
   }
 
-  /// The first standing building of type [def].
   Placed? firstOf(String def) {
     for (final entry in placed) {
       if (entry.def == def) {
@@ -477,6 +449,5 @@ class GameState {
     'guildPaid': guildPaid,
   };
 
-  /// The save as text.
   String encode() => jsonEncode(toJson());
 }

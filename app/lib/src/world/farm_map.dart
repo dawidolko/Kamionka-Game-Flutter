@@ -1,5 +1,13 @@
-/// Draws the farm: ground, buildings by depth, signs above them, weather and
-/// the light of the hour.
+/* Draws the farm: ground, buildings by depth, signs above them, weather and the light of the hour.
+   _Animal: An animal on the grass beside its house. It walks to and fro along one side.
+   arrange: Sorts everything again. Call when something was built, moved or bought.
+   _letOut: Animals on the free side of their house, if there is one.
+   _isAtStop: Trees that would grow through the wagon.
+   _paintShadow: What a thing throws on the grass. Drawn before everything that stands, so that no shadow lies
+   on a wall.
+   Walks, stops to pick at the grass, and turns back. Gives the place and the speed of the walk.
+   _signScale: Signs keep their size on the screen when the map is far away.
+   _night: 0 by day, 1 at night, with an hour and a half of dusk and dawn. */
 library;
 
 import 'dart:math' as math;
@@ -20,7 +28,6 @@ const Color _glaze = Color(0xFFFDFEFA);
 const Color _copper = Color(0xFFE08A2E);
 const Color _leaf = Color(0xFF76B53C);
 
-/// Buildings with a fire, and where their smoke starts: tile and height.
 const Map<String, (double, double, double)> _chimneys = {
   'b_house1': (0.6, 0.8, 100),
   'b_house2': (0.52, 0.72, 124),
@@ -30,7 +37,6 @@ const Map<String, (double, double, double)> _chimneys = {
   'b_smithy': (0.52, 0.55, 104),
 };
 
-/// Buildings that shine at night, and how far.
 const Map<String, double> _lights = {
   'house': 120,
   'lantern': 130,
@@ -42,7 +48,6 @@ const Map<String, double> _lights = {
   'mill': 60,
 };
 
-/// Something that stands on the map, ready to draw.
 class _Standing {
   const _Standing(this.depth, this.entry, this.wild) : animal = null;
   const _Standing.animal(this.depth, _Animal this.animal)
@@ -55,27 +60,23 @@ class _Standing {
   final _Animal? animal;
 }
 
-/// An animal on the grass beside its house. It walks to and fro along one side.
 class _Animal {
   const _Animal(this.sprite, this.x, this.y, this.seed, {required this.alongX});
 
   final String sprite;
 
-  /// Middle of its walk, in tiles.
   final double x;
   final double y;
   final int seed;
   final bool alongX;
 }
 
-/// Who walks out of which house.
 const Map<String, List<String>> _herds = {
   'coop': ['a_hen', 'a_henBrown', 'a_hen'],
   'goats': ['a_goat'],
   'fold': ['a_sheep', 'a_sheep'],
 };
 
-/// A sign that rises from a building, such as `+3` with an ear of wheat.
 class _Floater {
   _Floater(this.at, this.text, this.icon);
 
@@ -111,7 +112,6 @@ class FarmMap extends Component with HasGameReference<FarmGame> {
   bool _snowy = false;
   SeasonLook _look = SeasonLook.all['spring']!;
 
-  /// The sprite of a building at its level.
   static String spriteOf(Placed entry) {
     if (entry.level == 0) {
       return 'b_site';
@@ -133,7 +133,6 @@ class FarmMap extends Component with HasGameReference<FarmGame> {
   @override
   void onLoad() => arrange();
 
-  /// Sorts everything again. Call when something was built, moved or bought.
   void arrange() {
     final scene = game.scene;
     final owned = scene.plots.toSet();
@@ -187,7 +186,6 @@ class FarmMap extends Component with HasGameReference<FarmGame> {
     _grass = grass;
   }
 
-  /// Animals on the free side of their house, if there is one.
   List<_Standing> _letOut(
     Placed house,
     List<String> herd,
@@ -219,7 +217,6 @@ class FarmMap extends Component with HasGameReference<FarmGame> {
     ];
   }
 
-  /// Trees that would grow through the wagon.
   bool _isAtStop(Wild wild) =>
       (wild.x - caravanStop.x - 0.6).abs() < 2 &&
       (wild.y - caravanStop.y - 0.6).abs() < 1.8;
@@ -292,7 +289,6 @@ class FarmMap extends Component with HasGameReference<FarmGame> {
     Art.shared.quarry(stage, snowy: _snowy).draw(canvas, Offset.zero, _wild);
   }
 
-  /// The foot of a tree, in the middle of its tile.
   static const Offset _foot = Offset(0, tileHalfHeight);
 
   void _paintWild(Canvas canvas, Wild wild, Rect view) {
@@ -304,8 +300,6 @@ class FarmMap extends Component with HasGameReference<FarmGame> {
     }
   }
 
-  /// What a thing throws on the grass. Drawn before everything that stands, so
-  /// that no shadow lies on a wall.
   void _paintShadow(Canvas canvas, _Standing thing, Rect view) {
     final entry = thing.entry;
     final wild = thing.wild;
@@ -391,8 +385,6 @@ class FarmMap extends Component with HasGameReference<FarmGame> {
     }
   }
 
-  /// Walks, stops to pick at the grass, and turns back. Gives the place and
-  /// the speed of the walk.
   (Offset, double) _placeOf(_Animal animal) {
     final phase = _time * 0.16 + animal.seed * 1.7;
     final way = math.sin(phase) + math.sin(phase * 3) / 4;
@@ -478,8 +470,6 @@ class FarmMap extends Component with HasGameReference<FarmGame> {
     }
   }
 
-  // Building mode.
-
   void _paintGrid(Canvas canvas, Ghost ghost) {
     final line = Paint()
       ..style = PaintingStyle.stroke
@@ -544,8 +534,6 @@ class FarmMap extends Component with HasGameReference<FarmGame> {
     Art.shared.world[name]?.draw(canvas, at, _faded);
   }
 
-  // Signs.
-
   TextPainter _text(String text, double size, Color color) =>
       _texts.putIfAbsent('$text|$size|${color.toARGB32()}', () {
         if (_texts.length > 300) {
@@ -565,7 +553,6 @@ class FarmMap extends Component with HasGameReference<FarmGame> {
         )..layout();
       });
 
-  /// Signs keep their size on the screen when the map is far away.
   double get _signScale => (1 / game.zoom).clamp(0.8, 1.9);
 
   static final Paint _softShade = Paint()
@@ -761,9 +748,6 @@ class FarmMap extends Component with HasGameReference<FarmGame> {
     }
   }
 
-  // Light and weather.
-
-  /// 0 by day, 1 at night, with an hour and a half of dusk and dawn.
   double get _night {
     final hour = game.moment.hour;
     if (hour >= 21 || hour < 4.5) {

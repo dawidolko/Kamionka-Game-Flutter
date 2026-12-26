@@ -1,27 +1,23 @@
-/// The look of the interface: boards in the blue of the village doors, light
-/// cards, leaf green for the main action. Every text pair here has a contrast
-/// of 4.5 or more.
+/* The look of the interface: boards in the blue of the village doors, light cards, leaf green for the main
+   action. Every text pair here has a contrast of 4.5 or more.
+   copper: Rings, bars and marks; never text. */
 library;
 
 import 'package:material_ui/material_ui.dart';
 
 abstract final class Tones {
-  /// Text on the light cards.
   static const Color ink = Color(0xFF26313A);
   static const Color cobalt = Color(0xFF2A5685);
   static const Color deep = Color(0xFF1A3A5C);
 
-  /// White of a card, the ground of a panel, and what is pressed into it.
   static const Color glaze = Color(0xFFFDFEFA);
   static const Color linen = Color(0xFFEDF3E4);
   static const Color stoneware = Color(0xFFDDE6D4);
   static const Color rim = Color(0xFFBCC9B2);
   static const Color quiet = Color(0xFF4C5A5C);
 
-  /// Ground of the one thing that is chosen in a list.
   static const Color sky = Color(0xFFE6F0F8);
 
-  /// Rings, bars and marks; never text.
   static const Color copper = Color(0xFFC4681F);
   static const Color leaf = Color(0xFF3D7A28);
   static const Color leafDark = Color(0xFF28561A);
@@ -29,7 +25,6 @@ abstract final class Tones {
   static const Color alarm = Color(0xFFAF2F25);
   static const Color alarmDark = Color(0xFF7A1B14);
 
-  /// The soft shadow under everything that floats over the map.
   static const List<BoxShadow> lift = [
     BoxShadow(color: Color(0x4D1D2C22), blurRadius: 14, offset: Offset(0, 5)),
   ];
@@ -77,7 +72,6 @@ abstract final class Lettering {
   );
 }
 
-/// Where the keyboard is, for the buttons of the framework.
 final WidgetStateProperty<BorderSide?> _focusRing =
     WidgetStateProperty.resolveWith(
       (states) => states.contains(WidgetState.focused)

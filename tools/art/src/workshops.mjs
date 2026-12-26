@@ -1,4 +1,6 @@
-/** Workshops and public places: each shows its craft and has an outline of its own. */
+/** Workshops and public places: each shows its craft and has an outline of its own.
+   onRound: Hangs a flat thing on a round wall at the angle `turn`; 0 looks to the lower left.
+   millSails: The sails of the mill, upright and seen from the front, so that the game can turn them. */
 import * as T from 'three';
 import { TILE, at, group, put, seeded } from './tile.mjs';
 import { ball, beam, block, drum, mesh, pole, roundedBox, sheetOf, stance, swarm } from './shapes.mjs';
@@ -13,7 +15,6 @@ const COBALT = '#4b74a8';
 const OAK = '#7b5335';
 const v = (x, y, z) => new T.Vector3(x, y, z);
 
-/** Hangs a flat thing on a round wall at the angle `turn`; 0 looks to the lower left. */
 function onRound(part, x, y, radius, z, turn, lean = 0) {
   const holder = group(part);
   holder.position.copy(at(x, y, z)).add(v(Math.sin(turn) * radius * TILE, 0, Math.cos(turn) * radius * TILE));
@@ -255,7 +256,6 @@ export function ladder(foot, top, wide = 9, material = timber('#c39a66')) {
   return [pole(foot.clone().sub(side), top.clone().sub(side), 0.9, material), pole(foot.clone().add(side), top.clone().add(side), 0.9, material), Array.from({ length: steps }, (_, i) => { const p = foot.clone().lerp(top, (i + 0.7) / steps); return pole(p.clone().sub(side), p.clone().add(side), 0.65, material); })];
 }
 
-/** The sails of the mill, upright and seen from the front, so that the game can turn them. */
 export function millSails() {
   const wood = timber('#8a6040');
   const sails = Array.from({ length: 4 }, (_, i) => {

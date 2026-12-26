@@ -1,6 +1,10 @@
-/// Sound effects, music and the sound of the place: hens by day, a fire and
-/// crickets by night. Nothing plays before the player starts the game, because
-/// browsers allow sound only after a tap, and nothing plays out of sight.
+/* Sound effects, music and the sound of the place: hens by day, a fire and crickets by night. Nothing plays
+   before the player starts the game, because browsers allow sound only after a tap, and nothing plays out of
+   sight.
+   takesOf: Effects recorded more than once. The takes follow each other, so that ten strikes in a row are not
+   one strike heard ten times.
+   _startPlace: Ends the sound of the place and, unless sounds are off, begins the one that fits the hour.
+   Another change came while this one was loading. */
 library;
 
 import 'package:flame_audio/flame_audio.dart';
@@ -21,8 +25,6 @@ final soundsProvider = Provider<Sounds>((ref) {
   return sounds;
 });
 
-/// Effects recorded more than once. The takes follow each other, so that ten
-/// strikes in a row are not one strike heard ten times.
 const Map<String, int> takesOf = {
   'strike': 4,
   'crumble': 2,
@@ -68,7 +70,6 @@ class Sounds {
     }
   }
 
-  /// Call from the first tap.
   void start({required bool night}) {
     _started = true;
     _watch ??= AppLifecycleListener(onHide: _rest, onShow: _wake);
@@ -111,8 +112,6 @@ class Sounds {
     }
   }
 
-  /// Ends the sound of the place and, unless sounds are off, begins the one
-  /// that fits the hour.
   Future<void> _startPlace() async {
     final call = ++_placeCall;
     final before = _place;
@@ -125,7 +124,6 @@ class Sounds {
       _night ? 'place_night.mp3' : 'place_day.mp3',
       volume: _sound * 0.7,
     );
-    // Another change came while this one was loading.
     if (call != _placeCall) {
       await now.dispose();
       return;
@@ -133,7 +131,6 @@ class Sounds {
     _place = now;
   }
 
-  /// The file of the next take of [name].
   @visibleForTesting
   String nextTake(String name) {
     final takes = takesOf[name];
@@ -144,8 +141,6 @@ class Sounds {
     return '$name${turn % takes + 1}.mp3';
   }
 
-  /// Plays an effect by its name: a file in `assets/audio/`, or one of its
-  /// takes.
   void play(String name, {double volume = 1}) {
     if (!_started || _sound == 0) {
       return;

@@ -15,11 +15,9 @@ const gold = () => plain('#f5bf3a', { rough: 0.32, metal: 0.25 });
 const copper = () => plain('#e08a52', { rough: 0.3, metal: 0.4 });
 const HANDLE = '#b27c49';
 
-/** A flat outline with soft edges, standing up. */
 const plate = (points, thick, material, bevel = 1.4) => { const part = cut(points, thick, material, bevel); part.geometry.translate(0, 0, -thick / 2); return part; };
 const starOf = (long, short, tips = 5) => Array.from({ length: tips * 2 }, (_, i) => { const a = (i * Math.PI) / tips + Math.PI / 2; const r = i % 2 ? short : long; return [Math.cos(a) * r, Math.sin(a) * r]; });
 
-/** A star whose faces rise to its middle. */
 function star(long, material) {
   const points = starOf(long, long * 0.5);
   const spots = [];
@@ -41,7 +39,6 @@ function heart() {
   return angled(0.2, lay(group(plate(outline, 6, surface('clay_plaster', '#b5643a', { size: 40, depth: 0.6, hue: 0.1, bump: 0.4 }), 2.4), tube(icing, 1.1, plain('#fff6e4', { rough: 0.4 }), true), dots.slice(1), lay(ball(2.2, plain('#d8433a', { rough: 0.35 })), 0, 4, 5), petals), 0, 24, 0));
 }
 
-/** A wooden cog of the mill, for the settings. */
 function cog() {
   const outline = Array.from({ length: 10 }, (_, i) => [[-0.19, 16.5], [-0.13, 24], [0.13, 24], [0.19, 16.5]].map(([turn, reach]) => { const a = (i / 10) * Math.PI * 2 + turn; return [Math.sin(a) * reach, Math.cos(a) * reach]; })).flat().reverse();
   const disc = (radius, deep, z, material) => lay(mesh(new T.CylinderGeometry(radius, radius, deep, 40).rotateX(Math.PI / 2), material), 0, 0, z);

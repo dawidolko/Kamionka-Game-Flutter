@@ -1,8 +1,13 @@
 part of '../engine.dart';
 
-/// Land, construction, upgrades and moving things around.
+/* Land, construction, upgrades and moving things around.
+   buildCost: Price of putting up a new [def]. Every next field costs more.
+   more: Materials grow slower than the price, because they are carried and made piece by piece.
+   upgradeLevelNeeded: Player level needed for the next level of [entry].
+   canPlace: True when [def] can stand with its back corner on ([x], [y]).
+   buildProblem: Why [def] cannot be built, apart from the place. Null when it can.
+   Price and level of the next plot, or null when all land is owned. */
 extension BuildingRules on GameEngine {
-  /// How many of [def] may stand on the farm now.
   int limitOf(BuildingDef def) => def.isField
       ? math.min(
           data.whole('fields', 'max'),
@@ -14,20 +19,16 @@ extension BuildingRules on GameEngine {
   int ownedOf(String def) =>
       state.placed.where((entry) => entry.def == def).length;
 
-  /// Price of putting up a new [def]. Every next field costs more.
   Cost buildCost(BuildingDef def) => def.isField
       ? def.cost.scaled(
           math.pow(def.growth, math.max(0, ownedOf(def.id) - 2)).toDouble(),
         )
       : def.cost;
 
-  /// Price of raising [entry] by one level.
   Cost upgradeCost(Placed entry) {
     final def = data.building(entry.def);
     final steps = def.isGiven ? entry.level - 1 : entry.level;
     final coins = (def.cost.coins * math.pow(def.growth, steps)).round();
-    // Materials grow slower than the price, because they are carried and made
-    // piece by piece.
     final more = math.pow(data.number('upgrades', 'itemGrowth'), steps);
     final items = {
       for (final item in def.cost.items.entries)
@@ -54,13 +55,11 @@ extension BuildingRules on GameEngine {
         .round();
   }
 
-  /// Player level needed for the next level of [entry].
   int upgradeLevelNeeded(Placed entry) {
     final def = data.building(entry.def);
     return def.isGiven ? entry.level + 1 : def.level + entry.level;
   }
 
-  /// True when [def] can stand with its back corner on ([x], [y]).
   bool canPlace(BuildingDef def, int x, int y, {int? ignoring}) {
     for (var dy = 0; dy < def.size; dy++) {
       for (var dx = 0; dx < def.size; dx++) {
@@ -90,7 +89,6 @@ extension BuildingRules on GameEngine {
     return true;
   }
 
-  /// Why [def] cannot be built, apart from the place. Null when it can.
   Problem? buildProblem(BuildingDef def) {
     if (def.isGiven) {
       return Problem.limitReached;
@@ -167,7 +165,6 @@ extension BuildingRules on GameEngine {
     return _done();
   }
 
-  /// Lends a hand on a building site: energy for time.
   Outcome helpConstruction(int id, int now) {
     final entry = state.byId(id);
     if (entry == null || !entry.isBuilding) {
@@ -204,7 +201,6 @@ extension BuildingRules on GameEngine {
     return _done();
   }
 
-  /// Takes a decoration or an empty field away and gives half of the coins.
   Outcome remove(int id) {
     final entry = state.byId(id);
     if (entry == null) {
@@ -225,7 +221,6 @@ extension BuildingRules on GameEngine {
 
   int get plotsBought => state.plots.length - 1;
 
-  /// Price and level of the next plot, or null when all land is owned.
   ({Cost cost, int level})? get nextPlot {
     final rows = data.config['plots'] as List;
     if (plotsBought >= rows.length) {

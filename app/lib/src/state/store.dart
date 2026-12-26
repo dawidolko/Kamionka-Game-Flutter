@@ -1,4 +1,6 @@
-/// The save and the settings on this device.
+/* The save and the settings on this device.
+   readGame: The saved game, or null. A save that cannot be read is set aside, not deleted, so it can still be
+   rescued. */
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,8 +20,6 @@ class Store {
 
   final SharedPreferences _prefs;
 
-  /// The saved game, or null. A save that cannot be read is set aside, not
-  /// deleted, so it can still be rescued.
   GameState? readGame() {
     final text = _prefs.getString(_saveKey);
     if (text == null) {

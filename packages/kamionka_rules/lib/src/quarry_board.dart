@@ -1,6 +1,9 @@
-/// The rock face: striking a group breaks it, the rocks above come down, and a
-/// big enough group formed by the fall breaks by itself as a slide. The first
-/// slide of a strike leaves a powder keg behind.
+/* The rock face: striking a group breaks it, the rocks above come down, and a big enough group formed by the
+   fall breaks by itself as a slide. The first slide of a strike leaves a powder keg behind.
+   rocks: Items won, before the bonuses of the quarry.
+   rocksBroken: Rocks that broke in all waves, kegs not counted.
+   blastAt: Cells hit by the keg at [start], with every keg it sets off.
+   strike: Strikes the cell and lets everything settle. */
 library;
 
 import 'dart:math' as math;
@@ -9,10 +12,8 @@ import 'definitions.dart';
 import 'rng.dart';
 import 'state.dart';
 
-/// A powder keg. It lies on the face like a rock.
 const String kegCell = 'keg';
 
-/// A rock that moved or arrived. [fromY] is above the face for new rocks.
 class Fall {
   const Fall(this.x, this.fromY, this.toY, this.rock);
 
@@ -22,7 +23,6 @@ class Fall {
   final String rock;
 }
 
-/// One wave of breaking and falling.
 class StrikeStep {
   const StrikeStep({
     required this.broken,
@@ -31,27 +31,22 @@ class StrikeStep {
     this.kegAt,
   });
 
-  /// Broken cells: index on the face and what was there.
   final Map<int, String> broken;
   final List<Fall> falls;
   final bool isSlide;
 
-  /// Where a new keg appeared.
   final int? kegAt;
 }
 
-/// Everything one strike did to the face.
 class StrikeResult {
   const StrikeResult(this.steps, this.rocks, this.slides, this.kegsUsed);
 
   final List<StrikeStep> steps;
 
-  /// Items won, before the bonuses of the quarry.
   final Map<String, int> rocks;
   final int slides;
   final int kegsUsed;
 
-  /// Rocks that broke in all waves, kegs not counted.
   int get rocksBroken => steps.fold(
     0,
     (sum, step) =>
@@ -59,7 +54,6 @@ class StrikeResult {
   );
 }
 
-/// Works on a [QuarryFace] with the numbers of the rocks table.
 class QuarryBoard {
   QuarryBoard(this.data, this.face, this.rng);
 
@@ -71,7 +65,6 @@ class QuarryBoard {
 
   LayerDef get layer => data.layers[face.layer];
 
-  /// Lays a new face for [layerIndex].
   void fill(int layerIndex) {
     face
       ..layer = layerIndex
@@ -83,7 +76,6 @@ class QuarryBoard {
     ];
   }
 
-  /// Connected cells of the same rock, starting from [start].
   Set<int> groupAt(int start) {
     final rock = face.cells[start];
     final group = <int>{start};
@@ -108,7 +100,6 @@ class QuarryBoard {
     if (y < face.height - 1) yield cell + face.width;
   }
 
-  /// Cells hit by the keg at [start], with every keg it sets off.
   Set<int> blastAt(int start) {
     final hit = <int>{};
     final open = <int>[start];
@@ -133,7 +124,6 @@ class QuarryBoard {
     return hit;
   }
 
-  /// Strikes the cell and lets everything settle.
   StrikeResult strike(int cell) {
     final steps = <StrikeStep>[];
     final won = <String, int>{};
@@ -163,7 +153,6 @@ class QuarryBoard {
     return StrikeResult(steps, won, slides, kegsUsed);
   }
 
-  /// The biggest group that contains a moved rock and is heavy enough to slide.
   Set<int>? _looseGroup(Set<int> moved) {
     Set<int>? best;
     final seen = <int>{};

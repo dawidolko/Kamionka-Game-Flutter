@@ -12,7 +12,6 @@ import { openStudio } from './lib/browser.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 
-/** A summer sky with a few soft clouds. */
 function sky(width, height) {
   const cloud = (x, y, size) => [[0, 0, 1], [-0.9, 0.18, 0.66], [0.95, 0.16, 0.72], [-0.38, -0.3, 0.72], [0.42, -0.26, 0.62], [1.7, 0.3, 0.42], [-1.6, 0.32, 0.4]].map(([dx, dy, r]) => `<ellipse cx="${x + dx * size}" cy="${y + dy * size * 0.62}" rx="${r * size}" ry="${r * size * 0.44}"/>`).join('');
   const u = Math.min(width, height) / 100;

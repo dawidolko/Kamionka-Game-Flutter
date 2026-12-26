@@ -11,7 +11,6 @@ const photos = new Map();
 const made = new Map();
 const winter = { value: 0 };
 
-/** Covers what is drawn from now on with snow, or takes it away. */
 export const setWinter = (on) => { winter.value = on ? 1 : 0; };
 
 const linear = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
@@ -94,7 +93,6 @@ const remember = (key, make) => {
   return made.get(key);
 };
 
-/** A photographed surface in a tone of ours. */
 export function surface(slug, tone, options = {}) {
   return remember(`${slug}${tone}${JSON.stringify(options)}`, () => {
     const { rough = 0.92, metal = 0, colors = false, both = false } = options;
@@ -103,7 +101,6 @@ export function surface(slug, tone, options = {}) {
   });
 }
 
-/** A smooth material: paint, glass, glaze, leaves. */
 export function plain(tone, options = {}) {
   return remember(`${tone}${JSON.stringify(options)}`, () => {
     const { rough = 0.8, metal = 0, colors = false, both = false, glow, ...rest } = options;
@@ -113,7 +110,6 @@ export function plain(tone, options = {}) {
   });
 }
 
-/** A patch of ground whose edge fades into the meadow; `mask` is a texture. */
 export function patch(slug, tone, mask, options = {}) {
   const material = surface(slug, tone, { ...options, patch: mask.uuid });
   material.alphaMap = mask;
@@ -122,7 +118,6 @@ export function patch(slug, tone, mask, options = {}) {
   return material;
 }
 
-/* The materials of the village. */
 export const rubble = (tone = '#c9b795') => surface('old_stone_wall', tone, { size: 52, depth: 0.85, hue: 0.7, bump: 1.5 });
 export const dressed = (tone = '#d8c9a6') => surface('large_sandstone_blocks_01', tone, { size: 74, depth: 0.6, hue: 0.1, bump: 1.3 });
 export const chalk = (tone = '#e4d9bf') => surface('marble_rock_01', tone, { size: 90, depth: 0.5, hue: 0.1, bump: 0.8 });

@@ -1,4 +1,9 @@
-/// Building blocks of the interface: boarded panels, buttons, tags and prices.
+/* Building blocks of the interface: boarded panels, buttons, tags and prices.
+   Boards: Painted boards of the village, the ground of every head and of the dock.
+   ClayButton: A thick button with a lit upper edge. It sinks when it is held.
+   PressInk: Something to press, with a ring that shows where the keyboard is. [label] replaces the words
+   inside for screen readers. It sits inside the ink, so that the focus and the name are one node.
+   CrockPanel: The frame of every panel: a head of painted boards, then the light cards. */
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -9,7 +14,6 @@ import '../text/strings.dart';
 import 'keyboard.dart';
 import 'theme.dart';
 
-/// Painted boards of the village, the ground of every head and of the dock.
 class Boards extends StatelessWidget {
   const Boards({required this.child, super.key});
 
@@ -31,9 +35,7 @@ class _BoardsPainter extends CustomPainter {
   bool shouldRepaint(_BoardsPainter old) => false;
 }
 
-/// What a button does to the farm, shown by its colour.
 enum ButtonTone {
-  /// The main action.
   leaf(Tones.leaf, Tones.leafDark, Tones.glaze),
   cobalt(Tones.cobalt, Tones.deep, Tones.glaze),
   plain(Color(0xFFFFFFFF), Tones.rim, Tones.ink),
@@ -46,7 +48,6 @@ enum ButtonTone {
   final Color text;
 }
 
-/// A thick button with a lit upper edge. It sinks when it is held.
 class ClayButton extends StatefulWidget {
   const ClayButton({
     required this.label,
@@ -172,10 +173,6 @@ class _ClayButtonState extends State<ClayButton> {
   }
 }
 
-/// Something to press, with a ring that shows where the keyboard is.
-///
-/// [label] replaces the words inside for screen readers. It sits inside the
-/// ink, so that the focus and the name are one node.
 class PressInk extends StatefulWidget {
   const PressInk({
     required this.onTap,
@@ -223,7 +220,6 @@ class _PressInkState extends State<PressInk> {
   );
 }
 
-/// A round button for closing, zooming and settings.
 class RoundButton extends StatelessWidget {
   const RoundButton({
     required this.icon,
@@ -267,7 +263,6 @@ class RoundButton extends StatelessWidget {
   );
 }
 
-/// A picture with a number, such as `3 / 5` ears of wheat.
 class Amount extends StatelessWidget {
   const Amount({
     required this.sprite,
@@ -280,11 +275,9 @@ class Amount extends StatelessWidget {
 
   final String sprite;
 
-  /// Name of the thing for screen readers and as a tooltip.
   final String label;
   final String text;
 
-  /// Marked with a colour, a line and a word for screen readers.
   final bool missing;
   final double size;
 
@@ -317,7 +310,6 @@ class Amount extends StatelessWidget {
   );
 }
 
-/// What something costs, against what the farm has.
 class CostRow extends StatelessWidget {
   const CostRow({
     required this.cost,
@@ -353,7 +345,6 @@ class CostRow extends StatelessWidget {
   );
 }
 
-/// A bar that fills up, with its meaning for screen readers.
 class ProgressLine extends StatelessWidget {
   const ProgressLine({
     required this.share,
@@ -396,7 +387,6 @@ class ProgressLine extends StatelessWidget {
   );
 }
 
-/// A shelf in a panel: one thing with its actions.
 class Shelf extends StatelessWidget {
   const Shelf({required this.child, this.highlight = false, super.key});
 
@@ -427,7 +417,6 @@ class Shelf extends StatelessWidget {
   );
 }
 
-/// Tabs of a panel, written on the rim.
 class RimTabs extends StatelessWidget {
   const RimTabs({
     required this.labels,
@@ -493,7 +482,6 @@ class RimTabs extends StatelessWidget {
   );
 }
 
-/// The frame of every panel: a head of painted boards, then the light cards.
 class CrockPanel extends StatelessWidget {
   const CrockPanel({
     required this.title,
@@ -511,7 +499,6 @@ class CrockPanel extends StatelessWidget {
   final String closeLabel;
   final Widget child;
 
-  /// True on wide screens, where the panel stands at the side.
   final bool fromSide;
 
   @override

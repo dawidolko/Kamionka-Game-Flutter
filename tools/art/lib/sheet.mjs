@@ -1,8 +1,8 @@
-/** Cuts empty margins away and packs pictures into one sheet with a list of frames. */
+/** Cuts empty margins away and packs pictures into one sheet with a list of frames.
+   trimmed: Cuts a picture to what can be seen. `offset` is its top left corner from the anchor in map units. */
 import { writeFile } from 'node:fs/promises';
 import sharp from 'sharp';
 
-/** Cuts a picture to what can be seen. `offset` is its top left corner from the anchor in map units. */
 export async function trimmed(png, box, scale, { faint = 5, by = 'alpha' } = {}) {
   const { data, info } = await sharp(png).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   let [left, top, right, bottom] = [info.width, info.height, -1, -1];
@@ -21,7 +21,6 @@ export async function trimmed(png, box, scale, { faint = 5, by = 'alpha' } = {})
   return { pixels, width, height, offset: [box[0] + left / scale, box[1] + top / scale] };
 }
 
-/** Rows of pictures, tallest first, with a gap against bleeding. */
 export async function pack(pictures, { width, name, folder, scale, quality = 84, alphaQuality = 90 }) {
   const gap = 3;
   const order = Object.entries(pictures).sort((a, b) => b[1].height - a[1].height || a[0].localeCompare(b[0]));

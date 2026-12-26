@@ -1,11 +1,10 @@
-/// Farms of the computer-run neighbours, grown from their name alone.
+/* Farms of the computer-run neighbours, grown from their name alone. */
 library;
 
 import 'definitions.dart';
 import 'rng.dart';
 import 'state.dart';
 
-/// Level of a computer-run farm.
 int botLevel(NeighbourDef neighbour) =>
     (2 + neighbour.pace * 9 + hash32('level-${neighbour.id}') % 4).round();
 
@@ -21,7 +20,6 @@ const Map<String, List<String>> _workshopsByTrait = {
   'smith': ['smithy', 'kiln', 'cutter', 'goats'],
 };
 
-/// A farm to look at: land and what stands on it.
 class FarmView {
   const FarmView({
     required this.id,
@@ -38,10 +36,8 @@ class FarmView {
   final List<int> plots;
   final List<Placed> placed;
 
-  /// Ids of the things where a visitor can help.
   final List<int> spots;
 
-  /// Things worth helping with today, chosen from fields and buildings.
   static List<int> pickSpots(
     List<Placed> placed,
     GameData data,
@@ -62,7 +58,6 @@ class FarmView {
   }
 }
 
-/// Lays out the farm of [neighbour] as it looks on [day].
 FarmView botFarm(NeighbourDef neighbour, GameData data, int day) {
   final rng = Rng.of('farm-${neighbour.id}');
   final level = botLevel(neighbour);

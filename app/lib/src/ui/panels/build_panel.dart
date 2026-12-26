@@ -1,5 +1,5 @@
-/// What can be built, and the list of everything that stands on the farm. The
-/// list does the same as the map, for playing without looking for places.
+/* What can be built, and the list of everything that stands on the farm. The list does the same as the map, for
+   playing without looking for places. */
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -70,7 +70,6 @@ class _BuildPanelState extends State<BuildPanel> {
     ];
   }
 
-  /// Things to build now first, then by level; finished ones last.
   int _rank(BuildingDef def) {
     final full = view.engine.ownedOf(def.id) >= view.engine.limitOf(def);
     final locked = def.level > view.state.level;

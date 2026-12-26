@@ -1,4 +1,6 @@
-/** The field and what grows on it, in four furrows. */
+/** The field and what grows on it, in four furrows.
+   along: Calls `plant` for every place along the furrows.
+   Bed: Collects leaves, stems and round things of a whole field, then makes one swarm of each. */
 import * as T from 'three';
 import { TILE, at, group, seeded } from './tile.mjs';
 import { mesh, shadeOf, stance, swarm } from './shapes.mjs';
@@ -8,7 +10,6 @@ import { clay, plain, surface } from './surfaces.mjs';
 
 const ROWS = 4;
 const SPAN = 1.88;
-/** Height of the earth across the furrows, in units. */
 const ridge = (y) => 3.4 + 2.8 * Math.cos((((y - 0.06) / SPAN) * ROWS + 0.5) * Math.PI * 2);
 export const rowAt = (row) => 0.06 + (SPAN * (row + 0.5)) / ROWS;
 
@@ -37,7 +38,6 @@ function soil(tone, wet) {
   return group(ground, swarm(new T.IcosahedronGeometry(1, 1), surface('farm_soil', tone, { size: 40, depth: 0.7, hue: 0.4 }), clods), blades(rim, rng, { tall: 5.5, lean: 0.7 }));
 }
 
-/** Calls `plant` for every place along the furrows. */
 export function along(perRow, seed, plant, { wobble = 0.1, row = 0.02 } = {}) {
   const rng = seeded(seed);
   const spots = [];
@@ -67,7 +67,6 @@ function wheat() {
   return group(swarm(stem(), leafy(), stems), swarm(new T.IcosahedronGeometry(1, 1), plain('#ffffff', { rough: 0.7 }), ears), swarm(bladeShape(0.18, 0.1), leafy(), beards), blades(leaves, rng, { tones: ['#c9b058', '#b5a24c', '#d6bb62'], tall: 10, lean: 0.9, bend: 0.8, wide: 0.12 }));
 }
 
-/** Seedlings: two round leaves on a short stem. */
 function sprout() {
   const leaves = [];
   along(9, 5, (foot, rng) => {
@@ -87,7 +86,6 @@ const v = (x, y, z) => new T.Vector3(x, y, z);
 const UP = v(0, 1, 0);
 const around = (a, lift = 0) => v(Math.cos(a), lift, Math.sin(a));
 
-/** Collects leaves, stems and round things of a whole field, then makes one swarm of each. */
 class Bed {
   constructor() { this.lists = new Map(); }
 
@@ -96,7 +94,6 @@ class Bed {
     this.lists.get(kind).push({ matrix, color });
   }
 
-  /** A leaf from `foot` along `way`; `up` turns its upper side to the light. */
   leaf(foot, way, long, wide, color, kind = 'leaf', up = UP) {
     const tip = way.clone().normalize();
     const face = up.clone().addScaledVector(tip, -up.dot(tip)).normalize();
@@ -114,7 +111,6 @@ class Bed {
   }
 }
 
-/** A leaf that closes like a hand, for cabbages. */
 function cupped() {
   const geometry = new T.SphereGeometry(1, 14, 10, 0, Math.PI * 0.95, 0.15, Math.PI * 0.62);
   const spots = geometry.attributes.position;
@@ -139,7 +135,6 @@ export function pumpkinShape() {
   return geometry;
 }
 
-/** One plant of a kind at the origin, for the icons. */
 export function plantOf(name, seed = 3) {
   const bed = new Bed();
   crops[`${name}_ripe`].plant(bed, new T.Vector3(), seeded(seed), 0, 0);
@@ -153,7 +148,6 @@ const bedOf = (perRow, seed, plant, options) => Object.assign(() => {
 }, { plant });
 const LEAF = ['#7da344', '#6c9239', '#8db250'];
 
-/** Broad leaves in a rosette. */
 function rosette(bed, foot, rng, { count, long, wide, lift = 0.7, tones = LEAF, from = 0.6, high = 0 }) {
   for (let i = 0; i < count; i++) {
     const a = i * 2.39996 + rng.range(-0.2, 0.2);

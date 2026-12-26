@@ -1,5 +1,5 @@
-/// The gate of the village: a view of the valley, the name of the farm and the
-/// button that starts the game and its sound.
+/* The gate of the village: a view of the valley, the name of the farm and the button that starts the game and
+   its sound. */
 library;
 
 import 'package:material_ui/material_ui.dart';

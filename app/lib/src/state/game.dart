@@ -1,4 +1,8 @@
-/// The running game: the engine, the clock, saving, and news for the screens.
+/* The running game: the engine, the clock, saving, and news for the screens.
+   GameView: The farm at one moment. The engine changes in place, so every change comes with a new view.
+   elsewhereProvider: True when the game was opened in another tab, which now owns the save.
+   awayNews: Visitors who came while the game was closed; the farm screen shows them once and clears the list.
+   importSave: Replaces the farm with one from an exported text. False when it is not a save of this game. */
 library;
 
 import 'dart:async';
@@ -14,8 +18,6 @@ final gameDataProvider = Provider<GameData>(
   (ref) => throw UnimplementedError('Set in boot()'),
 );
 
-/// The farm at one moment. The engine changes in place, so every change comes
-/// with a new view.
 class GameView {
   const GameView(this.engine, this.now);
 
@@ -26,7 +28,6 @@ class GameView {
   GameData get data => engine.data;
 }
 
-/// Something to tell the player.
 class Notice {
   const Notice(this.events, this.problem);
 
@@ -34,7 +35,6 @@ class Notice {
   final Problem? problem;
 }
 
-/// True when the game was opened in another tab, which now owns the save.
 final elsewhereProvider = NotifierProvider<Elsewhere, bool>(Elsewhere.new);
 
 class Elsewhere extends Notifier<bool> {
@@ -53,11 +53,8 @@ class GameController extends Notifier<GameView?> {
   Timer? _clock;
   Timer? _saving;
 
-  /// Results of actions, in the order they happened.
   Stream<Notice> get notices => _notices.stream;
 
-  /// Visitors who came while the game was closed; the farm screen shows them
-  /// once and clears the list.
   List<GameEvent> awayNews = [];
 
   int get _now => DateTime.now().millisecondsSinceEpoch;
@@ -125,7 +122,6 @@ class GameController extends Notifier<GameView?> {
     }
   }
 
-  /// Runs [action] on the engine, then tells the screens and saves.
   Outcome act(Outcome Function(GameEngine engine, int now) action) {
     final view = state!;
     final now = _now;
@@ -157,8 +153,6 @@ class GameController extends Notifier<GameView?> {
     });
   }
 
-  /// Replaces the farm with one from an exported text. False when it is not
-  /// a save of this game.
   bool importSave(String text) {
     try {
       _open(GameState.decode(text.trim()));
@@ -194,7 +188,6 @@ class GameController extends Notifier<GameView?> {
     GameEventType.coins: 'coin',
   };
 
-  /// One sound per action: the most important thing that happened.
   void _playSounds(Outcome outcome) {
     final sounds = ref.read(soundsProvider);
     if (!outcome.ok) {

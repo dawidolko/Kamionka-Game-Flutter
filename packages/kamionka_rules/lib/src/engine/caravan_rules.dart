@@ -1,6 +1,12 @@
 part of '../engine.dart';
 
-/// A bundle of materials on the wagon.
+/* A bundle of materials on the wagon.
+   CaravanRules: The caravan that sells materials: dear, but it turns coins into walls.
+   caravanLeavesIn: Time until the next wagon with other goods.
+   caravanOffers: What is on the wagon. It follows from the farm and the time, so looking again does not
+   change it.
+   _turnCaravan: Lets the next wagon in when its time has come.
+   buyBundle: Buys one bundle. A full barn refuses, because the rest would be sold for less than it cost. */
 class CaravanOffer {
   const CaravanOffer({
     required this.index,
@@ -17,7 +23,6 @@ class CaravanOffer {
   final bool bought;
 }
 
-/// The caravan that sells materials: dear, but it turns coins into walls.
 extension CaravanRules on GameEngine {
   static const List<String> _groups = ['stone', 'ore', 'made'];
 
@@ -27,11 +32,8 @@ extension CaravanRules on GameEngine {
 
   int get _caravanMs => data.whole('caravan', 'hours') * msPerHour;
 
-  /// Time until the next wagon with other goods.
   int caravanLeavesIn(int now) => _caravanMs - now % _caravanMs;
 
-  /// What is on the wagon. It follows from the farm and the time, so looking
-  /// again does not change it.
   List<CaravanOffer> get caravanOffers {
     if (state.caravanFor < caravanLevel) {
       return const [];
@@ -47,7 +49,6 @@ extension CaravanRules on GameEngine {
         data.whole('caravan', 'valuePerLevel') * state.caravanFor;
     final offers = <CaravanOffer>[];
     while (offers.length < data.whole('caravan', 'offers')) {
-      // The first bundle is always something made, for the next wall.
       final item = rng.pick(
         offers.isEmpty
             ? [
@@ -74,7 +75,6 @@ extension CaravanRules on GameEngine {
     return offers;
   }
 
-  /// Lets the next wagon in when its time has come.
   void _turnCaravan(int now) {
     final visit = now ~/ _caravanMs;
     if (visit == state.caravanVisit && state.caravanFor >= caravanLevel) {
@@ -86,8 +86,6 @@ extension CaravanRules on GameEngine {
       ..caravanBought.clear();
   }
 
-  /// Buys one bundle. A full barn refuses, because the rest would be sold for
-  /// less than it cost.
   Outcome buyBundle(int index, int now) {
     _turnCaravan(now);
     final offers = caravanOffers;

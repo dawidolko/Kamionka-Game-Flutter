@@ -1,8 +1,12 @@
-/// The rules engine: every change of a [GameState] goes through here.
-///
-/// The parts split the rules by subject; all of them share the private helpers
-/// of [GameEngine]. Actions return an [Outcome] and never throw for something
-/// a player can do.
+/* The rules engine: every change of a [GameState] goes through here. The parts split the rules by subject; all
+   of them share the private helpers of [GameEngine]. Actions return an [Outcome] and never throw for
+   something a player can do.
+   cheer: How much the visitors help: the number of bonuses that still work.
+   _store: Puts [items] into the barn. What does not fit goes to a passing merchant for a part of its price,
+   so a full barn never blocks the game.
+   problemWith: Why [cost] cannot be paid, or null.
+   fullPriceLeft: Pieces of [item] the market still buys at the full price today.
+   sell: Sells [amount] of [item]. The market pays less when it has bought a lot of the same thing on one day. */
 library;
 
 import 'dart:math' as math;
@@ -31,7 +35,6 @@ part 'engine/workshop_rules.dart';
 class GameEngine {
   GameEngine(this.data, this.state) : calendar = FarmCalendar(data);
 
-  /// Starts a new farm.
   factory GameEngine.newGame(
     GameData data, {
     required int seed,
@@ -82,7 +85,6 @@ class GameEngine {
   int get barnLevel => state.firstOf('barn')?.level ?? 1;
   int get quarryLevel => state.firstOf('quarry')?.level ?? 1;
 
-  /// How much the visitors help: the number of bonuses that still work.
   int get cheer => math.min(state.bonuses.length, data.whole('cheer', 'max'));
 
   int get energyCap =>
@@ -90,7 +92,6 @@ class GameEngine {
       (houseLevel - 1) * data.whole('energy', 'perHouseLevel') +
       cheer * data.whole('cheer', 'capPerPoint');
 
-  /// Time in which one point of energy comes back.
   int get energyPointMs =>
       data.whole('energy', 'secondsPerPoint') *
       msPerSecond *
@@ -111,7 +112,6 @@ class GameEngine {
     return used;
   }
 
-  /// Sum of the charm of all decorations.
   int get charm {
     var sum = 0;
     for (final entry in state.placed) {
@@ -120,7 +120,6 @@ class GameEngine {
     return sum;
   }
 
-  /// Experience needed to leave [level].
   int xpToLeave(int level) =>
       (data.number('level', 'xpBase') *
               math.pow(level, data.number('level', 'xpPower')))
@@ -154,8 +153,6 @@ class GameEngine {
     _emit(GameEvent(GameEventType.coins, amount: coins));
   }
 
-  /// Puts [items] into the barn. What does not fit goes to a passing merchant
-  /// for a part of its price, so a full barn never blocks the game.
   void _store(Map<String, int> items, {int? target}) {
     final stored = <String, int>{};
     var overflowCoins = 0.0;
@@ -208,7 +205,6 @@ class GameEngine {
     }
   }
 
-  /// Why [cost] cannot be paid, or null.
   Problem? problemWith(Cost cost) {
     if (state.coins < cost.coins) {
       return Problem.noCoins;
@@ -250,7 +246,6 @@ class GameEngine {
   int _pointsFor(String action) =>
       ((data.config['league'] as Json)['points'] as Json)[action] as int;
 
-  /// Pieces of [item] the market still buys at the full price today.
   int fullPriceLeft(String item, int now) {
     final sold = state.marketDay == calendar.dayOf(now)
         ? state.soldToday[item] ?? 0
@@ -258,7 +253,6 @@ class GameEngine {
     return math.max(0, data.whole('market', 'fullPriceCount') - sold);
   }
 
-  /// Coins for [amount] of [item] today.
   int saleValue(String item, int amount, int now) {
     final full = math.min(amount, fullPriceLeft(item, now));
     final price = data.item(item).price;
@@ -266,8 +260,6 @@ class GameEngine {
         ((amount - full) * price * data.number('market', 'laterPrice')).floor();
   }
 
-  /// Sells [amount] of [item]. The market pays less when it has bought a lot
-  /// of the same thing on one day.
   Outcome sell(String item, int amount, int now) {
     if (amount <= 0 || state.count(item) < amount) {
       return const Outcome.refused(Problem.noItems);
@@ -286,7 +278,6 @@ class GameEngine {
     return _done();
   }
 
-  /// Changes the name on the gate.
   Outcome rename(String name) {
     final clean = name.trim();
     if (clean.isEmpty) {

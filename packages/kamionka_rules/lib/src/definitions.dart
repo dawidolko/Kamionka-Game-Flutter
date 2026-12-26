@@ -1,4 +1,8 @@
-/// Typed view of the balance tables in `data/balance/`.
+/* Typed view of the balance tables in `data/balance/`.
+   takesRoom: Gems are kept in a box in the house and take no room in the barn.
+   scaled: This cost grown by [factor], never below one of anything it asks for.
+   isGiven: Standing from the first day, so it is never on the build list.
+   share: What one farm is expected to give in a week, and more with every level. */
 library;
 
 import 'dart:convert';
@@ -10,7 +14,6 @@ Map<String, int> readCounts(Object? json) => {
     entry.key as String: (entry.value as num).toInt(),
 };
 
-/// An item that can lie in the barn.
 class ItemDef {
   ItemDef.fromJson(Json json)
     : id = json['id'] as String,
@@ -23,11 +26,9 @@ class ItemDef {
   final int price;
   final int level;
 
-  /// Gems are kept in a box in the house and take no room in the barn.
   bool get takesRoom => group != 'gem';
 }
 
-/// A plant for the fields.
 class CropDef {
   CropDef.fromJson(Json json)
     : id = json['id'] as String,
@@ -45,7 +46,6 @@ class CropDef {
   final int xp;
 }
 
-/// One thing a workshop or an animal house can make.
 class RecipeDef {
   RecipeDef.fromJson(Json json)
     : id = json['id'] as String,
@@ -63,7 +63,6 @@ class RecipeDef {
   final int buildingLevel;
 }
 
-/// Coins and items asked for something.
 class Cost {
   const Cost(this.coins, this.items);
 
@@ -74,14 +73,12 @@ class Cost {
   final int coins;
   final Map<String, int> items;
 
-  /// This cost grown by [factor], never below one of anything it asks for.
   Cost scaled(double factor) => Cost((coins * factor).round(), {
     for (final entry in items.entries)
       entry.key: (entry.value * factor).round().clamp(1, 1 << 30),
   });
 }
 
-/// Anything that stands on the map.
 class BuildingDef {
   BuildingDef.fromJson(Json json)
     : id = json['id'] as String,
@@ -115,11 +112,9 @@ class BuildingDef {
   bool get isWorkshop => kind == 'workshop';
   bool get isDecor => kind == 'decor';
 
-  /// Standing from the first day, so it is never on the build list.
   bool get isGiven => const {'home', 'store', 'quarry', 'board'}.contains(kind);
 }
 
-/// A bed of rock in the quarry.
 class LayerDef {
   LayerDef.fromJson(Json json)
     : id = json['id'] as String,
@@ -135,7 +130,6 @@ class LayerDef {
   final Map<String, int> weights;
 }
 
-/// A farm run by the computer.
 class NeighbourDef {
   NeighbourDef.fromJson(Json json)
     : id = json['id'] as String,
@@ -149,8 +143,6 @@ class NeighbourDef {
   final double pace;
 }
 
-/// A task with a reward. Progress is a counter of the state, see
-/// `GameEngine.statOf`.
 class QuestDef {
   QuestDef.fromJson(Json json)
     : id = json['id'] as String,
@@ -168,7 +160,6 @@ class QuestDef {
   final Map<String, int> items;
 }
 
-/// A badge with three steps, each for a higher value of one counter.
 class BadgeDef {
   BadgeDef.fromJson(Json json)
     : id = json['id'] as String,
@@ -179,12 +170,10 @@ class BadgeDef {
   final String id;
   final String stat;
 
-  /// Name of the picture in the sheet of the interface.
   final String sprite;
   final List<int> steps;
 }
 
-/// A guild of neighbours with related trades.
 class GuildDef {
   GuildDef.fromJson(Json json)
     : id = json['id'] as String,
@@ -196,17 +185,14 @@ class GuildDef {
 
   final String id;
 
-  /// The counter that the guild works on.
   final String stat;
   final String sprite;
   final List<String> traits;
 
-  /// What one farm is expected to give in a week, and more with every level.
   final int share;
   final int sharePerLevel;
 }
 
-/// A week of the year on the farm.
 class SeasonDef {
   SeasonDef.fromJson(Json json)
     : id = json['id'] as String,
@@ -222,7 +208,6 @@ class SeasonDef {
   final List<String> weather;
 }
 
-/// Everything read from the balance tables.
 class GameData {
   GameData._({
     required this.config,
@@ -244,7 +229,6 @@ class GameData {
     required this.calendar,
   });
 
-  /// Reads the tables. [sources] maps a table name to its JSON text.
   factory GameData.fromSources(Map<String, String> sources) {
     Json table(String name) {
       final text = sources[name];
@@ -319,7 +303,6 @@ class GameData {
   final int activeQuests;
   final List<BadgeDef> badges;
 
-  /// Rewards for the first, second and third step of a badge.
   final List<int> badgeCoins;
   final List<int> badgeAgates;
   final List<GuildDef> guilds;
@@ -327,13 +310,11 @@ class GameData {
   final List<SeasonDef> seasons;
   final Json calendar;
 
-  /// A number of the config table, for example `number('energy', 'base')`.
   num number(String section, String key) =>
       (config[section] as Json)[key] as num;
 
   int whole(String section, String key) => number(section, key).toInt();
 
-  /// A number of the guilds table.
   int guildWhole(String key) => guildTable[key] as int;
 
   GuildDef? guildById(String id) =>
@@ -344,13 +325,11 @@ class GameData {
   int get quarryPlot => whole('map', 'quarryPlot');
   int get plotsPerSide => mapSize ~/ plotSize;
 
-  /// The plot under tile ([x], [y]).
   int plotAt(int x, int y) => (y ~/ plotSize) * plotsPerSide + x ~/ plotSize;
 
   ItemDef item(String id) => items[id]!;
   BuildingDef building(String id) => buildings[id]!;
 
-  /// The recipe [id] of building [def].
   RecipeDef recipe(String def, String id) =>
       building(def).recipes.firstWhere((recipe) => recipe.id == id);
 }

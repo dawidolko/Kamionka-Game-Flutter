@@ -1,4 +1,15 @@
-/// Sprite sheets drawn by `tools/art` and a widget that shows one sprite.
+/* Sprite sheets drawn by `tools/art` and a widget that shows one sprite.
+   drawScaled: Draws the picture larger or smaller around [foot], a point in map units from the anchor.
+   world: Things of the map: `b_` buildings, `c_` crops, `f_` fields, `n_` nature, `a_` animals and moving
+   parts.
+   grounds: Surfaces that go on without a seam, two pixels to a unit.
+   _snowy: The same things under snow, once winter has asked for them.
+   hasSnow: Fetches the pictures under snow, the first time winter comes. True when they are there.
+   thing: A thing of the map, under snow if it has such a picture.
+   groundPaint: A paint that covers a shape with a surface, as large as it is on the map.
+   SpriteView: Shows one sprite of the interface or of the map. It is decoration: the text next to it carries
+   the meaning, so screen readers skip it.
+   dimmed: Drawn as a shadow of itself, for things that are not available yet. */
 library;
 
 import 'dart:convert';
@@ -6,30 +17,22 @@ import 'dart:ui' as engine;
 
 import 'package:flutter/widgets.dart';
 
-/// Surfaces of the ground and of the interface; the names are those of the files.
 enum Ground { meadow, snow, road, boards, slate }
 
-/// One picture of a sheet.
 class Frame {
   const Frame(this.image, this.source, this.offset, this.size);
 
   final engine.Image image;
 
-  /// Where it lies in the sheet, in pixels.
   final Rect source;
 
-  /// Its top left corner from the anchor, in map units.
   final Offset offset;
 
-  /// Its size in map units.
   final Size size;
 
-  /// Draws the picture with its anchor on [anchor].
   void draw(Canvas canvas, Offset anchor, Paint paint) =>
       canvas.drawImageRect(image, source, (anchor + offset) & size, paint);
 
-  /// Draws the picture larger or smaller around [foot], a point in map units
-  /// from the anchor.
   void drawScaled(
     Canvas canvas,
     Offset anchor,
@@ -43,12 +46,10 @@ class Frame {
     paint,
   );
 
-  /// Draws the picture into [target].
   void drawIn(Canvas canvas, Rect target, Paint paint) =>
       canvas.drawImageRect(image, source, target, paint);
 }
 
-/// Every sprite of the game.
 class Art {
   Art._(this._bundle, this.world, this.ui, this.quarries, this.grounds);
 
@@ -56,26 +57,18 @@ class Art {
 
   final AssetBundle _bundle;
 
-  /// Things of the map: `b_` buildings, `c_` crops, `f_` fields, `n_` nature,
-  /// `a_` animals and moving parts.
   final Map<String, Frame> world;
 
-  /// Things of the interface: `item_`, `ui_`, `rock_` and `face_`.
   final Map<String, Frame> ui;
 
-  /// The quarry in its three stages.
   final List<Frame> quarries;
 
-  /// Surfaces that go on without a seam, two pixels to a unit.
   final Map<Ground, engine.Image> grounds;
 
-  /// What things throw on the ground, by the names of [world].
   late final Map<String, Frame> shadows;
 
-  /// Windows and fires on black, by the names of [world].
   late final Map<String, Frame> lights;
 
-  /// The same things under snow, once winter has asked for them.
   Map<String, Frame>? _snowy;
   List<Frame>? _snowyQuarries;
   bool _asked = false;
@@ -98,8 +91,6 @@ class Art {
           ..lights = await lights;
   }
 
-  /// Fetches the pictures under snow, the first time winter comes. True when
-  /// they are there.
   bool get hasSnow {
     if (!_asked) {
       _asked = true;
@@ -111,7 +102,6 @@ class Art {
     return _snowy != null && _snowyQuarries != null;
   }
 
-  /// A thing of the map, under snow if it has such a picture.
   Frame thing(String name, {bool snowy = false}) =>
       (snowy ? _snowy![name] : null) ?? world[name]!;
 
@@ -178,7 +168,6 @@ class Art {
       );
 }
 
-/// A paint that covers a shape with a surface, as large as it is on the map.
 Paint groundPaint(Ground ground) => Paint()
   ..shader = ImageShader(
     Art.shared.grounds[ground]!,
@@ -188,15 +177,12 @@ Paint groundPaint(Ground ground) => Paint()
     filterQuality: FilterQuality.medium,
   );
 
-/// Shows one sprite of the interface or of the map. It is decoration: the text
-/// next to it carries the meaning, so screen readers skip it.
 class SpriteView extends StatelessWidget {
   const SpriteView(this.name, {this.size = 32, this.dimmed = false, super.key});
 
   final String name;
   final double size;
 
-  /// Drawn as a shadow of itself, for things that are not available yet.
   final bool dimmed;
 
   @override

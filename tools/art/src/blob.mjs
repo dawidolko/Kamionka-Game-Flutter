@@ -2,13 +2,14 @@
  * Soft bodies. A body is a list of balls, capsules and egg shapes that melt into
  * each other; it is cut into a mesh with the surface nets method. Used for
  * animals, faces, bread, sacks and stones.
+ * skin: Cuts the skin of `body` out of the box from `low` to `high`. `tint` may give a colour for each point;
+ * the material must then use vertex colours.
  */
 import * as T from 'three';
 import { mesh } from './shapes.mjs';
 
 const length = (x, y, z) => Math.sqrt(x * x + y * y + z * z);
 
-/* Each part gives the distance from a point to its skin. */
 export const orb = (x, y, z, r) => (px, py, pz) => length(px - x, py - y, pz - z) - r;
 export const egg = (x, y, z, rx, ry, rz) => (px, py, pz) => {
   const [a, b, c] = [(px - x) / rx, (py - y) / ry, (pz - z) / rz];
@@ -25,7 +26,6 @@ export const slab = (x, y, z, w, h, d, r = 1) => (px, py, pz) => {
   const [a, b, c] = [Math.abs(px - x) - w + r, Math.abs(py - y) - h + r, Math.abs(pz - z) - d + r];
   return length(Math.max(a, 0), Math.max(b, 0), Math.max(c, 0)) + Math.min(Math.max(a, b, c), 0) - r;
 };
-/** Everything behind a plane, for facets. */
 export const half = (nx, ny, nz, d) => {
   const l = length(nx, ny, nz);
   return (px, py, pz) => (px * nx + py * ny + pz * nz) / l - d;
@@ -39,7 +39,6 @@ export const joined = (parts, k) => (x, y, z) => parts.reduce((d, part) => melt(
 export const common = (parts, k = 0.01) => (x, y, z) => -parts.reduce((d, part) => melt(d, -part(x, y, z), k), 1e6);
 export const without = (body, hole, k = 0.5) => (x, y, z) => -melt(-body(x, y, z), hole(x, y, z), k);
 
-/** Smooth value noise in space, -1 to 1. */
 export function noise3(x, y, z, seed = 0) {
   const hash = (i, j, k) => {
     let h = Math.imul(i, 374761393) + Math.imul(j, 668265263) + Math.imul(k, 2147483647) + Math.imul(seed, 1274126177);
@@ -66,10 +65,6 @@ export const rough3 = (x, y, z, seed, octaves = 3) => {
   return sum;
 };
 
-/**
- * Cuts the skin of `body` out of the box from `low` to `high`. `tint` may give a
- * colour for each point; the material must then use vertex colours.
- */
 export function skin(body, low, high, step, material, tint) {
   const count = low.map((v, i) => Math.ceil((high[i] - v) / step) + 1);
   const [nx, ny, nz] = count;

@@ -1,11 +1,10 @@
 part of '../engine.dart';
 
-/// Workshops and animal houses: queues of jobs.
+/* Workshops and animal houses: queues of jobs. */
 extension WorkshopRules on GameEngine {
   int queueSize(Placed entry) =>
       math.min(data.whole('upgrades', 'queueMax'), 1 + entry.level);
 
-  /// Time of one job in this workshop at its present level.
   int jobMs(Placed entry, RecipeDef recipe) =>
       recipe.seconds *
       msPerSecond *
@@ -17,7 +16,6 @@ extension WorkshopRules on GameEngine {
   int finishedJobs(Placed entry, int now) =>
       entry.jobs.where((job) => job.end <= now).length;
 
-  /// Queues [recipeId].
   Outcome startJob(int id, String recipeId, int now) {
     final entry = state.byId(id);
     if (entry == null || !data.building(entry.def).isWorkshop) {
@@ -45,7 +43,6 @@ extension WorkshopRules on GameEngine {
     return _done();
   }
 
-  /// Takes everything that is ready.
   Outcome collect(int id, int now) {
     final entry = state.byId(id);
     if (entry == null) {

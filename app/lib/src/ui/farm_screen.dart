@@ -1,4 +1,9 @@
-/// The farm: the map, what floats above it, the panels, and the visits.
+/* The farm: the map, what floats above it, the panels, and the visits.
+   timer: Takes the message away after a while.
+   again: Fields and decorations usually come in rows, so the next one is ready.
+   The game widget brings a focus node of its own. Two nodes under one name for screen readers would hold the
+   Tab key on the map.
+   _handBar: The bar that replaces the main buttons while something is in hand. */
 library;
 
 import 'dart:async';
@@ -48,7 +53,6 @@ class _Toast {
   final String text;
   final String? sprite;
 
-  /// Takes the message away after a while.
   Timer? timer;
 }
 
@@ -58,7 +62,6 @@ class _FarmScreenState extends ConsumerState<FarmScreen> implements FarmHands {
   final FocusNode _focus = FocusNode(debugLabel: 'farm');
   final List<_Toast> _toasts = [];
 
-  /// Cards that wait to be read, such as a new level.
   final List<Widget Function(VoidCallback close)> _cards = [];
   String _sceneKey = '';
 
@@ -108,8 +111,6 @@ class _FarmScreenState extends ConsumerState<FarmScreen> implements FarmHands {
     super.dispose();
   }
 
-  // What the map shows.
-
   FarmScene _sceneOf(GameView view) {
     final visit = _visit;
     if (visit != null) {
@@ -149,7 +150,6 @@ class _FarmScreenState extends ConsumerState<FarmScreen> implements FarmHands {
     );
   }
 
-  /// Changes whenever the map has to be sorted again.
   String _keyOf(GameView view) {
     final visit = _visit;
     if (visit != null) {
@@ -177,8 +177,6 @@ class _FarmScreenState extends ConsumerState<FarmScreen> implements FarmHands {
         .read(soundsProvider)
         .playTune(night: _game.moment.hour >= 20 || _game.moment.hour < 6);
   }
-
-  // News.
 
   void _onNotice(Notice notice) {
     if (!mounted) {
@@ -298,8 +296,6 @@ class _FarmScreenState extends ConsumerState<FarmScreen> implements FarmHands {
     });
   }
 
-  // What panels ask for.
-
   void _tap() => ref.read(soundsProvider).play('tap');
 
   @override
@@ -401,7 +397,6 @@ class _FarmScreenState extends ConsumerState<FarmScreen> implements FarmHands {
     _holdGhost(follow: true);
   }
 
-  /// The free place nearest to a tile.
   (int, int)? _freeSpot(BuildingDef def, int nearX, int nearY) {
     (int, int)? best;
     var bestDistance = 1 << 30;
@@ -457,7 +452,6 @@ class _FarmScreenState extends ConsumerState<FarmScreen> implements FarmHands {
     if (!outcome.ok) {
       return;
     }
-    // Fields and decorations usually come in rows, so the next one is ready.
     final again =
         moving == null &&
         (ghost.def.isDecor || ghost.def.isField) &&
@@ -619,8 +613,6 @@ class _FarmScreenState extends ConsumerState<FarmScreen> implements FarmHands {
     return data.quarryPlot;
   }
 
-  // Touch.
-
   void _onTap(Offset at) {
     _focus.requestFocus();
     if (_ghost case final ghost?) {
@@ -669,7 +661,6 @@ class _FarmScreenState extends ConsumerState<FarmScreen> implements FarmHands {
     }
   }
 
-  /// A tap on something of the player's own: the most useful action first.
   void _touch(int id) {
     final entry = _view.state.byId(id);
     if (entry == null) {
@@ -711,8 +702,6 @@ class _FarmScreenState extends ConsumerState<FarmScreen> implements FarmHands {
     }
   }
 
-  // Keys.
-
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (event is KeyUpEvent || !node.hasPrimaryFocus) {
       return KeyEventResult.ignored;
@@ -746,8 +735,6 @@ class _FarmScreenState extends ConsumerState<FarmScreen> implements FarmHands {
     }
     return KeyEventResult.handled;
   }
-
-  // The screen.
 
   @override
   Widget build(BuildContext context) {
@@ -784,7 +771,6 @@ class _FarmScreenState extends ConsumerState<FarmScreen> implements FarmHands {
             )
           else ...[
             SafeArea(
-              // On a wide screen the panel stands beside the buttons.
               minimum: const EdgeInsets.all(10).copyWith(
                 left: wide && _panel != null && leftHanded ? 482 : 10,
                 right: wide && _panel != null && !leftHanded ? 482 : 10,
@@ -851,8 +837,6 @@ class _FarmScreenState extends ConsumerState<FarmScreen> implements FarmHands {
           onScaleStart: (_) => _lastScale = 1,
           onScaleEnd: (details) =>
               _game.fling(details.velocity.pixelsPerSecond),
-          // The game widget brings a focus node of its own. Two nodes under
-          // one name for screen readers would hold the Tab key on the map.
           child: ExcludeFocus(
             child: DecoratedBox(
               position: DecorationPosition.foreground,
@@ -872,10 +856,8 @@ class _FarmScreenState extends ConsumerState<FarmScreen> implements FarmHands {
 
   double _lastScale = 1;
 
-  /// The panel of orders opens at the caravan.
   bool _atCaravan = false;
 
-  /// The Tab key has come to the map.
   bool _mapRing = false;
 
   Widget _ownHud(GameView view, Strings t, bool leftHanded, bool wide) {
@@ -1010,7 +992,6 @@ class _FarmScreenState extends ConsumerState<FarmScreen> implements FarmHands {
     );
   }
 
-  /// The bar that replaces the main buttons while something is in hand.
   Widget? _handBar(GameView view, Strings t) {
     final ghost = _ghost;
     final seed = _seed;
@@ -1101,7 +1082,6 @@ class _FarmScreenState extends ConsumerState<FarmScreen> implements FarmHands {
     return null;
   }
 
-  /// What the neighbour says today: about their trade, the season, or you.
   String _talk(GameView view, Strings t) {
     final neighbour = view.data.neighbours[_visit!.id]!;
     final calendar = view.engine.calendar;

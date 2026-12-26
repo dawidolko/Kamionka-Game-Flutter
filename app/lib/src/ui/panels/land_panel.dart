@@ -1,4 +1,4 @@
-/// The offer to buy a plot of land.
+/* The offer to buy a plot of land. */
 library;
 
 import 'package:material_ui/material_ui.dart';

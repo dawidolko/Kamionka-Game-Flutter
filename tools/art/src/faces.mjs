@@ -14,13 +14,11 @@ const lay = (part, x, y, z, turn = [0, 0, 0]) => { part.position.set(x, y, z); p
 
 const SKIN = { pale: '#f6d3b4', fair: '#eebf98', warm: '#dda67c', tan: '#c58a60', brown: '#97613f' };
 const HAIR = { dark: '#4a342b', brown: '#7c5236', fair: '#dcb064', red: '#b4552f', black: '#362c30', grey: '#c3beb6' };
-/** Trade: coat, collar, and the ground behind the bust. */
 const TRADES = {
   gardener: ['#7a9a45', '#f3e6c6', '#cfdca6'], miller: ['#c9b083', '#fbf4e2', '#e9dcb4'], weaver: ['#a8607f', '#f3e6c6', '#e8cdd6'],
   quarrier: ['#6d7f99', '#d9c9a0', '#cdd7e2'], beekeeper: ['#d9a23e', '#fbf4e2', '#f0dfa8'], woodman: ['#b04c3c', '#e9d9b0', '#c6d6b2'],
   baker: ['#f0e6d2', '#c8584a', '#efd4b4'], shepherd: ['#4f8f80', '#efe0c0', '#c6ddd2'], smith: ['#5a6373', '#c23b34', '#dcc8b4'],
 };
-/** Name: trade, skin, hair, how the hair or the beard is worn. */
 export const PEOPLE = {
   hania: ['gardener', 'fair', 'brown', 'braids'], tymek: ['miller', 'pale', 'fair', 'moustache'], jagna: ['weaver', 'pale', 'red', 'fringe'], borys: ['quarrier', 'tan', 'dark', 'beard'],
   lena: ['beekeeper', 'fair', 'fair', 'braids'], kacper: ['woodman', 'warm', 'red', 'beard'], olga: ['gardener', 'pale', 'grey', 'bun'], wit: ['quarrier', 'fair', 'grey', 'moustache'],
@@ -56,7 +54,6 @@ function pompon(x, y, z, r) {
   return swarm(new T.CylinderGeometry(0.8, 0.5, 1, 5).translate(0, 0.5, 0), leafy(), list);
 }
 
-/** Hair as a cap that is cut open around the face; it follows fine strands. */
 function hairOf(tone, style) {
   const strands = (x, y, z) => Math.sin(Math.atan2(x, z + 14) * 34 + y * 0.12) * 0.22;
   const low = { long: 7, braids: 17, bun: 17, fringe: 18 }[style] ?? 20.5;

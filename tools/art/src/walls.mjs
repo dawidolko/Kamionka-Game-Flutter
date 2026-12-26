@@ -2,6 +2,8 @@
  * What makes a wall a house: windows, doors, timber frames, chimneys, awnings.
  * A side is 'l' for a wall that looks to the lower left (it lies at one y) and
  * 'r' for one that looks to the lower right (it lies at one x). `u` runs along it.
+ * board: A board on a wall from u0 to u1 and z0 to z1, standing out by `depth`.
+ * frame: A frame of beams over a wall: posts at `posts`, rails at `rails`, braces between pairs of spots.
  */
 import * as T from 'three';
 import { TILE, at } from './tile.mjs';
@@ -10,13 +12,11 @@ import { brick, cloth, dressed, glass, iron, paint, plain, timber } from './surf
 
 export const spot = (side, wall, u, z, out = 0) => (side === 'l' ? at(u, wall + out / TILE, z) : at(wall + out / TILE, u, z));
 
-/** A board on a wall from u0 to u1 and z0 to z1, standing out by `depth`. */
 export function board(side, wall, u0, u1, z0, z1, depth, material, from = 0, bevel = 0.35) {
   const [near, far] = [wall + from / TILE, wall + (from + depth) / TILE];
   return side === 'l' ? block(u0, near, u1, far, z0, z1, material, bevel) : block(near, u0, far, u1, z0, z1, material, bevel);
 }
 
-/** A beam that lies in a wall between two spots of it. */
 export function strut(side, wall, [u0, z0], [u1, z1], width, material, depth = 1.6) {
   const [a, b] = [spot(side, wall, u0, z0), spot(side, wall, u1, z1)];
   const long = a.distanceTo(b);
@@ -28,7 +28,6 @@ export function strut(side, wall, [u0, z0], [u1, z1], width, material, depth = 1
   return part;
 }
 
-/** A frame of beams over a wall: posts at `posts`, rails at `rails`, braces between pairs of spots. */
 export function frame(side, wall, u0, u1, z0, z1, { posts = [], rails = [], braces = [], material = timber(), width = 3.6 } = {}) {
   const edge = width / 2 / TILE;
   const parts = [];
@@ -75,7 +74,6 @@ export function door(side, wall, u, { wide = 0.24, tall = 24, tone = '#3f6396', 
   return parts;
 }
 
-/** Barn doors: two leaves of boards with light braces across. */
 export function gate(side, wall, u, wide, tall, tone, light = '#e9dcc0') {
   const [a, b] = [u - wide / 2, u + wide / 2];
   const [leaf, bar] = [timber(tone), paint(light, 0.75)];
@@ -88,7 +86,6 @@ export function gate(side, wall, u, wide, tall, tone, light = '#e9dcc0') {
   return parts;
 }
 
-/** A dark opening with a frame around it. */
 export function opening(side, wall, u, z, wide, tall, rim, { round = true } = {}) {
   const out = side === 'l' ? 0 : Math.PI / 2;
   const w = (wide * TILE) / 2;
@@ -107,7 +104,6 @@ export function opening(side, wall, u, z, wide, tall, rim, { round = true } = {}
   });
 }
 
-/** A chimney with a cap and a pot. */
 export function chimney(x, y, z, tall, material = brick(), size = 0.2) {
   const s = size / 2;
   return [
@@ -118,7 +114,6 @@ export function chimney(x, y, z, tall, material = brick(), size = 0.2) {
   ];
 }
 
-/** A striped cloth roof over a stall. */
 export function awning(u0, u1, wall, z, deep, drop, tones) {
   const parts = [];
   const stripes = 9;

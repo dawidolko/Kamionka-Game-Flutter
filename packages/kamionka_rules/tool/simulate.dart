@@ -1,6 +1,17 @@
-/// Plays the first days of a farm with two simple but sensible players, one
-/// keen and one casual, and prints how fast each farm grows. Run it after every change of the balance tables:
-/// `dart run tool/simulate.dart [days] [seed]`.
+/* Plays the first days of a farm with two simple but sensible players, one keen and one casual, and prints how
+   fast each farm grows. Run it after every change of the balance tables: `dart run tool/simulate.dart [days]
+   [seed]`.
+   _clearBoard: Takes down orders that have waited since the last session.
+   _wanted: The first workshop the farm may have and does not have yet.
+   _lacks: Whether the next workshop still lacks this material.
+   _spares: Whether paying [cost] keeps what the next workshop needs.
+   _invest: Builds what is new, then raises what stands, the cheapest first, and puts some of the rest into
+   decorations.
+   _work: Makes what the next workshop lacks first, then what the barn has least of, in the biggest batch
+   there is.
+   shallow: Clay lies near the top, so a farm short of bricks digs there.
+   _sell: Keeps room in the barn: an equal share for everything it holds, and more of what the next workshop
+   needs. */
 library;
 
 import 'dart:io';
@@ -12,7 +23,6 @@ import '../test/helpers.dart';
 
 const _stepSeconds = 12;
 
-/// Keen: five visits a day of ten minutes. Casual: two of five minutes.
 const _habits = [
   (name: 'Keen', hours: [8, 12, 16, 19, 21], minutes: 10),
   (name: 'Casual', hours: [8, 20], minutes: 5),
@@ -90,7 +100,6 @@ class _Player {
     }
   }
 
-  /// Takes down orders that have waited since the last session.
   void _clearBoard(int now) {
     for (final order in List.of(state.orders)) {
       engine.dismiss(order.id, now);
@@ -136,7 +145,6 @@ class _Player {
     }
   }
 
-  /// Buys from the caravan what stands in the way of the next wall.
   void _trade(int now) {
     for (final offer in engine.caravanOffers) {
       if (!offer.bought &&
@@ -147,7 +155,6 @@ class _Player {
     }
   }
 
-  /// The first workshop the farm may have and does not have yet.
   BuildingDef? get _wanted => data.buildings.values
       .where(
         (def) =>
@@ -157,11 +164,9 @@ class _Player {
       )
       .firstOrNull;
 
-  /// Whether the next workshop still lacks this material.
   bool _lacks(String item) =>
       state.count(item) < (_wanted?.cost.items[item] ?? 0);
 
-  /// Whether paying [cost] keeps what the next workshop needs.
   bool _spares(Cost cost) {
     final wanted = _wanted;
     return wanted == null ||
@@ -173,8 +178,6 @@ class _Player {
             ));
   }
 
-  /// Builds what is new, then raises what stands, the cheapest first, and puts
-  /// some of the rest into decorations.
   void _invest(int now) {
     for (final def in data.buildings.values.where((def) => def.isWorkshop)) {
       if (engine.buildProblem(def) == null) {
@@ -236,8 +239,6 @@ class _Player {
     }
   }
 
-  /// Makes what the next workshop lacks first, then what the barn has least
-  /// of, in the biggest batch there is.
   void _work(int now) {
     int rank(RecipeDef recipe) {
       final output = recipe.outputs.entries.first;
@@ -258,7 +259,6 @@ class _Player {
   }
 
   void _strike(int now) {
-    // Clay lies near the top, so a farm short of bricks digs there.
     final shallow = _lacks('brick') && state.count('clay') < 30;
     engine.chooseLayer(shallow ? 0 : engine.openLayers - 1);
     final board = QuarryBoard(data, state.face, Rng(1));
@@ -276,8 +276,6 @@ class _Player {
     engine.strike(best, now);
   }
 
-  /// Keeps room in the barn: an equal share for everything it holds, and more
-  /// of what the next workshop needs.
   void _sell(int now) {
     if (engine.storageUsed < engine.storageCap * 0.8) {
       return;

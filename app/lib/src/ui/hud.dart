@@ -1,5 +1,4 @@
-/// What stays on the screen above the farm: level, coins, energy, the tasks
-/// and the row of main buttons.
+/* What stays on the screen above the farm: level, coins, energy, the tasks and the row of main buttons. */
 library;
 
 import 'dart:math' as math;
@@ -13,7 +12,6 @@ import '../text/strings.dart';
 import 'glaze.dart';
 import 'theme.dart';
 
-/// A light plaque that floats over the map.
 class Plaque extends StatelessWidget {
   const Plaque({
     required this.child,
@@ -27,7 +25,6 @@ class Plaque extends StatelessWidget {
   final EdgeInsets? padding;
   final VoidCallback? onTap;
 
-  /// Replaces the words inside for screen readers.
   final String? label;
 
   @override
@@ -57,7 +54,6 @@ class Plaque extends StatelessWidget {
   );
 }
 
-/// Level in a disc with a ring of experience around it.
 class LevelBadge extends StatelessWidget {
   const LevelBadge({required this.view, required this.t, super.key});
 
@@ -127,7 +123,6 @@ class _RingPainter extends CustomPainter {
   bool shouldRepaint(_RingPainter old) => old.share != share;
 }
 
-/// Coins and energy.
 class Purse extends StatelessWidget {
   const Purse({
     required this.view,
@@ -217,7 +212,6 @@ class Purse extends StatelessWidget {
   }
 }
 
-/// The task on top of the list, always in sight.
 class TaskTag extends StatelessWidget {
   const TaskTag({
     required this.view,
@@ -286,7 +280,6 @@ class TaskTag extends StatelessWidget {
   }
 }
 
-/// One of the main buttons at the bottom.
 class DockItem {
   const DockItem(this.sprite, this.label, this.onTap, {this.badge = 0});
 
@@ -294,11 +287,9 @@ class DockItem {
   final String label;
   final VoidCallback onTap;
 
-  /// Things waiting there.
   final int badge;
 }
 
-/// The shelf with the main buttons.
 class Dock extends StatelessWidget {
   const Dock({required this.items, super.key});
 

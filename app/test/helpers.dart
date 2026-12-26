@@ -1,4 +1,6 @@
-/// Loads the real tables, texts and art for the tests of the app.
+/* Loads the real tables, texts and art for the tests of the app.
+   _loadFonts: The real fonts, so that sizes in the tests are the sizes of the game.
+   frames: Lets a few frames pass; the map never comes to rest, so settling is not possible. */
 library;
 
 import 'dart:io';
@@ -22,14 +24,12 @@ GameData readGameData() => GameData.fromSources({
     table: File('../data/balance/$table.json').readAsStringSync(),
 });
 
-/// Reads assets straight from the folders.
 class _Files extends CachingAssetBundle {
   @override
   Future<ByteData> load(String key) async =>
       ByteData.sublistView(File(key).readAsBytesSync());
 }
 
-/// The real fonts, so that sizes in the tests are the sizes of the game.
 Future<void> _loadFonts() async {
   for (final (family, files) in const [
     ('Podkova', ['Podkova-SemiBold', 'Podkova-Bold']),
@@ -46,7 +46,6 @@ Future<void> _loadFonts() async {
   }
 }
 
-/// Makes no sound.
 class SilentSounds extends Sounds {
   @override
   void start({required bool night}) {}
@@ -58,7 +57,6 @@ class SilentSounds extends Sounds {
   void play(String name, {double volume = 1}) {}
 }
 
-/// Starts the whole app on a screen of [size].
 Future<ProviderContainer> startApp(
   WidgetTester tester, {
   required Size size,
@@ -88,8 +86,6 @@ Future<ProviderContainer> startApp(
   return ProviderScope.containerOf(tester.element(find.byType(KamionkaApp)));
 }
 
-/// Lets a few frames pass; the map never comes to rest, so settling is not
-/// possible.
 Future<void> frames(WidgetTester tester, [int count = 4]) async {
   for (var i = 0; i < count; i++) {
     await tester.pump(const Duration(milliseconds: 100));

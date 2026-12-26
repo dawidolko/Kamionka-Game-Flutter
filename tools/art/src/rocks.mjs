@@ -3,6 +3,7 @@
  * they can be told apart without colour: a triple lump, a heap of pebbles, a soft
  * roll, a sharp blade, a cube with a fossil, a banded slab, a cluster of bubbles,
  * a sliced disc, a crown of crystals and a keg.
+ * flint: A blade struck from a dark core: many small flake scars on a pointed leaf, pale crust on one flank.
  */
 import * as T from 'three';
 import { group, put, seeded } from './tile.mjs';
@@ -36,7 +37,6 @@ function clayLump() {
   return skin((x, y, z) => Math.max(pressed(x, y, z), -y), [-26, -1, -18], [27, 34, 20], 0.7, claySurface());
 }
 
-/** A blade struck from a dark core: many small flake scars on a pointed leaf, pale crust on one flank. */
 function flint() {
   const blade = (seed, long, wide) => {
     const rng = seeded(seed);

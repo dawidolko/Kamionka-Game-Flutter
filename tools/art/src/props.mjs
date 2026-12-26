@@ -1,4 +1,5 @@
-/** Small things around the houses: yards, barrels, crates, sacks, fences, logs, pots. */
+/** Small things around the houses: yards, barrels, crates, sacks, fences, logs, pots.
+   crate: A crate of slats; `filling` is a list of parts already placed on its top. */
 import * as T from 'three';
 import { LIFT, TILE, at, group, put, seeded } from './tile.mjs';
 import { beam, mesh, pole, roundedBox, shadeOf, stance, swarm, tube, turned } from './shapes.mjs';
@@ -7,7 +8,6 @@ import { blades } from './plants.mjs';
 import { bark, chalk, clay, iron, patch, plain, sacking, surface, timber } from './surfaces.mjs';
 
 const masks = new Map();
-/** A soft, uneven spot as a texture, for ground that fades into the meadow. */
 function maskOf(seed, soft = 0.24) {
   const key = `${seed}/${soft}`;
   if (!masks.has(key)) {
@@ -29,7 +29,6 @@ function maskOf(seed, soft = 0.24) {
   return masks.get(key);
 }
 
-/** A patch of a road; many in a row make the road. */
 export function patchOf(seed, x, y, size) {
   const ground = mesh(new T.PlaneGeometry(size * TILE, size * TILE).rotateX(-Math.PI / 2), patch('dirt_floor', '#cdb384', maskOf(seed % 5), { size: 120, depth: 0.7, hue: 0.4, bump: 0.8, patchSeed: seed % 5 }));
   ground.position.copy(at(x, y, 0.1 + (seed % 7) * 0.02));
@@ -37,7 +36,6 @@ export function patchOf(seed, x, y, size) {
   return ground;
 }
 
-/** Trodden earth under a building, with gravel on it and grass along its edge. */
 export function yard(seed = 1, { tone = '#c9ac7c', x = 1, y = 1, size = 1.96, slug = 'dirt_floor', stones = 60, grass = 150 } = {}) {
   const rng = seeded(seed * 91);
   const mask = maskOf(seed);
@@ -74,7 +72,6 @@ export function barrel(x, y, { z = 0, tall = 17, radius = 0.1, open = false } = 
   return put(group(parts), x, y, { z });
 }
 
-/** A crate of slats; `filling` is a list of parts already placed on its top. */
 export function crate(x, y, size, tall, { z = 0, tone = '#b98753', turn = 0, filling } = {}) {
   const s = (size * TILE) / 2;
   const h = tall * LIFT;
@@ -103,7 +100,6 @@ export function crate(x, y, size, tall, { z = 0, tone = '#b98753', turn = 0, fil
   return put(group(parts), x, y, { z, turn });
 }
 
-/** Round things heaped in a crate or on the ground. */
 export function pile(rng, { radius, wide, layers = 2, tones, z = 0, material, shape, squash = 1 }) {
   const list = [];
   for (let layer = 0; layer < layers; layer++) {
@@ -116,7 +112,6 @@ export function pile(rng, { radius, wide, layers = 2, tones, z = 0, material, sh
   return swarm(shape ?? new T.IcosahedronGeometry(1, 2), material ?? plain('#ffffff', { rough: 0.6 }), list);
 }
 
-/** A tied sack that leans a little. */
 export function sack(x, y, { tone = '#cdb281', tall = 15, turn = 0, z = 0 } = {}) {
   const h = tall * LIFT;
   const w = h * 0.42;
@@ -128,7 +123,6 @@ export function sack(x, y, { tone = '#cdb281', tall = 15, turn = 0, z = 0 } = {}
   return put(group(bag, rope), x, y, { turn, z });
 }
 
-/** Posts and two rails along a line of tile spots. */
 export function fence(points, { tall = 16, tone = '#a9825a' } = {}) {
   const rng = seeded(points.length * 13 + 1);
   const wood = timber(tone);
@@ -174,7 +168,6 @@ export function milkCan(x, y, { size = 1 } = {}) {
   return put(group(can, lid, grips), x, y, { size, turn: 0.7 });
 }
 
-/** A stone with facets and a rough skin. */
 export function stone(radius, seed, material, { squash = 0.7, facets = 9, rough = 0.09, step = radius / 11 } = {}) {
   const rng = seeded(seed * 57 + 3);
   const planes = Array.from({ length: facets }, () => {
@@ -191,7 +184,6 @@ export function stone(radius, seed, material, { squash = 0.7, facets = 9, rough 
   return skin(body, [-radius * 1.15, -radius * squash * 1.1, -radius * 1.15], [radius * 1.15, radius * squash * 1.15, radius * 1.15], step, material);
 }
 
-/** A heap of stones, big ones below. */
 export function heap(x, y, { count = 14, wide = 0.45, radius = 5, material = chalk(), seed = 1 } = {}) {
   const rng = seeded(seed * 71);
   const parts = [];

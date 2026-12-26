@@ -1,4 +1,4 @@
-/// Loads the real balance tables for the tests.
+/* Loads the real balance tables for the tests. */
 library;
 
 import 'dart:io';

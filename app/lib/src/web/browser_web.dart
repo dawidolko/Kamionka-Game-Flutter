@@ -1,4 +1,7 @@
-/// Calls into `web/bridge.js`.
+/* Calls into `web/bridge.js`.
+   canInstall: True when the browser offers to put the game on the home screen.
+   takeCode: The code the game was opened with, once; empty when there is none.
+   askedLanguage: The language in the address, `?lang=en`; empty when there is none. */
 library;
 
 import 'dart:js_interop';
@@ -35,26 +38,20 @@ external void _reload();
 
 void openLink(String address) => _openLink(address);
 
-/// True when the browser offers to put the game on the home screen.
 bool canInstall() => _canInstall();
 
 void install() => _install();
 
 void saveFile(String name, String text) => _saveFile(name, text);
 
-/// The address of the game with a postcard or a bonus in it.
 String linkFor(String code) => _linkFor(code);
 
-/// The code the game was opened with, once; empty when there is none.
 String takeCode() => _takeCode();
 
-/// The language in the address, `?lang=en`; empty when there is none.
 String askedLanguage() => _askedLanguage();
 
-/// Tells the page, and through it screen readers, which language it speaks.
 void showLanguage(String language) => _showLanguage(language);
 
-/// False after the game was opened in another tab.
 bool ownsTheSave() => _ownsTheSave();
 
 void reload() => _reload();

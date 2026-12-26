@@ -3,6 +3,9 @@
  * sun's disc and of the sky, and the pictures are added up, so soft shadows and
  * dark corners come out by themselves. Gives the object without its shadow, the
  * shadow it throws on the ground, and what shines in it at night.
+ * handCamera: A camera in front of a small thing, set so that the thing fills a square, or on the given box.
+ * shoot: `reach` is how far the shadow map looks around `focus`, both in world units. `wants` lists the
+ * pictures to give back: color, shadow, glow.
  */
 import * as T from 'three';
 import { at } from './tile.mjs';
@@ -11,11 +14,8 @@ let renderer;
 const TARGET = { type: T.HalfFloatType };
 const SUM = { type: T.FloatType, depthBuffer: false };
 
-/** From where the light comes: over the left shoulder of the viewer. */
 export const SUN = new T.Vector3(-0.6, 1.02, 0.78).normalize();
-/** The same light, a little higher, for things that lie in the hand. */
 export const LAMP = new T.Vector3(-0.42, 1.1, 0.72).normalize();
-/** And from the front, for faces under a hat. */
 export const FRONT = new T.Vector3(-0.42, 0.62, 1).normalize();
 
 function rendererOf(width, height) {
@@ -61,7 +61,6 @@ const SHADE = `
 uniform sampler2D floor0; uniform float open; uniform float depth;
 void main() { float s = clamp(1. - texture2D(floor0, v).g / open, 0., 1.); gl_FragColor = vec4(.05, .08, .1, s * depth); }`;
 
-/** The game's view, or any other one for things that lie in the hand. */
 export function isoCamera([x, y, width, height], rise = Math.PI / 6, turn = Math.PI / 4) {
   const camera = new T.OrthographicCamera(x, x + width, -y, -(y + height), -3000, 6000);
   camera.position.set(Math.sin(turn) * Math.cos(rise), Math.sin(rise), Math.cos(turn) * Math.cos(rise)).multiplyScalar(1200);
@@ -69,7 +68,6 @@ export function isoCamera([x, y, width, height], rise = Math.PI / 6, turn = Math
   return camera;
 }
 
-/** A camera in front of a small thing, set so that the thing fills a square, or on the given box. */
 export function handCamera(root, { rise = 0.42, turn = 0, share = 0.92, box } = {}) {
   if (box) return { camera: isoCamera(box, rise, turn), side: box[2] };
   const camera = isoCamera([0, 0, 1, 1], rise, turn);
@@ -95,10 +93,6 @@ export function handCamera(root, { rise = 0.42, turn = 0, share = 0.92, box } = 
 
 const url = (canvas) => canvas.toDataURL('image/png');
 
-/**
- * `reach` is how far the shadow map looks around `focus`, both in world units.
- * `wants` lists the pictures to give back: color, shadow, glow.
- */
 export function shoot(root, {
   box, scale = 2, camera = isoCamera(box), samples = 96, sun = 3.1, sky = 2.5, fill = 0.75, reach = 190, focus = at(1, 1, 20), map = 2048,
   exposure = 1.08, warmth = 1.16, depth = 0.62, ground = '#a9a36a', sunTone = '#ffe6bd', skyTone = '#cfe0fb', size, from = SUN, fog, wants = ['color', 'shadow', 'glow'],

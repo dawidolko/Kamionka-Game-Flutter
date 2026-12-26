@@ -1,4 +1,6 @@
-/** Roofs laid tile by tile or stem by stem, on two slopes or around a cone. */
+/** Roofs laid tile by tile or stem by stem, on two slopes or around a cone.
+   roof: A gabled roof over a block. The ridge runs along x, or along y with `turned`. `kind` is a list of
+   tile tones or 'thatch'; `gable` the wall in the end. */
 import * as T from 'three';
 import { LIFT, TILE, at, seeded } from './tile.mjs';
 import { beam, mesh, pole, shadeOf, sheetOf, stance, swarm } from './shapes.mjs';
@@ -25,7 +27,6 @@ function tileShape(width, long, thick, round) {
   return new T.ExtrudeGeometry(outline, { depth: thick, bevelEnabled: true, bevelSize: 0.3, bevelThickness: 0.3, bevelSegments: 1, curveSegments: 5 });
 }
 
-/** The plane of a slope: `a` top left, `b` top right, `c` bottom left. */
 function frame(a, b, c) {
   const along = new T.Vector3().subVectors(b, a);
   const down = new T.Vector3().subVectors(c, a);
@@ -54,7 +55,6 @@ function tiled(plane, tones, rng, { tile = 7, course = 7.4, round = true } = {})
   return swarm(tileShape(w * 0.95, h * 1.35, 1.5, round), surface('clay_plaster', '#ffffff', { size: 40, depth: 1.1, hue: 0, bump: 0.7, rough: 0.8 }), list);
 }
 
-/** Bundles of reed in four courses, cut straight at the eaves. */
 function thatched(plane, tones, rng) {
   const { a, along, down, out, width, height } = plane;
   const list = [];
@@ -84,10 +84,6 @@ function deck(plane, material) {
   return part;
 }
 
-/**
- * A gabled roof over a block. The ridge runs along x, or along y with `turned`.
- * `kind` is a list of tile tones or 'thatch'; `gable` the wall in the end.
- */
 export function roof(x0, y0, x1, y1, z, rise, { kind = TILES.red, gable, over = 0.08, seed = 1, turned = false, trim = timber('#6d4a33'), tile } = {}) {
   const rng = seeded(seed);
   const spot = turned ? (u, v, h) => at(v, u, h) : at;
@@ -136,7 +132,6 @@ export function roof(x0, y0, x1, y1, z, rise, { kind = TILES.red, gable, over = 
   return parts;
 }
 
-/** A pointed roof on a round building. */
 export function coneRoof(x, y, radius, z, rise, tones, seed = 1) {
   const rng = seeded(seed);
   const top = at(x, y, z + rise);

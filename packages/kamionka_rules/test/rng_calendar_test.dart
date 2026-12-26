@@ -1,4 +1,4 @@
-/// Chance and calendar give the same answers everywhere.
+/* Chance and calendar give the same answers everywhere. */
 library;
 
 import 'package:kamionka_rules/kamionka_rules.dart';

@@ -1,6 +1,10 @@
 part of '../engine.dart';
 
-/// One row of a ranking. [id] is a neighbour, a friend or empty for the player.
+/* One row of a ranking. [id] is a neighbour, a friend or empty for the player.
+   rivalPoints: Points of a computer-run farm at [now]. It works a little all the time, harder on some days,
+   and never looks at the player's score.
+   _partOfWeek: How much of the work of [week] a computer-run farm has done by [now], from 0 to 1. Some days
+   are better than others. */
 class Standing {
   const Standing(this.id, this.name, this.points, this.level);
 
@@ -12,7 +16,6 @@ class Standing {
   bool get isPlayer => id.isEmpty;
 }
 
-/// The weekly league and the ranking of friends.
 extension LeagueRules on GameEngine {
   Json get _league => data.config['league'] as Json;
 
@@ -20,7 +23,6 @@ extension LeagueRules on GameEngine {
     for (final tier in _league['tiers'] as List) tier as String,
   ];
 
-  /// Farms that share the league with the player in [week].
   List<NeighbourDef> leagueRivals(int week, int tier) {
     final rng = Rng.of('league-$week-$tier');
     final pool = data.neighbours.values.toList();
@@ -31,8 +33,6 @@ extension LeagueRules on GameEngine {
     return rivals;
   }
 
-  /// Points of a computer-run farm at [now]. It works a little all the time,
-  /// harder on some days, and never looks at the player's score.
   int rivalPoints(NeighbourDef rival, int week, int tier, int now) {
     final rng = Rng.of('points-${rival.id}-$week');
     final target = (_league['tierPace'] as List)[tier] as int;
@@ -40,8 +40,6 @@ extension LeagueRules on GameEngine {
     return (total * _partOfWeek(rng, week, now)).floor();
   }
 
-  /// How much of the work of [week] a computer-run farm has done by [now],
-  /// from 0 to 1. Some days are better than others.
   double _partOfWeek(Rng rng, int week, int now) {
     final days = [for (var i = 0; i < 7; i++) 0.5 + rng.next()];
     final sum = days.reduce((a, b) => a + b);
@@ -70,19 +68,15 @@ extension LeagueRules on GameEngine {
     return byPoints != 0 ? byPoints : a.id.compareTo(b.id);
   }
 
-  /// The league table now.
   List<Standing> leagueTable(int now) =>
       _standings(calendar.weekOf(now), state.leagueTier, now);
 
-  /// Lifetime renown of a computer-run farm.
   int botRenown(NeighbourDef rival, int now) {
     final base = 150 + hash32('renown-${rival.id}') % 900;
     final weeks = (now - state.createdAt) / msPerWeek;
     return ((base + weeks * 420) * rival.pace).floor();
   }
 
-  /// Friends by lifetime renown: neighbours the player has helped and real
-  /// friends from postcards.
   List<Standing> friendsTable(int now) => [
     Standing('', state.farmName, state.stat('renown'), state.level),
     for (final rival in data.neighbours.values)

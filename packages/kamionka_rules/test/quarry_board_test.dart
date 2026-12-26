@@ -1,4 +1,4 @@
-/// Breaking, falling and slides on the rock face.
+/* Breaking, falling and slides on the rock face. */
 library;
 
 import 'package:kamionka_rules/kamionka_rules.dart';

@@ -1,4 +1,4 @@
-/// The quarry: the rock face to strike, its beds, and today's haul.
+/* The quarry: the rock face to strike, its beds, and today's haul. */
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -29,7 +29,6 @@ class QuarryScreen extends ConsumerStatefulWidget {
 class _QuarryScreenState extends ConsumerState<QuarryScreen> {
   final GlobalKey<RockFaceState> _face = GlobalKey();
 
-  /// What this visit to the quarry has brought.
   final Map<String, int> _haul = {};
 
   GameController get _controller => ref.read(gameProvider.notifier);

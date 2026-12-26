@@ -1,8 +1,8 @@
 part of '../engine.dart';
 
-/// Sowing, watering and harvest.
+/* Sowing, watering and harvest.
+   growthMs: Time [crop] needs when sown at [now]. */
 extension FieldRules on GameEngine {
-  /// Time [crop] needs when sown at [now].
   int growthMs(CropDef crop, int now) {
     final percent =
         calendar.growthPercentAt(now) +

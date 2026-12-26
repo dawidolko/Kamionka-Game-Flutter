@@ -1,5 +1,11 @@
-/// Meadows, woods and the edges of the farm. Placed once from a fixed seed, so
-/// every farm lies in the same valley.
+/* Meadows, woods and the edges of the farm. Placed once from a fixed seed, so every farm lies in the same
+   valley.
+   light: Large soft patches that keep the meadow from looking tiled.
+   _turned: Turns greens by how green they are, so that stone and bark keep their colour: [red] is added to
+   the red and [less] taken from the green.
+   size: Trees of one kind are not all of one height.
+   rank: How far in front of its corner it stands: a fence behind the farm comes before the houses, a fence in
+   front of it after them. */
 library;
 
 import 'dart:ui';
@@ -9,7 +15,6 @@ import 'package:kamionka_rules/kamionka_rules.dart';
 import '../art/atlas.dart';
 import 'iso.dart';
 
-/// The ground and the tints of one season.
 class SeasonLook {
   const SeasonLook({
     this.snowy = false,
@@ -19,16 +24,12 @@ class SeasonLook {
     this.dark = const Color(0xFF3F6A2A),
   });
 
-  /// Snow lies on the ground, the roofs and the trees.
   final bool snowy;
 
-  /// Tint of the meadow, null for the rendered colours.
   final ColorFilter? grass;
 
-  /// Tint of trees and bushes, by the start of the name of the sprite.
   final Map<String, ColorFilter> leaves;
 
-  /// Large soft patches that keep the meadow from looking tiled.
   final Color light;
   final Color dark;
 
@@ -44,8 +45,6 @@ class SeasonLook {
     return null;
   }
 
-  /// Turns greens by how green they are, so that stone and bark keep their
-  /// colour: [red] is added to the red and [less] taken from the green.
   static ColorFilter _turned(double red, double less) => ColorFilter.matrix([
     ...[1, red, -red, 0, 0],
     ...[0, 1 - less, less, 0, 0],
@@ -78,7 +77,6 @@ class SeasonLook {
   };
 }
 
-/// A round patch of [color] that fades to nothing at its edge.
 void paintSoft(Canvas canvas, Offset center, Size size, Color color) => canvas
   ..save()
   ..translate(center.dx, center.dy)
@@ -101,7 +99,6 @@ void paintSoft(Canvas canvas, Offset center, Size size, Color color) => canvas
   )
   ..restore();
 
-/// Something that grows wild.
 class Wild {
   const Wild(
     this.sprite,
@@ -116,32 +113,25 @@ class Wild {
   final double x;
   final double y;
 
-  /// The plot it stands on, -1 outside the farm.
   final int plot;
 
-  /// Trees of one kind are not all of one height.
   final double size;
 
-  /// How far in front of its corner it stands: a fence behind the farm comes
-  /// before the houses, a fence in front of it after them.
   final double rank;
 
   double get depth => x + y + rank;
 
-  /// Grass lies under everything that stands.
   bool get isFlat =>
       sprite.startsWith('n_grass') ||
       sprite == 'n_meadow' ||
       sprite == 'n_pebbles';
 }
 
-/// Where the caravan stops: on the road below the farm.
 const Wild caravanStop = Wild('a_wagon', 13, 24.3, -1);
 
 class Landscape {
   Landscape(this.data) : wilds = _grow(data);
 
-  /// How far the drawn valley reaches beyond the farm, in tiles.
   static const double margin = 13;
 
   final GameData data;
@@ -221,7 +211,6 @@ class Landscape {
     return wilds..sort((a, b) => a.depth.compareTo(b.depth));
   }
 
-  /// Draws the ground of the whole valley into a picture.
   Picture paintGround(SeasonLook look, Set<int> plots) {
     final recorder = PictureRecorder();
     final canvas = Canvas(recorder);
@@ -263,7 +252,6 @@ class Landscape {
     return recorder.endRecording();
   }
 
-  /// A road with uneven edges and two ruts, around the farm.
   void _paintRoad(Canvas canvas, double size, SeasonLook look) {
     final rng = Rng.of('road');
     double sway() => (rng.next() - 0.5) * 0.24;
@@ -304,7 +292,6 @@ class Landscape {
     }
   }
 
-  /// The land of the farm is mown: a little lighter, in soft stripes.
   void _paintPlot(Canvas canvas, SeasonLook look, int plot) {
     final side = data.plotSize.toDouble();
     final x = (plot % data.plotsPerSide) * side;
@@ -319,7 +306,6 @@ class Landscape {
     }
   }
 
-  /// A fence along the border of the owned land, in pieces of two tiles.
   List<Wild> fences(Set<int> plots) {
     final per = data.plotsPerSide;
     final side = data.plotSize;

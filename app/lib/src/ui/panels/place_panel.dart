@@ -1,4 +1,5 @@
-/// One building or field: what it does now, its work, its next level.
+/* One building or field: what it does now, its work, its next level.
+   isReady: True when something waits to be taken. */
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -13,7 +14,6 @@ import '../glaze.dart';
 import '../hands.dart';
 import '../theme.dart';
 
-/// The picture of a building or of what grows on a field.
 String placeSprite(Placed entry) {
   if (entry.def == 'field') {
     return entry.crop == null ? 'f_soil' : 'item_${entry.crop}';
@@ -21,12 +21,10 @@ String placeSprite(Placed entry) {
   return entry.def == 'quarry' ? 'ui_quarry' : FarmMap.spriteOf(entry);
 }
 
-/// True when something waits to be taken.
 bool isReady(Placed entry, GameView view) =>
     (entry.crop != null && entry.readyAt <= view.now) ||
     view.engine.finishedJobs(entry, view.now) > 0;
 
-/// What goes on there, in one line.
 String placeStatus(Placed entry, GameView view, Strings t) {
   final def = view.data.building(entry.def);
   if (entry.isBuilding) {

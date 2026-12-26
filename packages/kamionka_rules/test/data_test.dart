@@ -1,4 +1,4 @@
-/// The balance tables must agree with each other.
+/* The balance tables must agree with each other. */
 library;
 
 import 'package:test/test.dart';

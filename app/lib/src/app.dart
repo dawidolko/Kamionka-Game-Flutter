@@ -1,4 +1,4 @@
-/// The application: theme, text size and the choice between title and farm.
+/* The application: theme, text size and the choice between title and farm. */
 library;
 
 import 'package:material_ui/material_ui.dart';

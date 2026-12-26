@@ -1,4 +1,4 @@
-/// The rules a player meets on the first day.
+/* The rules a player meets on the first day. */
 library;
 
 import 'package:kamionka_rules/kamionka_rules.dart';

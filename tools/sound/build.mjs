@@ -4,6 +4,13 @@
  * into originals/, which is not kept in the repository. A recipe names what is taken from where:
  * layers are brought to the same level, moved in pitch or time, laid over each other and saved as loud as
  * `loud` says, measured over the loudest twentieth of a second. Sharp points are rounded off below -3 dB.
+ * fetchOriginals: One at a time and unhurried: the archives are free and slow down anyone in a hurry.
+ * loudest: How loud the loudest twentieth of a second is, which is closer to what an ear says than one high
+ * point.
+ * take: A piece of a recording from `at`, `long` seconds of it, as samples with the loudest one at 1.
+ * saveRound: What a place sounds like: layers of `long` seconds joined to their own beginning, so that it
+ * goes round without a seam.
+ * EFFECTS: Name, layers, loudness in decibels. A number after the name marks takes that are played in turn.
  */
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, readdirSync, writeFileSync } from 'node:fs';
@@ -15,7 +22,6 @@ const out = here('../../app/assets/audio/');
 const sources = JSON.parse(readFileSync(here('sources.json'), 'utf8'));
 const original = (id) => here(`originals/${id}.${sources[id].url.split('.').pop()}`);
 
-/** One at a time and unhurried: the archives are free and slow down anyone in a hurry. */
 async function fetchOriginals() {
   mkdirSync(here('originals/'), { recursive: true });
   for (const [id, source] of Object.entries(sources)) {
@@ -37,7 +43,6 @@ function ffmpeg(args, input) {
 }
 
 const level = (samples) => samples.reduce((most, value) => Math.max(most, Math.abs(value)), 0);
-/** How loud the loudest twentieth of a second is, which is closer to what an ear says than one high point. */
 function loudest(samples) {
   const span = 2 * Math.round(RATE / 40);
   let most = 0;
@@ -50,7 +55,6 @@ function loudest(samples) {
 }
 const db = (value) => 10 ** (value / 20);
 
-/** A piece of a recording from `at`, `long` seconds of it, as samples with the loudest one at 1. */
 function take({ from, at, long, pitch = 1, low, high, rise = 0.003, fall = long * 0.5 }) {
   const heard = long / pitch;
   const filters = [
@@ -75,7 +79,6 @@ function save(name, layers, loud) {
   ffmpeg(['-f', 'f32le', '-ar', String(RATE), '-ac', '1', '-i', '-', '-c:a', 'libmp3lame', '-b:a', '96k', '-map_metadata', '-1', `${out}${name}.mp3`], Buffer.from(mix.map((value) => CEILING * Math.tanh((value * scale) / CEILING)).buffer));
 }
 
-/** What a place sounds like: layers of `long` seconds joined to their own beginning, so that it goes round without a seam. */
 function saveRound(name, layers, long, loud, seam = 3) {
   const inputs = layers.flatMap(({ from, at }) => ['-ss', String(at), '-t', String(long + seam), '-i', original(from)]);
   const each = layers.map(({ gain = 0 }, i) => `[${i}:a]aresample=${RATE},aformat=channel_layouts=mono,highpass=f=90,loudnorm=I=-23:TP=-4:LRA=11,volume=${gain}dB[p${i}]`);
@@ -87,7 +90,6 @@ const ring = (at) => ({ from: 'anvil', at, long: 0.45, gain: -9, high: 900, fall
 const stone = (at, more) => ({ from: 'rocks', at, long: 0.26, high: 120, ...more });
 const chime = (pitch, after, gain = 0) => ({ from: 'bell', at: 0.57, long: 2.2 * pitch, pitch, after, gain, high: 300, fall: 1.9 * pitch });
 
-/** Name, layers, loudness in decibels. A number after the name marks takes that are played in turn. */
 const EFFECTS = {
   strike1: [[stone(2.79), ring(9.89)], -14],
   strike2: [[stone(3.01), ring(10.61)], -14],

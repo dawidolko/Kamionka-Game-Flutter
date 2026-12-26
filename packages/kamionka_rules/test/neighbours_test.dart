@@ -1,4 +1,5 @@
-/// Visits, bonuses, the league and postcards.
+/* Visits, bonuses, the league and postcards.
+   Another guild in the same week does not pay again. */
 library;
 
 import 'package:kamionka_rules/kamionka_rules.dart';
@@ -140,7 +141,6 @@ void main() {
     expect(engine.state.stat('bonus'), bonuses + data.guildWhole('guests'));
     expect(engine.claimGuild(end).problem, Problem.alreadyDone);
 
-    // Another guild in the same week does not pay again.
     expect(engine.joinGuild('spindle', end).ok, isTrue);
     engine.state.stats['jobs'] = 100000;
     expect(engine.claimGuild(end).problem, Problem.alreadyDone);

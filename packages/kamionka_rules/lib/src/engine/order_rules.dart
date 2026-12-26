@@ -1,6 +1,6 @@
 part of '../engine.dart';
 
-/// The board where villagers ask for goods.
+/* The board where villagers ask for goods. */
 extension OrderRules on GameEngine {
   int get orderSlots => math.min(
     data.whole('orders', 'slotsMax'),
@@ -8,13 +8,11 @@ extension OrderRules on GameEngine {
         state.level ~/ data.whole('orders', 'slotEveryLevels'),
   );
 
-  /// Extra pay for a pretty farm, in percent.
   double get charmPercent => math.min(
     data.number('orders', 'charmMaxPercent').toDouble(),
     charm * data.number('orders', 'charmPercent').toDouble(),
   );
 
-  /// What the farm is able to make now.
   List<ItemDef> get orderableItems {
     final able = <String>{};
     for (final crop in data.crops.values) {
@@ -103,7 +101,6 @@ extension OrderRules on GameEngine {
 
   bool canDeliver(Order order) => _has(order.wants);
 
-  /// Coins for [order] with the pay for charm.
   int orderPay(Order order) => (order.coins * (1 + charmPercent / 100)).round();
 
   Outcome deliver(int id, int now) {
@@ -125,7 +122,6 @@ extension OrderRules on GameEngine {
     return _done();
   }
 
-  /// Takes an order off the board; a new one comes after the usual wait.
   Outcome dismiss(int id, int now) {
     final order = orderById(id);
     if (order == null) {

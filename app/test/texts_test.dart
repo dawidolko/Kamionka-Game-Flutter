@@ -1,5 +1,5 @@
-/// Both languages have the same keys and the same values to fill in, and every
-/// thing of the balance tables has a name.
+/* Both languages have the same keys and the same values to fill in, and every thing of the balance tables has a
+   name. */
 library;
 
 import 'dart:io';

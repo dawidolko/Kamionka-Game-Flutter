@@ -1,8 +1,7 @@
 part of '../engine.dart';
 
-/// What happens while the clock runs, also when the game was closed.
+/* What happens while the clock runs, also when the game was closed. */
 extension TimeRules on GameEngine {
-  /// Brings the farm up to [now].
   Outcome tick(int now) {
     if (now <= state.lastTick) {
       return _done();

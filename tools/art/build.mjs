@@ -7,6 +7,11 @@
  * Writes to app/assets/art. A frame is [x, y, width, height, offsetX, offsetY]:
  * pixels in the sheet, then the place of its top left corner from the anchor in
  * map units.
+ * SNOWY: What the snow covers. Crops and animals keep their looks.
+ * cleared: Takes the faint rest off shadows, so that their pictures end in nothing.
+ * renderWorld: Renders things of the map: the picture, its shadow at half the scale, its lights at a quarter.
+ * faded: A shadow that dies away before it meets the edge of its picture.
+ * renderSmall: Renders things that lie in the hand; faces get a round ground in the colour of their trade.
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -17,11 +22,9 @@ import { pack, trimmed } from './lib/sheet.mjs';
 const cache = fileURLToPath(new URL('../.cache/pictures/', import.meta.url));
 const folder = fileURLToPath(new URL('../../app/assets/art/', import.meta.url));
 const SCALE = 2;
-/** What the snow covers. Crops and animals keep their looks. */
 const SNOWY = /^[bfn]_/;
 
 const load = (file) => readFile(file).catch(() => null);
-/** Pictures of the last run by name. */
 const stored = async (kind, names) => {
   const list = {};
   for (const name of names) {
@@ -37,12 +40,10 @@ const store = async (kind, name, picture) => {
   await writeFile(`${cache}${kind}/${name}.json`, JSON.stringify(about));
 };
 
-/** Takes the faint rest off shadows, so that their pictures end in nothing. */
 const cleared = async (pictures) => Object.fromEntries(await Promise.all(Object.entries(pictures).map(async ([name, picture]) => [
   name, { ...picture, pixels: await sharp(picture.pixels).ensureAlpha().linear([1, 1, 1, 255 / 246], [0, 0, 0, -9]).png().toBuffer() },
 ])));
 
-/** Renders things of the map: the picture, its shadow at half the scale, its lights at a quarter. */
 async function renderWorld(studio, names) {
   for (const name of names) {
     if (SNOWY.test(name)) {
@@ -58,14 +59,12 @@ async function renderWorld(studio, names) {
   }
 }
 
-/** A shadow that dies away before it meets the edge of its picture. */
 async function faded(shadow, width, height) {
   const by = Math.min(width, height);
   const mask = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><defs><filter id="f"><feGaussianBlur stdDeviation="${by * 0.035}"/></filter></defs><rect x="${by * 0.08}" y="${by * 0.08}" width="${width - by * 0.16}" height="${height - by * 0.16}" rx="${by * 0.12}" filter="url(#f)"/></svg>`);
   return sharp(shadow).composite([{ input: mask, blend: 'dest-in' }]).png().toBuffer();
 }
 
-/** Renders things that lie in the hand; faces get a round ground in the colour of their trade. */
 async function renderSmall(studio, names) {
   for (const name of names) {
     const { color, shadow, box, ground } = await studio.shoot(name);
@@ -80,7 +79,6 @@ async function renderSmall(studio, names) {
   }
 }
 
-/** The quarry is one large picture for each stage, with its own shadow in it. */
 async function renderQuarry(studio, names) {
   const scale = 1.75;
   for (const [name, winter] of names.flatMap((id) => [[id, false], [id, true]])) {
@@ -97,7 +95,6 @@ async function renderQuarry(studio, names) {
   await writeFile(`${folder}quarry.json`, `${JSON.stringify({ scale, stages })}\n`);
 }
 
-/** Ground that tiles, and the boards, the slate and the wall of the interface. */
 async function renderFlat(studio, names) {
   for (const name of names) {
     const { color } = await studio.shoot(name, { scale: SCALE, winter: name === 'g_snow' });

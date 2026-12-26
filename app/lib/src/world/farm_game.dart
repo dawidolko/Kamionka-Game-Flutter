@@ -1,5 +1,6 @@
-/// The map as a Flame game: camera, taps and the building ghost. Drawing is in
-/// [FarmMap]; the rules stay in the engine.
+/* The map as a Flame game: camera, taps and the building ghost. Drawing is in [FarmMap]; the rules stay in the
+   engine.
+   orderReady: True when an order on the board can be delivered. */
 library;
 
 import 'dart:math' as math;
@@ -27,10 +28,8 @@ class FarmGame extends FlameGame {
   FarmScene scene;
   Moment moment;
 
-  /// True when an order on the board can be delivered.
   bool orderReady = false;
 
-  /// The building in hand, and whether it may stand where it is.
   Ghost? ghost;
   bool ghostFits = false;
 
@@ -75,8 +74,6 @@ class FarmGame extends FlameGame {
     }
   }
 
-  // Camera.
-
   void _look(Offset at) {
     final limit = data.mapSize.toDouble();
     final x = at.dx.clamp(-limit * 58, limit * 58);
@@ -106,7 +103,6 @@ class FarmGame extends FlameGame {
 
   void zoomBy(double factor) => zoomAt(factor, Offset(size.x / 2, size.y / 2));
 
-  /// Moves the camera to a tile.
   void goTo(double x, double y) {
     final at = isoPoint(x, y);
     if (moment.calm) {
@@ -132,12 +128,9 @@ class FarmGame extends FlameGame {
     }
   }
 
-  // Places.
-
   Offset toMap(Offset screen) =>
       _center + (screen - Offset(size.x / 2, size.y / 2)) / zoom;
 
-  /// The tile under a point of the screen, or null outside the map.
   (int, int)? tileUnder(Offset screen) {
     final tile = tileAt(toMap(screen));
     final x = tile.dx.floor();
@@ -146,13 +139,11 @@ class FarmGame extends FlameGame {
     return inside ? (x, y) : null;
   }
 
-  /// The tile in the middle of the screen.
   (int, int) tileAtCenter() {
     final tile = tileAt(_center);
     return (tile.dx.floor(), tile.dy.floor());
   }
 
-  /// The middle of a building on the map, for signs.
   Offset middleOf(int id) {
     for (final entry in scene.placed) {
       if (entry.id == id) {
@@ -166,7 +157,6 @@ class FarmGame extends FlameGame {
   void float(int? id, String text, String? icon) =>
       map.float(id == null ? _center : middleOf(id), text, icon);
 
-  /// What lies under a point of the screen, the nearest thing first.
   MapHit? hitAt(Offset screen) {
     final point = toMap(screen);
     final byDepth = [

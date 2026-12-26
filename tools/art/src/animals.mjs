@@ -1,4 +1,5 @@
-/** Hens, goats and sheep, made like toys of clay and wool. They look to the lower right; the game mirrors them. */
+/** Hens, goats and sheep, made like toys of clay and wool. They look to the lower right; the game mirrors them.
+   animalAt: An animal on a tile spot, turned by an angle: 0 looks to the lower right. */
 import * as T from 'three';
 import { group, put, seeded } from './tile.mjs';
 import { ball, mesh, pole, stance, swarm } from './shapes.mjs';
@@ -10,7 +11,6 @@ const v = (x, y, z) => new T.Vector3(x, y, z);
 const tinted = () => plain('#ffffff', { rough: 0.75, colors: true });
 const tone = (hex) => new T.Color(hex);
 
-/** Two eyes with a spark of light. */
 function eyes([x, y, z], size, way = 1) {
   return [-1, 1].map((side) => {
     const eye = ball(size, plain('#241c1a', { rough: 0.15, bare: true }), 2);
@@ -84,5 +84,4 @@ export function sheep() {
 }
 
 export const herd = { hen: () => hen(), henBrown: () => hen('#c97f48', '#94512c'), goat: () => goat(), sheep: () => sheep() };
-/** An animal on a tile spot, turned by an angle: 0 looks to the lower right. */
 export const animalAt = (make, x, y, turn = 0, size = 1) => put(make(), x, y, { turn, size });

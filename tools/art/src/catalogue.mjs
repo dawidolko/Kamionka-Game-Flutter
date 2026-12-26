@@ -49,7 +49,6 @@ const all = {
 export const names = () => Object.keys(all);
 export const open = (slugs) => loadSurfaces(slugs, '/.cache/surfaces/');
 
-/** Takes the pictures of a drawing; `a+b` puts b into the picture of a. */
 export function draw(name, more = {}) {
   const [first, ...others] = name.split('+');
   const { make, camera, focus, hand, pixels, look, ...options } = { ...all[first], ...more };

@@ -1,5 +1,6 @@
-/// Cards in the middle of the screen: a new level, the end of a league week,
-/// and who came while the game was closed.
+/* Cards in the middle of the screen: a new level, the end of a league week, and who came while the game was
+   closed.
+   AwayCard: Visitors of the time when the game was closed. */
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -13,7 +14,6 @@ import '../web/browser.dart';
 import 'glaze.dart';
 import 'theme.dart';
 
-/// Darkens the farm and holds the focus on one card.
 class CardLayer extends StatelessWidget {
   const CardLayer({required this.child, super.key});
 
@@ -112,7 +112,6 @@ class _Card extends StatelessWidget {
   );
 }
 
-/// A new level and what it opens.
 class LevelCard extends ConsumerWidget {
   const LevelCard({required this.level, required this.onClose, super.key});
 
@@ -179,7 +178,6 @@ class LevelCard extends ConsumerWidget {
   }
 }
 
-/// The result of a league week.
 class LeagueCard extends ConsumerWidget {
   const LeagueCard({
     required this.rank,
@@ -211,7 +209,6 @@ class LeagueCard extends ConsumerWidget {
   }
 }
 
-/// The game runs in another tab; this one has stopped.
 class ElsewhereCard extends ConsumerWidget {
   const ElsewhereCard({super.key});
 
@@ -233,7 +230,6 @@ class ElsewhereCard extends ConsumerWidget {
   }
 }
 
-/// Visitors of the time when the game was closed.
 class AwayCard extends ConsumerWidget {
   const AwayCard({required this.events, required this.onClose, super.key});
 

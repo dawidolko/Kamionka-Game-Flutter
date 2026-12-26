@@ -1,7 +1,8 @@
-/// Text that real friends send each other: a postcard with a farm and a bonus.
-///
-/// There is no server behind it. The check number catches typing mistakes and
-/// cut texts; it is not a protection against someone who edits the code.
+/* Text that real friends send each other: a postcard with a farm and a bonus. There is no server behind it. The
+   check number catches typing mistakes and cut texts; it is not a protection against someone who edits the
+   code.
+   tryDecode: Reads a postcard found anywhere in [text]. Null when it is damaged or names things this game
+   does not have. */
 library;
 
 import 'dart:convert';
@@ -33,7 +34,6 @@ Object? _unpack(String prefix, String text) {
   }
 }
 
-/// A farm as its owner sent it.
 class Postcard {
   const Postcard({
     required this.id,
@@ -89,8 +89,6 @@ class Postcard {
 
   String encode() => _pack(prefix, toJson());
 
-  /// Reads a postcard found anywhere in [text]. Null when it is damaged or
-  /// names things this game does not have.
   static Postcard? tryDecode(String text, GameData data) {
     final json = _unpack(prefix, text);
     if (json is! Json) {
@@ -124,7 +122,6 @@ class Postcard {
             entry.y < data.mapSize,
       );
 
-  /// The farm ready to be visited on [day].
   FarmView view(GameData data, int day) => FarmView(
     id: 'friend:$id',
     name: name,
@@ -140,7 +137,6 @@ class Postcard {
   );
 }
 
-/// A bonus sent to one friend on one day.
 class BonusCode {
   const BonusCode({
     required this.fromId,

@@ -1,4 +1,4 @@
-/// Entry point: loads everything the first screen needs and starts the game.
+/* Entry point: loads everything the first screen needs and starts the game. */
 library;
 
 import 'package:material_ui/material_ui.dart';

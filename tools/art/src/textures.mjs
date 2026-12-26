@@ -1,4 +1,5 @@
-/** Flat pieces for the interface: painted boards that tile, slate for the rock face, and the wall of the pit. */
+/** Flat pieces for the interface: painted boards that tile, slate for the rock face, and the wall of the pit.
+   boards: Painted planks, 480 x 160, that go on without a seam to all sides. */
 import * as T from 'three';
 import { group, seeded } from './tile.mjs';
 import { mesh, pole, roundedBox, shadeOf } from './shapes.mjs';
@@ -7,7 +8,6 @@ import { barrel, stone } from './props.mjs';
 import { lay } from './goods.mjs';
 import { chalk, iron, plain, surface, timber } from './surfaces.mjs';
 
-/** Painted planks, 480 x 160, that go on without a seam to all sides. */
 export function boards(tone) {
   const rng = seeded(5);
   const [wide, tall, rows] = [480, 160, 4];
@@ -20,10 +20,8 @@ export function boards(tone) {
   return group(parts, mesh(new T.PlaneGeometry(wide * 3, tall * 3).translate(0, 0, -4), plain('#1c2c40')));
 }
 
-/** Smooth slate, 256 x 256, behind the stones of the rock face. */
 export const slate = () => group(mesh(new T.PlaneGeometry(1024, 1024), surface('rock_face', '#7b8b97', { size: 256, depth: 0.42, hue: 0, bump: 0.7 })));
 
-/** The wall of the pit with its beds of rock, held by timber. */
 export function pit() {
   const [wide, high] = [800, 500];
   const beds = [[60, '#8a6a4c'], [150, '#b7a98a'], [240, '#a98362'], [350, '#978f80'], [999, '#7d8088']].map(([y, tone]) => [y, new T.Color(tone)]);

@@ -1,4 +1,4 @@
-/// The browser calls for platforms without a browser, such as tests.
+/* The browser calls for platforms without a browser, such as tests. */
 library;
 
 void openLink(String address) {}

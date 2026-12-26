@@ -14,7 +14,6 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const TYPES = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.html': 'text/html', '.ttf': 'font/ttf' };
 const PAGE = `<!doctype html><script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script><body></body>`;
 
-/** The browser: KAMIONKA_BROWSER, or the newest headless shell that Playwright has fetched. */
 async function findBrowser() {
   if (process.env.KAMIONKA_BROWSER) return process.env.KAMIONKA_BROWSER;
   const store = path.join(homedir(), process.platform === 'darwin' ? 'Library/Caches/ms-playwright' : '.cache/ms-playwright');
@@ -47,7 +46,6 @@ export async function openStudio() {
   const { surfaces } = JSON.parse(await readFile(new URL('../surfaces.json', import.meta.url), 'utf8'));
   await page.evaluate((slugs) => import('/art/src/catalogue.mjs').then((m) => { window.studio = m; return m.open(slugs); }), Object.keys(surfaces));
   return {
-    /** Takes the pictures of one drawing of the catalogue, as PNG buffers. */
     async shoot(name, options = {}) {
       const pictures = await page.evaluate(([id, more]) => window.studio.draw(id, more), [name, options]);
       return Object.fromEntries(Object.entries(pictures).map(([key, value]) => [key, String(value).startsWith('data:') ? Buffer.from(value.split(',')[1], 'base64') : value]));

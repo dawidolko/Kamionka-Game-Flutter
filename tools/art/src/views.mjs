@@ -1,4 +1,6 @@
-/** Whole scenes: the valley behind the title and in the README, and the sign of the app. */
+/** Whole scenes: the valley behind the title and in the README, and the sign of the app.
+   sailsOn: The sails stand before the tower, facing the viewer of the map.
+   emblem: The sign of the app: a house by the rock it was built from, and its field. */
 import * as T from 'three';
 import { TILE, at, group, put, seeded } from './tile.mjs';
 import { mesh, shadeOf, stance, swarm } from './shapes.mjs';
@@ -17,7 +19,6 @@ import { chalk, surface } from './surfaces.mjs';
 
 const GRASS = ['#8fae4e', '#83a446', '#9bb857', '#779840', '#a7c062'];
 
-/** Things of the farm: drawing, tile x and y, size. */
 const FARM = [
   [houses.house3, 9.2, 8.6], [workshops.mill, 13.2, 6], [houses.barn2, 13.4, 10], [workshops.coop, 9.4, 12], [workshops.bakery, 6, 13.6], [workshops.apiary, 16.6, 8.4],
   [decor.well, 12, 9.6], [decor.linden, 11.6, 7.4], [decor.apple, 15.8, 7.2], [decor.apple, 8, 11.6], [decor.scarecrow, 13.4, 15.9], [decor.hay, 16, 11], [decor.hay, 16.4, 12.1], [decor.lantern, 11.4, 11.6], [decor.bench, 12, 11.6],
@@ -36,7 +37,6 @@ function wildTrees(rng) {
   return places.map(([x, y]) => put(makes[Math.floor(rng() * makes.length)].clone(), x, y, { turn: rng() * 6, size: rng.range(0.85, 1.25) }));
 }
 
-/** Round far hills with specks of wood on them. */
 function hills(rng) {
   const parts = [];
   const woods = [];
@@ -73,7 +73,6 @@ function ground(rng) {
   return [base, road, swarm(bladeShape(0.3, 0.5), leafy(), list)];
 }
 
-/** The valley with the quarry on its hill and the farm below it. */
 export function valley() {
   const rng = seeded(21);
   const sails = millSails();
@@ -87,7 +86,6 @@ export function valley() {
   );
 }
 
-/** The sails stand before the tower, facing the viewer of the map. */
 function sailsOn(sails, x, y) {
   const holder = new T.Group();
   holder.add(sails);
@@ -96,12 +94,10 @@ function sailsOn(sails, x, y) {
   return holder;
 }
 
-/** The sign of the app: a house by the rock it was built from, and its field. */
 export function emblem() {
   return group(put(houses.house2(), 0, 0), put(nature.pine(), -0.75, 0.55, { size: 0.95 }), put(nature.oak(), 0.7, -0.75, { size: 0.9 }), heap(0.5, 2.15, { count: 26, wide: 0.55, radius: 11, material: chalk('#e6dabd'), seed: 5 }), put(crops.sunflower_ripe(), 1.75, 1.35, { size: 0.55 }));
 }
 
-/** Cameras of the valley: where they look, from how far, how high. */
 const looks = {
   wide: { target: [8.2, 11, 95], far: 1560, rise: 0.235, wide: 36, size: [1920, 1080] },
   tall: { target: [13.6, 13.6, 0], far: 1700, rise: 0.3, wide: 54, size: [1080, 1920] },

@@ -1,4 +1,4 @@
-/// The list of tasks with their rewards.
+/* The list of tasks with their rewards. */
 library;
 
 import 'dart:math' as math;
@@ -134,7 +134,6 @@ class _TasksPanelState extends ConsumerState<TasksPanel> {
     );
   }
 
-  /// Counters worth reading, with the text key of each.
   static const List<(String, String)> _lines = [
     ('ui_quarry', 'strikes'),
     ('rock_rubble', 'rocks'),

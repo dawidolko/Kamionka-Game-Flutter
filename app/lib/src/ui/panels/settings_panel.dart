@@ -1,4 +1,4 @@
-/// Settings, the save in and out, and what stands behind the game.
+/* Settings, the save in and out, and what stands behind the game. */
 library;
 
 import 'package:material_ui/material_ui.dart';
